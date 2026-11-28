@@ -336,7 +336,7 @@ const diceRoomPath=url.pathname.match(/^\/api\/dice\/rooms\/([A-F0-9]{8})(?:\/(j
    ]);
    const order={Gems:0,Gargantuan:1,Titanic:2,Huge:3};
    rows.sort((a,b)=>(order[a.category]??9)-(order[b.category]??9)||Number(b.value)-Number(a.value)||a.item_name.localeCompare(b.item_name));
-   return send(res,200,{taxPercent:Number(settings?.[0]?.tax_percent)||0,winZoneOffset:Number(settings?.[0]?.win_zone_offset)||0,isOwner:String(u.id)===SITE_OWNER_ID,stock:rows.map(x=>({item_key:x.item_key,name:x.item_name,category:x.category,value:Number(x.value),quantity:Number(x.quantity),image_url:x.image_url,updated_at:x.updated_at}))});
+   return send(res,200,{taxPercent:Number(settings?.[0]?.tax_percent)||0,winZoneOffset:Number(settings?.[0]?.win_zone_offset)||0,isOwner:String(u.id)===SITE_OWNER_ID,stock:rows.map(x=>({item_key:x.item_key,name:x.item_name,category:x.category,value:Number(x.value),quantity:x.category==='Gems'?(Number(x.quantity)>0?1:0):Number(x.quantity),image_url:x.image_url,updated_at:x.updated_at}))});
   }catch(e){console.error('[upgrader] House stock load failed:',e.message);return send(res,503,{error:'House stock or tax settings are not set up yet. Run the latest SUPABASE-SETUP.sql.'})}
  }
  
