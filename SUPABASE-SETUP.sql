@@ -131,6 +131,25 @@ create table if not exists public.upgrader_house_stock (
   updated_at timestamptz not null default now()
 );
 alter table public.upgrader_house_stock alter column quantity type numeric using quantity::numeric;
+-- Upgrade older installations too: their original CHECK constraint may reject Titanic/Gargantuan.
+do $
+declare
+ c record;
+begin
+ for c in
+  select conname
+  from pg_constraint
+  where conrelid='public.upgrader_house_stock'::regclass
+    and contype='c'
+    and pg_get_constraintdef(oid) ilike '%category%'
+ loop
+  execute format('alter table public.upgrader_house_stock drop constraint %I',c.conname);
+ end loop;
+end $;
+alter table public.upgrader_house_stock
+ add constraint upgrader_house_stock_category_check
+ check (category in ('Gems','Gargantuan','Titanic','Huge'));
+
 alter table public.upgrader_house_stock add column if not exists value_source text not null default 'Manual';
 alter table public.upgrader_house_stock enable row level security;
 grant select, insert, update, delete on public.upgrader_house_stock to service_role;
