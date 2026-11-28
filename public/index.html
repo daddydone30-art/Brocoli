@@ -332,7 +332,7 @@ async function renderCollection(){
   <select id="petType" class="chip"><option>All</option><option>Huge</option><option>Titanic</option><option>Gargantuan</option></select>
  </div>
  <div id="petGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px"></div>
- <p class="note">Live catalogue from the BIG Games PS99 public database. Pet artwork is served from Roblox asset thumbnails.</p>
+ <p class="note">Live catalogue from the BIG Games PS99 public database. Pet artwork is served through the BIG Games PS99 image service.</p>
  <div id="walletPanel" style="display:none;margin-top:18px;padding:16px;border:1px solid var(--ln);border-radius:14px">
   <h2>Wallet</h2><p>Recorded gems: <b>${fmt(S.bal)}</b></p><p>Pets recorded: <b>${INV.length}</b></p>
   <div id="walletPets">${INV.map(x=>'<div>'+esc(x.name||'Pet')+'</div>').join('')||'No pets recorded yet.'}</div>
