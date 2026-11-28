@@ -731,7 +731,9 @@ $rollflip_settle_room$;
 
 -- Upgrader can now start with either an owned pet or a gem amount.
 drop function if exists public.rollflip_upgrader_roll(text,text,text,numeric,text);
-drop function if exists public.rollflip_upgrader_roll(text,text,text,numeric,numeric,text,text);
+-- Drop the exact seven-argument signature before recreating it. The parameter
+-- order is (text, text, text, numeric, text, numeric, text).
+drop function if exists public.rollflip_upgrader_roll(text,text,text,numeric,text,numeric,text);
 create function public.rollflip_upgrader_roll(
  p_player_id text,p_start_kind text,p_start_item_id text,p_start_gems numeric,p_target_key text,p_chance numeric,p_reward_id text
 ) returns table(won boolean,remaining_stock bigint,new_balance numeric,new_inventory jsonb,tax_percent numeric,tax_amount numeric,net_value numeric,owner_balance numeric)
