@@ -198,18 +198,27 @@ async function request(url,options={}){
 async function login(){
  const password=$('#owner-password').value;
  const session=readRobloxSession();
- $('#owner-login').disabled=true;$('#use-roblox').disabled=true;
+ const button=$('#owner-login'),robloxButton=$('#use-roblox');
+ button.disabled=true;robloxButton.disabled=true;button.textContent='Checking access…';
+ $('#login-message').className='';$('#login-message').textContent='Contacting RollFlip server…';
  try{
-  const data=await fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accountToken:session?.token||'',password})});
-  let result={};try{result=await data.json()}catch(_){}
-  if(!data.ok)throw new Error(result.error||'Owner access denied');
+  const response=await fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accountToken:session?.token||'',password})});
+  let result={};try{result=await response.json()}catch(_){}
+  if(!response.ok)throw new Error(result.error||('Login request failed (HTTP '+response.status+').'));
+  if(!result.token)throw new Error('Server accepted the request but did not return an owner session. Check the Railway deployment.');
   adminToken=result.token;
   sessionStorage.setItem('rollflip_admin_token',adminToken);
   $('#owner-label').textContent=session?.user?'@'+session.user:'Owner authenticated';
   $('#login').classList.add('hid');$('#dashboard').classList.remove('hid');
+  $('#app-message').className='message';$('#app-message').textContent='Owner access confirmed. Loading dashboard data…';
   await refreshAll();
- }catch(e){showMessage('#login-message',e.message,true)}
- finally{$('#owner-login').disabled=false;$('#use-roblox').disabled=false}
+ }catch(e){
+  const message=e&&e.message?e.message:'Unexpected login error';
+  $('#login').classList.remove('hid');$('#dashboard').classList.add('hid');
+  showMessage('#login-message',message,true);
+ }finally{
+  button.disabled=false;robloxButton.disabled=false;button.textContent='Continue to owner panel';
+ }
 }
 let houseCatalogue=[],houseRAPFetchedAt=null;
 const houseOrder=['Gems','Gargantuan','Titanic','Huge'];
