@@ -304,6 +304,15 @@ function loginView(){
   Promise.resolve().then(async()=>{const a=await siteApi('/api/me');if(a.banned)throw new Error('Banned');S.bal=Number(a.balance)||0;INV=Array.isArray(a.inventory)?a.inventory:INV;await enter()}).catch(()=>{$('#go').disabled=false;$('#go').textContent='Continue';clearSession();S.apiToken=null});
  }
 }
+function esc(value){
+ return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+function av(username,size=36){
+ const safeName=esc(username||'?');
+ if(S.img)return `<img src="${esc(S.img)}" alt="${safeName}" width="${size}" height="${size}" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover">`;
+ const initial=esc(String(username||'?').slice(0,1).toUpperCase());
+ return `<span aria-label="${safeName}" style="display:inline-grid;place-items:center;width:${size}px;height:${size}px;border-radius:50%;background:#ffd23f;color:#201044;font-weight:800">${initial}</span>`;
+}
 async function enter(){
  try{if(S.apiToken){const a=await siteApi('/api/me');if(a.banned){clearSession();throw new Error('This account is banned.')}S.bal=Number(a.balance)||0;INV=Array.isArray(a.inventory)?a.inventory:[]}}
  catch(e){console.warn(e)}
