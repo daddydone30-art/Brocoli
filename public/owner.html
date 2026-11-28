@@ -7,12 +7,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0c1017;--panel:#121925;--panel2:#171f2d;--line:#2a3548;--muted:#8996aa;--text:#f4f6fa;--orange:#35b77a;--orange2:#d6b36b;--green:#6ed69a;--red:#ff8585}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 80% -15%,#35b77a24,transparent 42%),var(--bg);color:var(--text);font:500 14px Outfit,system-ui,sans-serif}
+:root{color-scheme:dark;--bg:#0c1017;--panel:#121925;--panel2:#171f2d;--line:#2a3548;--muted:#8996aa;--text:#f4f6fa;--orange:#2563eb;--orange2:#60a5fa;--green:#6ed69a;--red:#ff8585}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 80% -15%,#2563eb24,transparent 42%),var(--bg);color:var(--text);font:500 14px Outfit,system-ui,sans-serif}
 button,input{font:inherit}button{cursor:pointer}
 button:disabled{opacity:.45;cursor:not-allowed;transform:none!important}
 .hid{display:none!important}.muted{color:var(--muted)}
-.btn{border:1px solid #e4c98f;background:linear-gradient(135deg,var(--orange),var(--orange2));color:#fff;border-radius:11px;padding:10px 16px;font-weight:800;box-shadow:0 8px 24px #35b77a23;transition:.18s}
+.btn{border:1px solid #93c5fd;background:linear-gradient(135deg,var(--orange),var(--orange2));color:#fff;border-radius:11px;padding:10px 16px;font-weight:800;box-shadow:0 8px 24px #2563eb23;transition:.18s}
 .btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
 .ghost{border:1px solid var(--line);background:#1a2332;color:#d5ddec;border-radius:10px;padding:9px 13px;font-weight:700}
 .danger{border:1px solid #804346;background:#3b2026;color:#ffaaa6;border-radius:10px;padding:9px 13px;font-weight:800}
@@ -23,12 +23,12 @@ label{display:block;font-size:11px;font-weight:800;color:#b9c3d3;margin:0 0 7px}
 header{height:70px;border-bottom:1px solid #ffffff12;background:#101722dd;backdrop-filter:blur(12px)}
 .header-inner{height:100%;display:flex;align-items:center;justify-content:space-between;gap:14px}
 .brand{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:900;letter-spacing:1px}
-.brand-mark{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:linear-gradient(145deg,#a9cdb4,#8b6c39);box-shadow:0 6px 20px #35b77a40}
+.brand-mark{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:linear-gradient(145deg,#93b4e8,#1e40af);box-shadow:0 6px 20px #2563eb40}
 .owner-chip{display:flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid var(--line);border-radius:999px;background:#171f2d;color:#c9d4e4;font-size:11px}
 .owner-dot{width:7px;height:7px;background:var(--green);border-radius:50%;box-shadow:0 0 10px #6ed69a66}
 main{padding:34px 0 55px}
 .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px}
-.eyebrow{font-size:9px;letter-spacing:1.8px;font-weight:900;color:#f2dfb4;margin-bottom:8px}
+.eyebrow{font-size:9px;letter-spacing:1.8px;font-weight:900;color:#dbeafe;margin-bottom:8px}
 h1{font-size:30px;letter-spacing:-.7px;margin:0;font-weight:900}
 h2{font-size:18px;margin:0;font-weight:850}
 h3{font-size:14px;margin:0;font-weight:800}
@@ -43,21 +43,21 @@ p{margin:6px 0 0;color:var(--mut);line-height:1.5}
 .panel{background:linear-gradient(150deg,#141d2b,#111722);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:14px}
 .panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:16px}
 .stock-view{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.8fr);gap:14px;align-items:stretch}
-.stock-number{display:flex;align-items:center;gap:16px;padding:20px;border:1px solid #3a4739;background:linear-gradient(140deg,#1d2a20,#17231a);border-radius:14px}
-.stock-gem{width:62px;height:62px;display:grid;place-items:center;border-radius:17px;background:#d6b36b1c;border:1px solid #d6b36b66;color:#e6d3a5;flex:none}
-.stock-number small{display:block;color:#a9aa9d;font-size:10px;font-weight:800;letter-spacing:1px}
+.stock-number{display:flex;align-items:center;gap:16px;padding:20px;border:1px solid #273c5e;background:linear-gradient(140deg,#101b30,#101b30);border-radius:14px}
+.stock-gem{width:62px;height:62px;display:grid;place-items:center;border-radius:17px;background:#60a5fa1c;border:1px solid #60a5fa66;color:#dbeafe;flex:none}
+.stock-number small{display:block;color:#a8b9d8;font-size:10px;font-weight:800;letter-spacing:1px}
 .stock-number strong{display:block;font-size:34px;line-height:1.1;margin-top:4px}
 .stock-number p{font-size:10px;margin-top:5px}
 .form-row{display:grid;grid-template-columns:1fr auto;gap:9px;align-items:end}
 .helper{font-size:10px;color:#96a398;line-height:1.5;margin-top:10px}
-.note{padding:11px 13px;border:1px solid #5a4a35;background:#30251b66;color:#e4c899;border-radius:10px;font-size:10px;line-height:1.5;margin-top:14px}
+.note{padding:11px 13px;border:1px solid #5a4a35;background:#30251b66;color:#dbeafe;border-radius:10px;font-size:10px;line-height:1.5;margin-top:14px}
 .table-wrap{overflow:auto;border:1px solid #29364a;border-radius:12px}
 table{border-collapse:collapse;width:100%;min-width:790px;text-align:left}
 th{background:#101722;color:#8492a8;font-size:9px;letter-spacing:1px;text-transform:uppercase;padding:12px 13px;font-weight:900}
 td{padding:12px 13px;border-top:1px solid #ffffff0d;color:#d7deea;font-size:11px}
 tr:hover td{background:#ffffff04}
 .user-cell{display:flex;align-items:center;gap:9px;min-width:150px}
-.avatar{width:33px;height:33px;border-radius:50%;background:linear-gradient(145deg,#a9cdb4,#8b6c39);display:grid;place-items:center;color:white;font-weight:900;flex:none}
+.avatar{width:33px;height:33px;border-radius:50%;background:linear-gradient(145deg,#93b4e8,#1e40af);display:grid;place-items:center;color:white;font-weight:900;flex:none}
 .username{font-weight:800}.subid{font-size:9px;color:var(--muted);margin-top:3px}
 .status{display:inline-flex;align-items:center;padding:5px 8px;border-radius:7px;font-size:9px;font-weight:900}
 .status.good{background:#173b2d;color:#81d7a3}.status.warn{background:#41252a;color:#ff9e9e}.status.neutral{background:#273144;color:#b5c1d3}
@@ -81,26 +81,40 @@ tr:hover td{background:#ffffff04}
 .player-modal-backdrop{position:fixed;inset:0;z-index:300;background:#05080dcc;backdrop-filter:blur(9px);display:grid;place-items:center;padding:14px}.player-modal{width:min(900px,100%);max-height:min(92vh,980px);overflow:auto;background:linear-gradient(150deg,#172235,#101722);border:1px solid #34445c;border-radius:18px;padding:18px;box-shadow:0 28px 100px #000b}.player-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.player-box{background:#0e1622;border:1px solid #2b394e;border-radius:12px;padding:13px;min-width:0}.pet-edit-row{display:grid;grid-template-columns:minmax(0,1fr) 120px auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #ffffff12}.pet-edit-row:last-child{border-bottom:0}.pet-edit-row input{padding:8px 9px}.modal-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}@media(max-width:650px){.player-grid{grid-template-columns:1fr}.pet-edit-row{grid-template-columns:minmax(0,1fr) 90px auto}.player-modal{padding:12px}}
 
 /* Matching RollFlip forest / emerald / champagne visual system. */
-:root{--bg:#0c130e;--panel:#121b15;--panel2:#1b281f;--line:#35463a;--muted:#a1aaa0;--text:#f5f4ed;--orange:#35b77a;--orange2:#d6b36b;--green:#62c994}
-html,body{background:radial-gradient(ellipse at 80% -15%,#35b77a12,transparent 44%),radial-gradient(ellipse at 5% 100%,#d6b36b08,transparent 35%),var(--bg)}
+:root{--bg:#080f1f;--panel:#101b30;--panel2:#162440;--line:#2a4163;--muted:#9fb2d1;--text:#f4f8ff;--orange:#2563eb;--orange2:#60a5fa;--green:#62c994}
+html,body{background:radial-gradient(ellipse at 80% -15%,#2563eb12,transparent 44%),radial-gradient(ellipse at 5% 100%,#60a5fa08,transparent 35%),var(--bg)}
 .brand{gap:11px;letter-spacing:0}
 .brand-mark{width:38px;height:38px;display:grid;place-items:center;flex:none;background:none;box-shadow:none;border-radius:0;color:inherit}
-.wordmark{display:inline-flex;gap:0;align-items:baseline;font-weight:900;letter-spacing:2px;line-height:1;color:#f5f4ed}
-.wordmark i{font-style:normal;color:#d6b36b;margin-left:2px}
+.wordmark{display:inline-flex;gap:0;align-items:baseline;font-weight:900;letter-spacing:2px;line-height:1;color:#f4f8ff}
+.wordmark i{font-style:normal;color:#60a5fa;margin-left:2px}
 .login-card .brand{font-size:22px}
-.btn{background:linear-gradient(135deg,#35b77a,#25875a);border:1px solid #70d5a4;color:#07140d;box-shadow:0 8px 24px #35b77a20}
-.btn:hover{box-shadow:0 10px 26px #35b77a30}
-input:focus{border-color:#35b77a;box-shadow:0 0 0 3px #35b77a18}
-.tab.active{background:#22372a;border-color:#d6b36b;color:#fff}
-.metric,.panel{border-color:#35463a}
-.stock-number{border-color:#685b3e;background:linear-gradient(140deg,#243226,#17231a)}
-.stock-gem{background:#d6b36b18;border-color:#d6b36b66;color:#e6d3a5}
+.btn{background:linear-gradient(135deg,#2563eb,#1d4ed8);border:1px solid #93c5fd;color:#ffffff;box-shadow:0 8px 24px #2563eb20}
+.btn:hover{box-shadow:0 10px 26px #2563eb30}
+input:focus{border-color:#2563eb;box-shadow:0 0 0 3px #2563eb18}
+.tab.active{background:#1b3154;border-color:#60a5fa;color:#fff}
+.metric,.panel{border-color:#2a4163}
+.stock-number{border-color:#685b3e;background:linear-gradient(140deg,#243226,#101b30)}
+.stock-gem{background:#60a5fa18;border-color:#60a5fa66;color:#dbeafe}
+
+/* Matching pure-blue Owner Panel palette */
+:root{--bg:#080f1f;--panel:#101b30;--panel2:#162440;--line:#2a4163;--muted:#9fb2d1;--text:#f4f8ff;--orange:#2563eb;--orange2:#60a5fa;--green:#60a5fa;--red:#ff8585}
+html,body{background:radial-gradient(ellipse at 80% -15%,#2563eb20,transparent 44%),radial-gradient(ellipse at 5% 100%,#60a5fa09,transparent 35%),var(--bg)}
+.btn{background:linear-gradient(135deg,#2563eb,#1d4ed8);border:1px solid #60a5fa;color:#fff;box-shadow:0 8px 24px #2563eb30}
+.btn:hover{box-shadow:0 10px 28px #2563eb45}
+input:focus{border-color:#60a5fa;box-shadow:0 0 0 3px #2563eb20}
+.tab.active{background:#1b3154;border-color:#60a5fa;color:#fff}
+.brand-mark{background:none;box-shadow:none}
+.wordmark{color:#f4f8ff}
+.wordmark i{color:#60a5fa}
+.stock-number{border-color:#3b5276;background:linear-gradient(140deg,#162440,#101b30)}
+.stock-gem{background:#2563eb18;border-color:#60a5fa66;color:#dbeafe}
+
 </style>
 </head>
 <body>
 <div id="login">
  <section class="login-card">
-  <div class="brand"><span class="brand-mark"><svg width="38" height="38" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="24" cy="24" r="18.5" fill="#17251C" stroke="#D6B36B" stroke-width="1.8"/><ellipse cx="24" cy="24" rx="10.5" ry="17" stroke="#35B77A" stroke-width="1.8"/><path d="M17 32V16h7.5a4.2 4.2 0 0 1 0 8.4H17m6.5 0L31 32" stroke="#F5EDDC" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M33 8.5 38 9l-.7 5M35.5 10A19 19 0 0 1 42 24" stroke="#D6B36B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="wordmark"><span>ROLL</span><i>FLIP</i></span> <span class="muted" style="font-size:11px;letter-spacing:0">OWNER</span></div>
+  <div class="brand"><span class="brand-mark"><svg width="38" height="38" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="24" cy="24" r="18.5" fill="#0b1d3a" stroke="#60A5FA" stroke-width="1.8"/><ellipse cx="24" cy="24" rx="10.5" ry="17" stroke="#2563EB" stroke-width="1.8"/><path d="M17 32V16h7.5a4.2 4.2 0 0 1 0 8.4H17m6.5 0L31 32" stroke="#F4F8FF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M33 8.5 38 9l-.7 5M35.5 10A19 19 0 0 1 42 24" stroke="#60A5FA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="wordmark"><span>ROLL</span><i>FLIP</i></span> <span class="muted" style="font-size:11px;letter-spacing:0">OWNER</span></div>
   <div class="eyebrow">SECURE CONTROL ROOM</div>
   <h1>Owner sign in</h1>
   <p>Use the verified owner Roblox session from the main RollFlip site, or your configured owner password.</p>
@@ -115,7 +129,7 @@ input:focus{border-color:#35b77a;box-shadow:0 0 0 3px #35b77a18}
  </section>
 </div>
 <div id="dashboard" class="hid">
- <header><div class="wrap header-inner"><div class="brand"><span class="brand-mark"><svg width="38" height="38" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="24" cy="24" r="18.5" fill="#17251C" stroke="#D6B36B" stroke-width="1.8"/><ellipse cx="24" cy="24" rx="10.5" ry="17" stroke="#35B77A" stroke-width="1.8"/><path d="M17 32V16h7.5a4.2 4.2 0 0 1 0 8.4H17m6.5 0L31 32" stroke="#F5EDDC" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M33 8.5 38 9l-.7 5M35.5 10A19 19 0 0 1 42 24" stroke="#D6B36B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="wordmark"><span>ROLL</span><i>FLIP</i></span> <span class="muted" style="font-size:10px;letter-spacing:0">OWNER</span></div><div class="owner-chip"><i class="owner-dot"></i><span id="owner-label">Owner authenticated</span></div><button class="ghost" id="logout">Log out</button></div></header>
+ <header><div class="wrap header-inner"><div class="brand"><span class="brand-mark"><svg width="38" height="38" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="24" cy="24" r="18.5" fill="#0b1d3a" stroke="#60A5FA" stroke-width="1.8"/><ellipse cx="24" cy="24" rx="10.5" ry="17" stroke="#2563EB" stroke-width="1.8"/><path d="M17 32V16h7.5a4.2 4.2 0 0 1 0 8.4H17m6.5 0L31 32" stroke="#F4F8FF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M33 8.5 38 9l-.7 5M35.5 10A19 19 0 0 1 42 24" stroke="#60A5FA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="wordmark"><span>ROLL</span><i>FLIP</i></span> <span class="muted" style="font-size:10px;letter-spacing:0">OWNER</span></div><div class="owner-chip"><i class="owner-dot"></i><span id="owner-label">Owner authenticated</span></div><button class="ghost" id="logout">Log out</button></div></header>
  <main class="wrap">
   <div class="page-head"><div><div class="eyebrow">CONTROL ROOM / LIVE DATA</div><h1>Owner dashboard</h1><p>Manage house-stock targets, their values, and player inventories.</p></div><button class="ghost" id="refresh-all">Refresh data</button></div>
   <div id="app-message"></div>
