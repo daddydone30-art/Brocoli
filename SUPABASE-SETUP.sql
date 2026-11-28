@@ -779,7 +779,7 @@ begin
  select * into v_stock from public.upgrader_house_stock where item_key=p_target_key for update;
  if not found or v_stock.quantity<=0 then raise exception using errcode='P0002',message='Target is out of stock';end if;
  if v_stock.category='Gems' then
-  if p_target_gems is null or p_target_gems<>trunc(p_target_gems) or p_target_gems<1 or p_target_gems>v_stock.value*v_stock.quantity then
+  if p_target_gems is null or p_target_gems<>trunc(p_target_gems) or p_target_gems<1 or p_target_gems>v_stock.value then
    raise exception using errcode='22023',message='Choose a whole gem prize within the available house stock';
   end if;
   v_target_value:=p_target_gems;
@@ -801,7 +801,7 @@ begin
   insert into public.upgrader_tax_events(roll_id,player_roblox_id,player_username,owner_roblox_id,target_name,target_category,gross_value,tax_percent,tax_amount,net_value)
    values(p_reward_id,p_player_id,v_user.username,v_owner_id,v_stock.item_name,v_stock.category,v_target_value,case when p_player_id=v_owner_id then 0 else v_tax_percent end,v_tax_amount,v_net_value);
   if v_stock.category='Gems' then
-   update public.upgrader_house_stock set quantity=quantity-(v_target_value/v_stock.value),updated_at=now() where item_key=p_target_key returning quantity into remaining_stock;
+   update public.upgrader_house_stock set value=greatest(value-v_target_value,0),quantity=case when value-v_target_value>0 then 1 else 0 end,updated_at=now() where item_key=p_target_key returning quantity into remaining_stock;
   else
    update public.upgrader_house_stock set quantity=quantity-1,updated_at=now() where item_key=p_target_key returning quantity into remaining_stock;
   end if;
