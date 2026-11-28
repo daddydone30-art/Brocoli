@@ -463,7 +463,7 @@ function home(){$('#main').innerHTML=`<section class="hero"><div style="position
  $('#dots').onclick=e=>{const d=e.target.closest('i');if(d)set(+d.dataset.k)};carT=setInterval(()=>set((i+1)%SL.length),5200)}
 /* ---- coinflip ---- */
 function coin(){
- const state=window.__rollflipCoinflipPractice||(window.__rollflipCoinflipPractice={rooms:[],history:[]});
+ const state=window.__rollflipCoinflipState||(window.__rollflipCoinflipState={rooms:[],history:[]});
  let tab='open',filter='all',sort='newest';
  const sideName=s=>s==='H'?'Heads':'Tails';
  const sideClass=s=>s==='H'?'heads':'tails';
