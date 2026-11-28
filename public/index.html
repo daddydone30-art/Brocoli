@@ -83,6 +83,11 @@ main{overflow:auto;padding:24px clamp(14px,3vw,34px)}
 #pv{display:flex;align-items:center;gap:12px;margin-top:12px;background:var(--raised);border:1px solid var(--line);border-radius:13px;padding:10px 14px;animation:in .25s}
 .pa img{position:absolute;inset:0}.shc{width:34px;height:34px;object-fit:contain}.sel{width:100%;background:#0d121c;border:1px solid var(--line);border-radius:11px;padding:10px;color:var(--txt);margin-top:6px}.pa[data-u]{cursor:pointer}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Existing RollFlip art recolored to the blue/cyan/violet identity. */
+img[src^="/img/"]{filter:hue-rotate(165deg) saturate(1.35) contrast(1.03)!important}
+.gc .art img[src^="/img/"]{filter:hue-rotate(165deg) saturate(1.35) contrast(1.03) drop-shadow(0 10px 14px #0008)!important}
+.hero img.art[src^="/img/"]{filter:hue-rotate(165deg) saturate(1.35) contrast(1.03) drop-shadow(0 14px 26px #2dd4bf66)!important}
 </style></head><body>
 <div id="login"><div class="panel"><div class="brand" id="lb"></div><p class="mut" style="text-align:center;margin:0 0 16px">Sign in with Roblox. No password, ever.</p>
 <div id="l1" class="row"><input id="ru" placeholder="Roblox username" maxlength="20" style="flex:1"><button class="btn" id="go">Continue</button></div>
@@ -103,7 +108,8 @@ const P={home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1
 const ic=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
 const toast=t=>{const n=document.createElement('div');n.className='toast';n.textContent=t;document.body.appendChild(n);setTimeout(()=>n.remove(),2400)};
 const S={user:null,id:null,img:null,token:null,bal:0,inv:[]};let pets=[],hist=[],carT=null,chatCur=0,chatT=null;
-$('#lb').innerHTML=`<img src="/img/logo.png" width="46" height="46" alt="" style="object-fit:contain">${BRAND}`;$('#hb').innerHTML=`<img src="/img/logo.png" width="32" height="32" alt="" style="object-fit:contain">${BRAND}`;
+const rollflipMark=size=>`<span aria-hidden="true" style="width:${size}px;height:${size}px;display:grid;place-items:center;flex:none;border-radius:${Math.round(size*.28)}px;background:linear-gradient(145deg,#2dd4bf,#4f46e5);box-shadow:0 7px 20px #2dd4bf44;color:#fff">${ic('gem',Math.round(size*.66))}</span>`;
+$('#lb').innerHTML=rollflipMark(46)+`<b>${BRAND}</b>`;$('#hb').innerHTML=rollflipMark(32)+`<b>${BRAND}</b>`;
 /* ---- api ---- */
 async function call(url,opts={},ms=15000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const h={'Content-Type':'application/json',...(S.token?{Authorization:'Bearer '+S.token}:{}),...(opts.headers||{})};const r=await fetch(url,{...opts,headers:h,signal:c.signal});let d={};try{d=await r.json()}catch{}if(!r.ok){const e=Error(d.error||'Server error ('+r.status+')');e.status=r.status;e.data=d;throw e}return d}catch(e){if(e.name==='AbortError')throw Error('The request timed out. Try again.');if(e instanceof TypeError)throw Error('Network error. Check your connection and retry.');throw e}finally{clearTimeout(t)}}
 const rb=(p,b)=>call(RB+p,b?{method:'POST',body:JSON.stringify(b)}:{},9000);
