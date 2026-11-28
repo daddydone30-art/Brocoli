@@ -78,7 +78,7 @@ tr:hover td{background:#ffffff04}
 @keyframes up{from{opacity:0;transform:translateY(8px)}}
 @media(max-width:800px){.stock-view{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}.page-head{align-items:flex-start;flex-direction:column}}
 @media(max-width:520px){.wrap{width:calc(100% - 22px)}main{padding-top:22px}.cards{grid-template-columns:1fr 1fr}.panel{padding:14px}.form-row{grid-template-columns:1fr}.form-row button{width:100%}.owner-chip{font-size:9px}h1{font-size:26px}}
-</style>
+.player-modal-backdrop{position:fixed;inset:0;z-index:300;background:#05080dcc;backdrop-filter:blur(9px);display:grid;place-items:center;padding:14px}.player-modal{width:min(900px,100%);max-height:min(92vh,980px);overflow:auto;background:linear-gradient(150deg,#172235,#101722);border:1px solid #34445c;border-radius:18px;padding:18px;box-shadow:0 28px 100px #000b}.player-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.player-box{background:#0e1622;border:1px solid #2b394e;border-radius:12px;padding:13px;min-width:0}.pet-edit-row{display:grid;grid-template-columns:minmax(0,1fr) 120px auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #ffffff12}.pet-edit-row:last-child{border-bottom:0}.pet-edit-row input{padding:8px 9px}.modal-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}@media(max-width:650px){.player-grid{grid-template-columns:1fr}.pet-edit-row{grid-template-columns:minmax(0,1fr) 90px auto}.player-modal{padding:12px}}</style>
 </head>
 <body>
 <div id="login">
@@ -115,17 +115,17 @@ tr:hover td{background:#ffffff04}
     <div class="stock-view" style="margin-top:18px">
      <div>
       <label for="house-item">Target item</label><select id="house-item"><option value="">Loading PS99 catalogue…</option></select>
-      <div style="margin-top:14px"><label for="house-value">Value per reward (gems)</label><input id="house-value" type="number" min="1" max="1000000000000" step="1" value="10000"></div>
+      <div style="margin-top:14px"><label for="house-value">Value per reward (gems)</label><input id="house-value" type="text" inputmode="decimal" placeholder="Example: 1B" value="1B"><div class="helper" id="house-rap-note">Pet targets auto-fill their normal-variant BIG Games RAP when available. K/M/B/T shorthand is accepted.</div></div>
       <div style="margin-top:14px"><label for="house-quantity">Available quantity</label><input id="house-quantity" type="number" min="0" max="1000000000" step="1" value="1"></div>
       <div style="margin-top:14px"><button class="btn" id="house-save">Save house stock</button></div>
-      <div class="helper">Gems are paid into the winner's RollFlip gem balance. Pet targets are added to the winner's RollFlip inventory. Setting quantity to 0 removes that target from the public stock list.</div>
+      <div class="helper">Gems are paid into the winner's RollFlip gem balance. Pet targets are added to the winner's RollFlip inventory. Pet prices auto-fill from BIG Games normal-variant RAP where recorded; otherwise enter a manual gem value. Set quantity to 0 to remove a target from public stock.</div>
      </div>
      <div><div class="panel-head"><div><div class="eyebrow">PUBLIC ORDER</div><h3>How players see the stock</h3><p>Gems first, then Gargantuans, Titanics, and Huges. Each category is sorted by value from highest to lowest.</p></div></div><div class="note">Huge targets require a target value of at least 1.6× the selected starting item. Their win chance cannot exceed 60%.</div><div id="house-stock-summary" style="margin-top:12px" class="muted">Loading house stock…</div></div>
     </div>
    </div>
    <div class="panel">
     <div class="toolbar"><div><div class="eyebrow">CURRENT INVENTORY</div><h2>Stocked targets</h2><p>Update a target by choosing it above and changing its value or quantity.</p></div><button class="ghost" id="house-refresh">Refresh stock</button></div>
-    <div class="table-wrap"><table><thead><tr><th>Category</th><th>Target</th><th>Value / reward</th><th>Available</th><th>Last updated</th></tr></thead><tbody id="house-stock-body"><tr><td colspan="5" class="empty">Loading house stock…</td></tr></tbody></table></div>
+    <div class="table-wrap"><table><thead><tr><th>Category</th><th>Target</th><th>Value / reward</th><th>Source</th><th>Available</th><th>Last updated</th></tr></thead><tbody id="house-stock-body"><tr><td colspan="6" class="empty">Loading house stock…</td></tr></tbody></table></div>
    </div>
 
 <div class="panel" id="upgrader-tax-panel">
@@ -154,7 +154,7 @@ tr:hover td{background:#ffffff04}
    <div class="panel">
     <div class="toolbar"><div><div class="eyebrow">ACCOUNT MANAGEMENT</div><h2>Player inventories</h2><p>New accounts begin with zero items. Existing items can be cleared individually or all together.</p></div><button class="danger" id="clear-all">Clear all inventories</button></div>
     <div class="toolbar"><input class="search" id="player-search" type="search" placeholder="Search username or Roblox ID"><span class="muted" id="player-count">— players</span></div>
-    <div class="table-wrap"><table><thead><tr><th>Player</th><th>Roblox ID</th><th>Gem balance</th><th>Inventory items</th><th>Status</th><th>Actions</th></tr></thead><tbody id="players-body"><tr><td colspan="6" class="empty">Loading players…</td></tr></tbody></table></div>
+    <div class="table-wrap"><table><thead><tr><th>Player</th><th>Roblox ID</th><th>Gem balance</th><th>Inventory items</th><th>Status</th><th>Manage</th></tr></thead><tbody id="players-body"><tr><td colspan="6" class="empty">Loading players…</td></tr></tbody></table></div>
    </div>
   </section>
   <section id="section-activity" class="hid">
@@ -197,36 +197,55 @@ async function login(){
  }catch(e){showMessage('#login-message',e.message,true)}
  finally{$('#owner-login').disabled=false;$('#use-roblox').disabled=false}
 }
-let houseCatalogue=[];
+let houseCatalogue=[],houseRAPFetchedAt=null;
 const houseOrder=['Gems','Gargantuan','Titanic','Huge'];
 const houseSort=list=>[...list].sort((a,b)=>houseOrder.indexOf(a.category)-houseOrder.indexOf(b.category)||Number(b.value)-Number(a.value)||a.name.localeCompare(b.name));
 let houseStockCache=[];
+function parseGemAmount(value){
+ const raw=String(value??'').trim().toUpperCase().replace(/[,_ ]/g,'');
+ const match=raw.match(/^(\d+(?:\.\d+)?)([KMBT]?)$/);if(!match)return NaN;
+ const mult={K:1e3,M:1e6,B:1e9,T:1e12}[match[2]]||1,n=Number(match[1])*mult;
+ return Number.isSafeInteger(n)?n:NaN;
+}
+function shortGems(value){
+ const n=Number(value)||0;
+ for(const [unit,size] of [['T',1e12],['B',1e9],['M',1e6],['K',1e3]])if(n>=size)return (n/size).toFixed(n/size>=100?0:n/size>=10?1:2).replace(/\.?0+$/,'')+unit;
+ return Math.round(n).toLocaleString();
+}
 function fillHouseItem(){
  const value=$('#house-item').value;let name='Gems',category='Gems';
  if(value.startsWith('pet:')){name=decodeURIComponent(value.slice(4));category=houseCatalogue.find(x=>x.name===name)?.type||''}
- const current=houseStockCache.find(x=>x.name===name&&x.category===category);
- $('#house-value').value=current?current.value:(category==='Gems'?10000:1000);
+ const current=houseStockCache.find(x=>x.name===name&&x.category===category),pet=houseCatalogue.find(x=>x.name===name&&x.type===category);
+ if(current){$('#house-value').value=shortGems(current.value);$('#house-rap-note').textContent='Saved source: '+(current.value_source||'Manual')+'. Change the amount to override the value.'}
+ else if(category==='Gems'){$('#house-value').value='1B';$('#house-rap-note').textContent='Gem bundle target. Default is 1B gems; K/M/B/T shortcuts are accepted.'}
+ else if(pet?.rapValue){$('#house-value').value=String(pet.rapValue);$('#house-rap-note').textContent='Auto-filled from BIG Games normal-variant RAP: '+shortGems(pet.rapValue)+' gems'+(houseRAPFetchedAt?' · feed fetched '+new Date(houseRAPFetchedAt).toLocaleString():'')+'. Edit the field to use a manual value.'}
+ else{$('#house-value').value='';$('#house-rap-note').textContent='No normal-variant RAP is currently recorded. Enter a manual value; missing RAP does not mean a pet is worth zero.'}
  $('#house-quantity').value=current?current.quantity:0;
 }
 async function refreshHouseStock(){
  const [data,petsData]=await Promise.all([request('/api/admin/upgrader/house-stock'),request('/api/pets')]);
- houseCatalogue=petsData.pets||[];houseStockCache=houseSort(data.stock||[]);
+ houseCatalogue=petsData.pets||[];houseRAPFetchedAt=houseCatalogue.find(x=>x.rapFetchedAt)?.rapFetchedAt||null;
+ houseStockCache=houseSort(data.stock||[]);
  const select=$('#house-item'),current=select.value;
- select.innerHTML='<option value="__gems__">Gems</option>'+houseSort(houseCatalogue.map(p=>({...p,category:p.type}))).map(p=>'<option value="pet:'+escapeHtml(encodeURIComponent(p.name))+'">'+escapeHtml(p.type+' · '+p.name)+'</option>').join('');
+ select.innerHTML='<option value="__gems__">Gems · bundle</option>'+houseSort(houseCatalogue.map(p=>({...p,category:p.type}))).map(p=>{
+  const rap=Number(p.rapValue)>0?' · RAP '+shortGems(p.rapValue):' · No RAP';
+  return '<option value="pet:'+escapeHtml(encodeURIComponent(p.name))+'">'+escapeHtml(p.type+' · '+p.name+rap)+'</option>';
+ }).join('');
  if(current&&[...select.options].some(o=>o.value===current))select.value=current;else select.value='__gems__';
  const rows=houseStockCache;
- $('#house-stock-body').innerHTML=rows.map(x=>'<tr><td>'+escapeHtml(x.category)+'</td><td>'+escapeHtml(x.name)+'</td><td>'+Number(x.value).toLocaleString()+' gems</td><td>'+Number(x.quantity).toLocaleString()+'</td><td>'+new Date(x.updated_at).toLocaleString()+'</td></tr>').join('')||'<tr><td colspan="5" class="empty">No targets stocked yet. Add Gems or choose a pet above.</td></tr>';
+ $('#house-stock-body').innerHTML=rows.map(x=>'<tr><td>'+escapeHtml(x.category)+'</td><td>'+escapeHtml(x.name)+'</td><td>'+shortGems(x.value)+' gems</td><td>'+escapeHtml(x.value_source||'Manual')+'</td><td>'+Number(x.quantity).toLocaleString()+'</td><td>'+new Date(x.updated_at).toLocaleString()+'</td></tr>').join('')||'<tr><td colspan="6" class="empty">No targets stocked yet. Add Gems or choose a pet above.</td></tr>';
  $('#house-stock-summary').innerHTML=houseOrder.map(cat=>{const items=rows.filter(x=>x.category===cat);return '<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #ffffff12"><span>'+cat+'</span><b>'+items.reduce((n,x)=>n+Number(x.quantity||0),0).toLocaleString()+' units</b></div>'}).join('');
  $('#metric-stock').textContent=rows.reduce((n,x)=>n+Number(x.quantity||0),0).toLocaleString();
  fillHouseItem();
 }
 async function saveHouseStock(){
- const value=$('#house-item').value;let name='Gems',category='Gems';
- if(value.startsWith('pet:')){name=decodeURIComponent(value.slice(4));category=houseCatalogue.find(x=>x.name===name)?.type||''}
- const gemsValue=Number($('#house-value').value),quantity=Number($('#house-quantity').value);
- if(!category||!Number.isSafeInteger(gemsValue)||gemsValue<1||gemsValue>1e12||!Number.isSafeInteger(quantity)||quantity<0||quantity>1e9){showMessage('#app-message','Enter a valid gem value and whole stock quantity.',true);return}
+ const selected=$('#house-item').value;let name='Gems',category='Gems';
+ if(selected.startsWith('pet:')){name=decodeURIComponent(selected.slice(4));category=houseCatalogue.find(x=>x.name===name)?.type||''}
+ const gemsValue=parseGemAmount($('#house-value').value),quantity=Number($('#house-quantity').value),pet=houseCatalogue.find(x=>x.name===name&&x.type===category);
+ const valueSource=pet&&Number(pet.rapValue)>0&&gemsValue===Number(pet.rapValue)?'BIG Games RAP':'Manual';
+ if(!category||!Number.isSafeInteger(gemsValue)||gemsValue<1||gemsValue>1e12||!Number.isSafeInteger(quantity)||quantity<0||quantity>1e9){showMessage('#app-message','Enter a valid gem value (K/M/B/T supported) and whole stock quantity.',true);return}
  const button=$('#house-save');button.disabled=true;
- try{await request('/api/admin/upgrader/house-stock',{method:'POST',body:JSON.stringify({name,category,value:gemsValue,quantity})});showMessage('#app-message','Saved '+name+' house stock.');await refreshHouseStock();await loadAudit()}
+ try{await request('/api/admin/upgrader/house-stock',{method:'POST',body:JSON.stringify({name,category,value:gemsValue,quantity,valueSource})});showMessage('#app-message','Saved '+name+' at '+shortGems(gemsValue)+' gems. Source: '+valueSource+'.');await refreshHouseStock();await loadAudit()}
  catch(e){showMessage('#app-message',e.message,true)}
  finally{button.disabled=false}
 }
