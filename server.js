@@ -313,30 +313,45 @@ const diceRoomPath=url.pathname.match(/^\/api\/dice\/rooms\/([A-F0-9]{8})(?:\/(j
  
  if(req.method==='POST'&&url.pathname==='/api/upgrader/roll'){
   const u=userFor(req);if(!u)return send(res,401,{error:'Sign in to use the Upgrader'});
-  const b=await body(req),startItemId=String(b.startItemId||''),targetKey=String(b.targetKey||'');
-  if(!startItemId||startItemId.length>80||!targetKey||targetKey.length>80)return send(res,400,{error:'Select a valid starting item and target'});
-  const start=(Array.isArray(u.inventory)?u.inventory:[]).find(x=>String(x.id)===startItemId);
-  if(!start)return send(res,400,{error:'That starting item is no longer in your inventory. Refresh the Upgrader.'});
-  const rawStartValue=Number(start.val??start.value),startValue=Number.isFinite(rawStartValue)&&rawStartValue>0?rawStartValue:1;
+  const b=await body(req),startKind=String(b.startKind||'pet'),startItemId=String(b.startItemId||''),targetKey=String(b.targetKey||'');
+  if(!['pet','gems'].includes(startKind)||!targetKey||targetKey.length>80)return send(res,400,{error:'Choose a starting item and a house-stock target'});
+  let startValue=0,startGems=0;
+  if(startKind==='gems'){
+   startGems=Number(b.startGems);
+   if(!Number.isSafeInteger(startGems)||startGems<1||startGems>u.balance)return send(res,400,{error:'Choose a whole gem amount available in your RollFlip balance'});
+   startValue=startGems;
+  }else{
+   const start=(Array.isArray(u.inventory)?u.inventory:[]).find(x=>String(x.id)===startItemId);
+   if(!start)return send(res,400,{error:'That starting pet is no longer in your inventory. Refresh the Upgrader.'});
+   const raw=Number(start.val??start.value);startValue=Number.isFinite(raw)&&raw>0?raw:1;
+  }
   try{
    const rows=await supabase('upgrader_house_stock?select=item_key,item_name,category,value,quantity&item_key=eq.'+encodeURIComponent(targetKey)+'&quantity=gt.0&limit=1');
    const target=rows?.[0];if(!target)return send(res,409,{error:'That target is out of stock. Refresh the house stock.'});
    const targetValue=Number(target.value),ratio=targetValue/startValue;
-   if(!(targetValue>startValue))return send(res,400,{error:'The target must be worth more than your starting item.'});
+   if(!(targetValue>startValue))return send(res,400,{error:'The target must be worth more than the starting item.'});
    if(target.category==='Huge'&&ratio<1.6)return send(res,400,{error:'Huge targets require at least a 1.6× value jump, keeping win odds at 60% or lower.'});
    const chance=Math.min(95,95/ratio);
-   if(target.category==='Huge'&&chance>60)return send(res,400,{error:'Huge target odds cannot exceed 60%.'});
    const rollId=crypto.randomUUID();
-   const result=await supabase('rpc/rollflip_upgrader_roll',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({p_player_id:String(u.id),p_start_item_id:startItemId,p_target_key:targetKey,p_chance:chance,p_reward_id:rollId})});
-   const row=Array.isArray(result)?result[0]:result;if(!row)return send(res,503,{error:'The Upgrader did not return a result. Try again.'});
+   const raw=await supabase('rpc/rollflip_upgrader_roll',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({
+    p_player_id:String(u.id),p_start_kind:startKind,p_start_item_id:startItemId,p_start_gems:startGems,
+    p_target_key:targetKey,p_chance:chance,p_reward_id:rollId
+   })});
+   const row=Array.isArray(raw)?raw[0]:raw;if(!row)return send(res,503,{error:'The Upgrader did not return a result. Try again.'});
    u.inventory=Array.isArray(row.new_inventory)?row.new_inventory:u.inventory;
    u.balance=Number(row.new_balance??u.balance)||0;
    const ownerUser=db.users[SITE_OWNER_ID];
    if(ownerUser&&row.owner_balance!==null&&row.owner_balance!==undefined)ownerUser.balance=Number(row.owner_balance)||0;
-   return send(res,200,{won:!!row.won,chance,multiplier:ratio,balance:u.balance,inventory:u.inventory,stockQuantity:Number(row.remaining_stock)||0,target:target.item_name,grossValue:targetValue,taxPercent:Number(row.tax_percent)||0,taxAmount:Number(row.tax_amount)||0,netValue:Number(row.net_value)||0,ownerBalance:row.owner_balance===null?null:Number(row.owner_balance)});
-  }catch(e){console.error('[upgrader] roll failed:',e.message);const msg=String(e.message||'');if(/Owner RollFlip account not found/i.test(msg))return send(res,409,{error:'Tax is enabled, but the owner RollFlip account is missing. Sign in to the main site with owner Roblox ID 12068706175, then retry.'});return send(res,503,{error:'The Upgrader could not complete this roll. Check the database migration and Railway logs.'})}
+   return send(res,200,{won:!!row.won,chance,multiplier:ratio,balance:u.balance,inventory:u.inventory,
+    stockQuantity:Number(row.remaining_stock)||0,target:target.item_name,grossValue:targetValue,
+    taxPercent:Number(row.tax_percent)||0,taxAmount:Number(row.tax_amount)||0,netValue:Number(row.net_value)||0,
+    ownerBalance:row.owner_balance===null?null:Number(row.owner_balance),startValue,startKind});
+  }catch(e){
+   console.error('[upgrader] roll failed:',e.message);
+   const message=rpcErrorMessage(e,'The Upgrader could not complete this roll. Check the database migration and Railway logs.');
+   return send(res,409,{error:message});
+  }
  }
- 
  if(req.method==='GET'&&url.pathname==='/api/upgrader/stock'){
   const u=userFor(req);if(!u)return send(res,401,{error:'Sign in to view upgrade stock'});
   try{const rows=await supabase("upgrader_stock?select=item_key,label,quantity,updated_at&item_key=eq.upgrade-item&limit=1");return send(res,200,{stock:rows?.[0]||{item_key:'upgrade-item',label:'Upgrade Attempts',quantity:0}})}
