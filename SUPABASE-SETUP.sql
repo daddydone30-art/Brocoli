@@ -813,9 +813,9 @@ begin
   select item_key into v_loss_item_key from public.upgrader_house_stock
    where category='Gems' and lower(item_name)='gems' order by updated_at desc limit 1 for update;
   if v_loss_item_key is null then
-   insert into public.upgrader_house_stock(item_key,item_name,category,value,quantity,image_url,value_source,updated_by,updated_at)
+   insert into public.upgrader_house_stock as pool(item_key,item_name,category,value,quantity,image_url,value_source,updated_by,updated_at)
     values(md5('Gems:gems'),'Gems','Gems',p_start_gems,1,'/img/gem.png','Player loss','system',now())
-   on conflict(item_key) do update set value=public.upgrader_house_stock.value+excluded.value,quantity=1,updated_at=now();
+   on conflict(item_key) do update set value=pool.value+excluded.value,quantity=1,updated_at=now();
   else
    update public.upgrader_house_stock set value=value+p_start_gems,quantity=1,updated_at=now() where item_key=v_loss_item_key;
   end if;
@@ -833,9 +833,9 @@ begin
   select item_key into v_loss_item_key from public.upgrader_house_stock
    where category=v_loss_category and lower(item_name)=lower(v_loss_name) order by updated_at desc limit 1 for update;
   if v_loss_item_key is null then
-   insert into public.upgrader_house_stock(item_key,item_name,category,value,quantity,image_url,value_source,updated_by,updated_at)
+   insert into public.upgrader_house_stock as pool(item_key,item_name,category,value,quantity,image_url,value_source,updated_by,updated_at)
     values(md5(v_loss_category||':'||lower(v_loss_name)),v_loss_name,v_loss_category,v_start_value,1,v_loss_image,'Player loss','system',now())
-   on conflict(item_key) do update set quantity=public.upgrader_house_stock.quantity+1,updated_at=now();
+   on conflict(item_key) do update set quantity=pool.quantity+1,updated_at=now();
   else
    update public.upgrader_house_stock set quantity=quantity+1,updated_at=now() where item_key=v_loss_item_key;
   end if;
