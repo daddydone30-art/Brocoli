@@ -5,7 +5,7 @@
 create table if not exists public.users (
   roblox_id text primary key,
   username text not null,
-  balance numeric not null default 1000,
+  balance numeric not null default 0,
   inventory jsonb not null default '[]'::jsonb,
   banned boolean not null default false,
   muted boolean not null default false,
@@ -18,7 +18,7 @@ create table if not exists public.users (
 -- Also upgrades an older users table created by an earlier RollFlip version.
 alter table public.users
   add column if not exists username text,
-  add column if not exists balance numeric not null default 1000,
+  add column if not exists balance numeric not null default 0,
   add column if not exists inventory jsonb not null default '[]'::jsonb,
   add column if not exists banned boolean not null default false,
   add column if not exists muted boolean not null default false,
