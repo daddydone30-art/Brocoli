@@ -251,7 +251,7 @@ function fillHouseItem(){
  $('#house-quantity-field').classList.toggle('hid',isGemPool);
  $('#house-value-label').textContent=isGemPool?'Total shared gem pool':'Value per pet reward (gems)';
  if(current){
-  const savedValue=isGemPool?Number(current.value)*Number(current.quantity):Number(current.value);
+  const savedValue=Number(current.value);
   $('#house-value').value=shortGems(savedValue);
   $('#house-rap-note').textContent=isGemPool?'This is the exact total gem pool shared by all players. No payout multiplier is applied.':'Saved source: '+(current.value_source||'Manual')+'. Change the amount to override the value.';
  }else if(isGemPool){
@@ -277,8 +277,8 @@ async function refreshHouseStock(){
  }).join('');
  if(current&&[...select.options].some(o=>o.value===current))select.value=current;else select.value='__gems__';
  const rows=houseStockCache;
- $('#house-stock-body').innerHTML=rows.map(x=>'<tr><td>'+escapeHtml(x.category)+'</td><td>'+escapeHtml(x.name)+'</td><td>'+(x.category==='Gems'?shortGems(Number(x.value)*Number(x.quantity))+' gems · shared pool':shortGems(x.value)+' gems')+'</td><td>'+escapeHtml(x.value_source||'Manual')+'</td><td>'+(x.category==='Gems'?'One shared pool':Number(x.quantity).toLocaleString())+'</td><td>'+new Date(x.updated_at).toLocaleString()+'</td></tr>').join('')||'<tr><td colspan="6" class="empty">No targets stocked yet. Add Gems or choose a pet above.</td></tr>';
-  $('#house-stock-summary').innerHTML=houseOrder.map(cat=>{const items=rows.filter(x=>x.category===cat);const total=cat==='Gems'?shortGems(items.reduce((n,x)=>n+Number(x.value||0)*Number(x.quantity||0),0))+' gems':items.reduce((n,x)=>n+Number(x.quantity||0),0).toLocaleString()+' copies';return '<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #ffffff12"><span>'+cat+'</span><b>'+total+'</b></div>'}).join('');
+ $('#house-stock-body').innerHTML=rows.map(x=>'<tr><td>'+escapeHtml(x.category)+'</td><td>'+escapeHtml(x.name)+'</td><td>'+(x.category==='Gems'?shortGems(Number(x.value))+' gems · shared pool':shortGems(x.value)+' gems')+'</td><td>'+escapeHtml(x.value_source||'Manual')+'</td><td>'+(x.category==='Gems'?'One shared pool':Number(x.quantity).toLocaleString())+'</td><td>'+new Date(x.updated_at).toLocaleString()+'</td></tr>').join('')||'<tr><td colspan="6" class="empty">No targets stocked yet. Add Gems or choose a pet above.</td></tr>';
+  $('#house-stock-summary').innerHTML=houseOrder.map(cat=>{const items=rows.filter(x=>x.category===cat);const total=cat==='Gems'?shortGems(items.reduce((n,x)=>n+Number(x.value||0),0))+' gems':items.reduce((n,x)=>n+Number(x.quantity||0),0).toLocaleString()+' copies';return '<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #ffffff12"><span>'+cat+'</span><b>'+total+'</b></div>'}).join('');
  $('#metric-stock').textContent=rows.length.toLocaleString();
  fillHouseItem();
 }
