@@ -97,6 +97,8 @@ main{overflow:auto;padding:24px clamp(14px,3vw,34px)}
 <script>
 const BRAND='ROLLFLIP',OWNER_ID='12068706175',RB='https://rollflip-roblox-api.yougotproblem29.workers.dev',$=s=>document.querySelector(s),sl=ms=>new Promise(r=>setTimeout(r,ms));
 const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n},fmt=n=>Math.round(n).toLocaleString(),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const parseGemAmount=value=>{const raw=String(value??'').trim().toUpperCase().replace(/[,_ ]/g,'');const m=raw.match(/^(\\d+(?:\\.\\d+)?)([KMBT]?)$/);if(!m)return NaN;const mult={K:1e3,M:1e6,B:1e9,T:1e12}[m[2]]||1;const n=Number(m[1])*mult;return Number.isFinite(n)&&Number.isSafeInteger(n)?n:NaN};
+const shortGems=n=>{const v=Number(n)||0;for(const [unit,size] of [['T',1e12],['B',1e9],['M',1e6],['K',1e3]])if(v>=size)return (v/size).toFixed(v/size>=100?0:v/size>=10?1:2).replace(/\\.?0+$/,'')+unit;return fmt(v)};
 const P={home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',coin:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5c-.8-.8-1.8-1.2-3.2-1.2-1.6 0-2.8.8-2.8 2s1.1 1.8 2.8 2.2 2.8 1 2.8 2.3-1.2 2.2-3 2.2c-1.3 0-2.5-.5-3.4-1.4M12 5v14"/>',dice:'<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.6 8-4.6M12 12v9"/>',up:'<circle cx="12" cy="12" r="9"/><path d="M12 17V7m-4 4 4-4 4 4"/>',gem:'<path d="m12 2 9 7-9 13L3 9z"/><path d="M3 9h18M8 9l4 13 4-13M8 9l4-7 4 7"/>',paw:'<ellipse cx="7" cy="9" rx="2" ry="2.6"/><ellipse cx="12" cy="6.5" rx="2" ry="2.6"/><ellipse cx="17" cy="9" rx="2" ry="2.6"/><path d="M12 12c-3 0-6 2-6 5 0 2 2 3 4 2l2-1 2 1c2 1 4 0 4-2 0-3-3-5-6-5z"/>'};
 const ic=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
 const toast=t=>{const n=document.createElement('div');n.className='toast';n.textContent=t;document.body.appendChild(n);setTimeout(()=>n.remove(),2400)};
@@ -163,14 +165,15 @@ function bindStakePicker(mo,expectedValue=null){
  const draw=()=>{
   if(kind.value==='gems'){
    const initial=expected===null?Math.max(1,Math.min(100,Math.floor(S.bal||1))):expected;
-   fields.innerHTML=`<label>Gem stake</label><input id="stake-amount" type="number" min="1" step="1" max="${expected===null?Math.max(1,Math.floor(S.bal)):expected}" value="${initial}" ${expected===null?'':'readonly'}><small class="mut">Available balance: ${fmt(S.bal)} gems${expected===null?'':' · this room requires an exact '+fmt(expected)+' gem value'}</small>`;
+   fields.innerHTML=`<label>Gem stake</label><input id="stake-amount" type="text" inputmode="decimal" autocomplete="off" placeholder="Example: 1B" value="${expected===null?String(initial):shortGems(expected)}" ${expected===null?'':'readonly'}><div class="row" style="gap:6px;margin:7px 0">${['1M','10M','100M','1B'].map(x=>`<button type="button" class="chip" data-gem-preset="${x}" ${expected===null?'':'disabled'}>${x}</button>`).join('')}</div><small class="mut">Available balance: ${shortGems(S.bal)} gems${expected===null?'':' · exact room value required: '+shortGems(expected)} · K/M/B/T shortcuts supported</small>`;
+   fields.querySelectorAll('[data-gem-preset]').forEach(btn=>btn.onclick=()=>{const input=q('#stake-amount');if(input)input.value=btn.dataset.gemPreset});
   }else{
    const eligible=S.inv.filter(item=>expected===null||stakeValue(item)===expected);
    fields.innerHTML=eligible.length?`<label>Choose your pet</label><select id="stake-item">${eligible.map(item=>`<option value="${esc(item.id)}">${esc(item.name)} · ${fmt(stakeValue(item))} gems</option>`).join('')}</select><small class="mut">${expected===null?'The selected pet is removed from your inventory while the room is waiting.':'Choose a pet with exactly '+fmt(expected)+' gems of value to match this room.'}</small>`:`<div class="err">${expected===null?'No pets in your RollFlip inventory.':'No owned pet has exactly '+fmt(expected)+' gems of value.'}</div>`;
   }
  };
  kind.onchange=draw;draw();
- return ()=>kind.value==='gems'?{stakeKind:'gems',stakeAmount:Number(q('#stake-amount')?.value)||0,stakeItemId:''}:{stakeKind:'pet',stakeAmount:0,stakeItemId:q('#stake-item')?.value||''};
+ return ()=>kind.value==='gems'?{stakeKind:'gems',stakeAmount:parseGemAmount(q('#stake-amount')?.value),stakeItemId:''}:{stakeKind:'pet',stakeAmount:0,stakeItemId:q('#stake-item')?.value||''};
 }
 const mine=r=>(r.players||[]).some(p=>String(p.robloxId)===String(S.id));
 const swatches=a=>a.map(f=>`<i class="sw" style="background:${COL[f][1]}"></i>`).join('');
@@ -216,10 +219,10 @@ async function openRoom(g,code){const G=GM[g];let room;try{room=(await call(G.ap
  const flipTo=(r,anim)=>{const cn=q('#cn');if(!cn)return;if(!anim){cn.style.transition='none';cn.style.transform=`rotateX(${r==='H'?0:180}deg)`;return}void cn.offsetWidth;cn.classList.add('fl');cn.style.transform=`translateY(-10px) rotateX(${1800+(r==='H'?0:180)}deg)`};
  const toss=(faces,anim)=>faces.forEach((f,k)=>{const cb=q('#cb'+k);if(!cb)return;if(!anim){cb.style.transition='none';cb.style.transform=`rotateX(${ROT[f][0]}deg) rotateY(${ROT[f][1]}deg)`;return}sp[k]=[ROT[f][0]-(1440+rnd(2)*360),ROT[f][1]+1080+rnd(3)*360];cb.style.transition='';cb.classList.remove('toss');void cb.offsetWidth;cb.classList.add('toss');cb.style.transitionDelay=k*90+'ms';cb.style.transform=`rotateX(${sp[k][0]}deg) rotateY(${sp[k][1]}deg)`});
  const act=async()=>{if(busy)return;busy=true;const b=q('#ac');if(b)b.disabled=true;try{const d=await call(G.api+'/'+code+(g==='coin'?'/flip':'/roll'),{method:'POST'});await apply(d.room)}catch(e){toast(e.message)}busy=false;if(b)b.disabled=false};
- const ctl=()=>{let h='';if(room.status==='waiting')h=host()?'<p class="mut">Waiting for another player to join...</p><button class="chip" id="cx">Cancel game</button>':'<p class="mut">Waiting for the room to fill...</p><button class="chip" id="cx">Leave game</button>';else if(room.status==='active')h=host()?`<button class="btn" id="ac">${g==='coin'?'Flip coin':'Roll dice'}</button>`:`<p class="mut">Waiting for the host to ${g==='coin'?'flip':'roll'}...</p>`;q('#rc').innerHTML=h;const ac=q('#ac'),cx=q('#cx');if(ac)ac.onclick=act;if(cx)cx.onclick=async()=>{try{await call(G.api+'/'+code+(host()?'/cancel':'/leave'),{method:'POST'});mo.remove()}catch(e){toast(e.message)}}};
+ const ctl=()=>{let h='';if(room.status==='waiting')h=host()?'<p class="mut">Waiting for another player to join...</p><button class="chip" id="cx">Cancel game</button>':'<p class="mut">Waiting for the room to fill...</p><button class="chip" id="cx">Leave game</button>';else if(room.status==='active')h=host()?`<button class="btn" id="ac">${g==='coin'?'Flip coin':'Roll dice'}</button>`:`<p class="mut">Waiting for the host to ${g==='coin'?'flip':'roll'}...</p>`;q('#rc').innerHTML=h;const ac=q('#ac'),cx=q('#cx');if(ac)ac.onclick=act;if(cx)cx.onclick=async()=>{try{await call(G.api+'/'+code+(host()?'/cancel':'/leave'),{method:'POST'});await syncSelf();mo.remove()}catch(e){toast(e.message)}}};
  const histH=()=>room.rounds.length?'<h3 style="margin:12px 0 4px">Roll history</h3>'+room.rounds.slice().reverse().map(r=>`<div class="hr ${r.winner?'w':''}" style="grid-template-columns:34px 1fr 70px 1fr"><b>${r.number}</b><span>${swatches(r.faces)}</span><span>${r.hits.join(' - ')}</span><span>${esc(r.winner||'Tie')}</span></div>`).join(''):'';
- const rsl=()=>{if(room.status!=='finished'){q('#rr').innerHTML=g==='dice'?histH():'';return}const w=room.players.find(p=>g==='coin'?String(p.robloxId)===String(room.winner_roblox_id):(p.score||0)>=room.goal),me=w&&String(w.robloxId)===String(S.id);q('#rr').innerHTML=`<div class="res"><b>${w?esc(w.username)+' wins':'Finished'}${me?' - you won':''}</b><div class="mut">${g==='coin'?'The coin landed '+(room.result==='H'?'Heads':'Tails')+'.':'Final score '+room.players.map(p=>p.score).join(' - ')+'.'}</div></div>`+(g==='dice'?histH():'');if(me)toast('You won the match')};
- const apply=async r=>{room=r;hdr();if(g==='coin'){if(!q('#cn')&&r.status!=='waiting')initStage();if(r.status==='finished'&&!played){played=true;animating=true;flipTo(r.result,true);await sl(3700);animating=false}}else if(r.rounds.length>seen){seen=r.rounds.length;animating=true;toss(r.rounds[seen-1].faces,true);await sl(2300);animating=false}if(!mo.isConnected)return;ctl();rsl()};
+ const rsl=()=>{if(room.status!=='finished'){q('#rr').innerHTML=g==='dice'?histH():'';return}const w=room.players.find(p=>g==='coin'?String(p.robloxId)===String(room.winner_roblox_id):(p.score||0)>=room.goal),me=w&&String(w.robloxId)===String(S.id),settlement=room.settlement||{};q('#rr').innerHTML=`<div class="res"><b>${w?esc(w.username)+' wins':'Finished'}${me?' - you won':''}</b><div class="mut">${g==='coin'?'The coin landed '+(room.result==='H'?'Heads':'Tails')+'.':'Final score '+room.players.map(p=>p.score).join(' - ')+'.'}</div><div class="mut">Pot: ${shortGems(settlement.grossValue||0)} gems · Owner tax: ${shortGems(settlement.taxAmount||0)} gems (${Number(settlement.taxPercent||0).toFixed(2)}%) · Winner net: ${shortGems(settlement.netValue||0)} gems</div></div>`+(g==='dice'?histH():'');if(me)toast('You won the match')};
+ const apply=async r=>{const becameFinished=room.status!=='finished'&&r.status==='finished';room=r;hdr();if(becameFinished)await syncSelf();if(g==='coin'){if(!q('#cn')&&r.status!=='waiting')initStage();if(r.status==='finished'&&!played){played=true;animating=true;flipTo(r.result,true);await sl(3700);animating=false}}else if(r.rounds.length>seen){seen=r.rounds.length;animating=true;toss(r.rounds[seen-1].faces,true);await sl(2300);animating=false}if(!mo.isConnected)return;ctl();rsl()};
  hdr();initStage();if(g==='coin'&&room.status==='finished'){played=true;flipTo(room.result,false)}else if(g==='dice'){seen=room.rounds.length;if(seen)toss(room.rounds[seen-1].faces,false)}ctl();rsl();
  const t=setInterval(async()=>{if(!mo.isConnected)return clearInterval(t);if(animating||busy)return;try{const r=(await call(G.api+'/'+code)).room;if([r.status,r.players.length,(r.rounds||[]).length,r.updated_at].join('|')!==[room.status,room.players.length,(room.rounds||[]).length,room.updated_at].join('|'))await apply(r)}catch(e){if(/not found/i.test(e.message)){clearInterval(t);toast('This game was cancelled');mo.remove()}}},1500)}
 /* ---- player profile (yours, or click any avatar) ---- */
@@ -252,14 +255,14 @@ async function profile(id){
 document.addEventListener('click',e=>{const p=e.target.closest('[data-u]');if(p)profile(p.dataset.u)});
 /* ---- upgrader ---- */
 async function up(){
- let a=null,b=null,lock=false,houseStock=[],taxPercent=0,isOwner=false;const v0=VIEW;
+ let a=null,b=null,lock=false,houseStock=[],taxPercent=0,isOwner=false,startKind='gems',startGemsText='1B';const v0=VIEW;
  await loadPets();if(v0!==VIEW)return;
  const categoryOrder=['Gems','Gargantuan','Titanic','Huge'];
  const sortStock=list=>[...list].sort((x,y)=>categoryOrder.indexOf(x.category)-categoryOrder.indexOf(y.category)||Number(y.value)-Number(x.value)||x.name.localeCompare(y.name));
  $('#main').innerHTML=`<section class="hero lob"><div style="position:relative;z-index:2"><div class="mut" style="font-size:10px;letter-spacing:1.5px">TRADE UP</div><h2 style="font-size:34px">PS99 Upgrader</h2><p>Choose one of your owned pets and a target from the house stock. The win chance is calculated from their gem values.</p></div><img class="art" src="/img/upgrader.png" alt=""></section>
  <section class="panel">
   <div class="gg" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
-   <div><h3>Your starting pet</h3><p class="mut" style="font-size:12px;margin:4px 0 8px">Only items in your RollFlip inventory can be used.</p><div class="pg" id="ga"></div></div>
+   <div><h3>Your starting item</h3><div class="row" style="gap:7px;margin:8px 0"><button class="chip on" id="start-gems-tab">Gems</button><button class="chip" id="start-pet-tab">Pet</button></div><div id="start-gems-box"><label for="start-gems-amount" class="mut" style="font-size:11px">Gem amount</label><input id="start-gems-amount" type="text" inputmode="decimal" placeholder="1B" value="1B"><div class="row" style="gap:6px;margin:7px 0">${['10M','100M','1B','5B'].map(x=>`<button type="button" class="chip" data-start-gem="${x}">${x}</button>`).join('')}</div><small class="mut">K/M/B/T shortcuts supported · gems are only deducted when you roll</small></div><p class="mut hid" id="start-pet-note" style="font-size:12px;margin:4px 0 8px">Choose one of your owned pets.</p><div class="pg hid" id="ga"></div></div>
    <div><h3>Target pet · House stock</h3><p class="mut" style="font-size:12px;margin:4px 0 8px">Only items stocked by the owner can be won.</p><div class="pg" id="gb"></div></div>
   </div>
   <div class="stage">
@@ -273,19 +276,23 @@ async function up(){
  ${histHtml()}`;
  const ownedPets=S.inv.map(p=>{const meta=pets.find(x=>x.name===p.name)||{};const n=Number(p.val??p.value);return {...meta,...p,value:Number.isFinite(n)&&n>0?n:1,imageUrl:p.imageUrl||meta.imageUrl||null}});
  const chanceInfo=()=>{
-  if(!a||!b)return {valid:false,reason:'Select both items to calculate the chance.'};
-  const startValue=Number(a.value)||1,targetValue=Number(b.value)||0,ratio=targetValue/startValue;
+  if(startKind==='pet'&&!a)return {valid:false,reason:'Choose a pet from your inventory.'};
+  const startValue=startKind==='gems'?parseGemAmount(startGemsText):(Number(a?.value)||1),startName=startKind==='gems'?'Gems':a?.name||'Pet';
+  if(!Number.isSafeInteger(startValue)||startValue<1)return {valid:false,reason:'Enter a valid whole gem amount or choose a pet.'};
+  if(startKind==='gems'&&startValue>S.bal)return {valid:false,reason:'You do not have enough RollFlip gems for this upgrade.'};
+  if(!b)return {valid:false,reason:'Select a target from the house stock.'};
+  const targetValue=Number(b.value)||0,ratio=targetValue/startValue;
   if(!(targetValue>startValue))return {valid:false,ratio,reason:'The target must be worth more than your starting item.'};
   if(b.category==='Huge'&&ratio<1.6)return {valid:false,ratio,reason:'Huge targets require at least a 1.6× value jump. This keeps Huge win odds at 60% or lower.'};
   const chance=Math.min(95,95/ratio);
-  return {valid:true,ratio,chance,startValue,targetValue,reason:''};
+  return {valid:true,ratio,chance,startValue,startName,targetValue,reason:''};
  };
  const paint=()=>{
   const info=chanceInfo(),pct=info.valid?info.chance:0;
   $('#arc').style.strokeDasharray=(pct/100*729)+' 729';
   $('#dp').textContent=info.valid?pct.toFixed(1)+'%':'--';
   $('#dm').textContent=info.valid?info.ratio.toFixed(2)+'x':'WIN CHANCE';
-  $('#us').textContent=info.valid?('Upgrade '+a.name+' → '+b.name+' · '+fmt(info.startValue)+' to '+fmt(info.targetValue)+' gems'):info.reason;
+  $('#us').textContent=info.valid?('Upgrade '+info.startName+' → '+b.name+' · '+shortGems(info.startValue)+' to '+shortGems(info.targetValue)+' gems'):info.reason;
   if(info.valid){
    const tax=(!isOwner?Math.floor(info.targetValue*taxPercent/100):0),net=info.targetValue-tax;
    $('#stk').textContent=tax>0?('On win: '+fmt(tax)+' gems tax to owner · '+fmt(net)+' gems net prize value.'):('On win: '+fmt(net)+' gems prize value · '+taxPercent.toFixed(2)+'% tax'+(isOwner?' (owner account exempt)':''));
@@ -293,8 +300,10 @@ async function up(){
   $('#ub').disabled=!info.valid||lock;
  };
  const renderStart=()=>{
-  const el=$('#ga');
-  el.innerHTML=ownedPets.map((p,i)=>`<button class="pc ${a===p?'on':''}" data-i="${i}"><img src="${esc(p.imageUrl||'/img/gem.png')}" alt="" loading="lazy" onerror="this.onerror=null;this.src='/img/gem.png'"><b>${esc(p.name)}</b><small class="mut">${fmt(p.value)} gems</small></button>`).join('')||'<p class="mut">Your RollFlip inventory is empty. New accounts start with zero items.</p>';
+  const el=$('#ga'),gemBox=$('#start-gems-box');
+  $('#start-gems-tab').classList.toggle('on',startKind==='gems');$('#start-pet-tab').classList.toggle('on',startKind==='pet');
+  gemBox.classList.toggle('hid',startKind!=='gems');el.classList.toggle('hid',startKind!=='pet');$('#start-pet-note').classList.toggle('hid',startKind!=='pet');
+  el.innerHTML=ownedPets.map((p,i)=>`<button class="pc ${a===p?'on':''}" data-i="${i}"><img src="${esc(p.imageUrl||'/img/gem.png')}" alt="" loading="lazy" onerror="this.onerror=null;this.src='/img/gem.png'"><b>${esc(p.name)}</b><small class="mut">${shortGems(p.value)} gems</small></button>`).join('')||'<p class="mut">Your RollFlip inventory is empty. New accounts start with zero items.</p>';
   el.onclick=e=>{const c=e.target.closest('.pc');if(!c)return;a=ownedPets[+c.dataset.i];el.querySelectorAll('.pc').forEach(x=>x.classList.toggle('on',x===c));paint()};
  };
  const renderTargets=()=>{
@@ -315,6 +324,10 @@ async function up(){
   const d=await call('/api/upgrader/house-stock');houseStock=sortStock(d.stock||[]);taxPercent=Number(d.taxPercent)||0;isOwner=!!d.isOwner;
   renderTargets();renderHouseStock();paint();
  };
+ $('#start-gems-tab').onclick=()=>{startKind='gems';a=null;renderStart();paint()};
+ $('#start-pet-tab').onclick=()=>{startKind='pet';a=null;renderStart();paint()};
+ $('#start-gems-amount').oninput=e=>{startGemsText=e.target.value;paint()};
+ document.querySelectorAll('[data-start-gem]').forEach(btn=>btn.onclick=()=>{$('#start-gems-amount').value=btn.dataset.startGem;startGemsText=btn.dataset.startGem;paint()});
  renderStart();
  $('#hs-refresh').onclick=()=>loadHouseStock().catch(e=>toast(e.message));
  try{await loadHouseStock()}catch(e){$('#gb').innerHTML='<p class="mut">House stock could not load. '+esc(e.message)+'</p>';$('#house-stock-list').textContent='House stock unavailable.'}
@@ -322,7 +335,7 @@ async function up(){
   if(lock)return;const info=chanceInfo();if(!info.valid)return toast(info.reason);
   lock=true;paint();let result;
   try{
-   result=await call('/api/upgrader/roll',{method:'POST',body:JSON.stringify({startItemId:String(a.id||''),targetKey:b.item_key})});
+   result=await call('/api/upgrader/roll',{method:'POST',body:JSON.stringify({startKind,startItemId:startKind==='pet'?String(a.id||''):'',startGems:startKind==='gems'?parseGemAmount(startGemsText):0,targetKey:b.item_key})});
   }catch(e){lock=false;paint();toast(e.message);return}
   const chance=Number(result.chance)||info.chance,win=!!result.won,w=chance*3.6,t=win?4+Math.random()*Math.max(1,w-8):w+6+Math.random()*(350-w-6),g=$('#ptr');
   g.style.transition='none';g.style.transform='rotate(0)';void g.getBoundingClientRect();g.style.transition='transform 4.6s cubic-bezier(.08,.78,.13,1)';g.style.transform=`rotate(${1800+t}deg)`;
@@ -331,11 +344,11 @@ async function up(){
   const bal=$('#bal');if(bal)bal.textContent=fmt(S.bal);
   $('#us').textContent=win?'Upgrade success':'Upgrade failed';
   const taxLine=win&&!isOwner&&Number(result.taxAmount)>0?'<div class="mut">Win split: '+fmt(result.taxAmount)+' gems tax ('+Number(result.taxPercent).toFixed(2)+'%) · '+fmt(result.netValue)+' gems net value</div>':'';
-  const rewardLine=win?(b.category==='Gems'?'You received '+fmt(result.netValue)+' gems after tax.':'You received '+esc(b.name)+' with '+fmt(result.netValue)+' gem value after tax.'):'Your starting item was consumed.';
-  $('#ur').innerHTML=`<div class="res"><b>${win?'Success':'Not this time'}</b><div class="mut">${esc(a.name)} → ${esc(b.name)} · ${Number(chance).toFixed(1)}% chance (${info.ratio.toFixed(2)}×)</div><div class="mut">${rewardLine}</div>${taxLine}</div>`;
+  const rewardLine=win?(b.category==='Gems'?'You received '+shortGems(result.netValue)+' gems after tax.':'You received '+esc(b.name)+' with '+shortGems(result.netValue)+' gem value after tax.'):(startKind==='gems'?'Your starting gems were consumed.':'Your starting pet was consumed.');
+  $('#ur').innerHTML=`<div class="res"><b>${win?'Success':'Not this time'}</b><div class="mut">${esc(info.startName)} → ${esc(b.name)} · ${Number(chance).toFixed(1)}% chance (${info.ratio.toFixed(2)}×)</div><div class="mut">${rewardLine}</div>${taxLine}</div>`;
   log('Upgrader',win?'Success':'Miss',info.ratio.toFixed(2)+'x');
   call('/api/games/result',{method:'POST',body:JSON.stringify({game:'upgrader',won:win,score:info.ratio,replay:{from:a.name,to:b.name,mult:info.ratio,chance}})}).catch(()=>{});
-  $('#dial').style.filter=win?'drop-shadow(0 0 22px #fc6f29)':'none';lock=false;a=null;b=null;
+  $('#dial').style.filter=win?'drop-shadow(0 0 22px #fc6f29)':'none';lock=false;a=null;b=null;S.bal=Number(result.balance??S.bal)||0;
   await loadHouseStock().catch(()=>{});renderStart();paint();
  };
 }
