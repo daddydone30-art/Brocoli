@@ -129,5 +129,9 @@ create index if not exists coinflip_rooms_host_idx
 
 alter table public.coinflip_rooms enable row level security;
 
+-- The Railway backend uses the Supabase service_role key. RLS bypass does not
+-- replace SQL table privileges, so grant the CRUD permissions used by the API.
+grant select, insert, update, delete on table public.coinflip_rooms to service_role;
+
 -- Refresh the Supabase REST API schema cache after creating the tables.
 notify pgrst, 'reload schema';
