@@ -98,27 +98,28 @@ async function loadPs99Pets(){
  if(!response.ok)throw new Error('PS99 pet database returned HTTP '+response.status);
  const payload=await response.json(),all=Array.isArray(payload.data)?payload.data:[];
  const pets=all.map(x=>{
+  const name=String(x.configName||x.configData?.name||x.configData?.id||x.name||'').trim();
+  const typeFields=[x.type,x.configData?.type,x.category,x.configData?.category,x.rarity,x.configData?.rarity,name]
+   .map(v=>String(v||'').trim()).filter(Boolean);
+  const match=typeFields.join(' ').match(/gargantuan|titanic|huge/i);
+  const type=match?match[0].toLowerCase().replace(/^./,c=>c.toUpperCase()):'';
   const candidates=[x.configData?.thumbnail,x.configData?.icon,x.configData?.goldenThumbnail,x.configData?.goldenIcon,x.thumbnail,x.icon]
    .map(v=>String(v||'').trim()).filter(Boolean);
   const raw=candidates[0]||'';
   const direct=candidates.find(v=>/^https:\/\//i.test(v)&&/^https:\/\/ps99\.biggamesapi\.io\//i.test(v))||null;
   const asset=(raw.match(/(?:rbxassetid:\/\/|assetId[=\/])(\d+)/i)||raw.match(/\/(?:image|asset)\/(\d+)/i)||[])[1]
    ||(/^\d+$/.test(raw)?raw:null);
-  const label=String(x.category||'')+' '+String(x.configName||x.configData?.name||''),match=label.match(/gargantuan|titanic|huge/i),type=match?match[0].toLowerCase().replace(/^./,c=>c.toUpperCase()):'';
-  return {name:String(x.configName||x.configData?.name||''),type,asset,direct};
- })
-  .filter(x=>x.name&&/huge|titanic|gargantuan/i.test(x.type+' '+x.name))
-  .filter(x=>/^(Huge|Titanic|Gargantuan)$/i.test(x.type)||/^(Huge|Titanic|Gargantuan)\s/i.test(x.name));
+  return {name,type,asset,direct};
+ }).filter(x=>x.name&&['Huge','Titanic','Gargantuan'].includes(x.type));
  const result=pets.map(p=>({
-  name:p.name,
-  type:/^(Huge|Titanic|Gargantuan)$/i.test(p.type)?p.type:(p.name.match(/^(Huge|Titanic|Gargantuan)/i)||['Pet'])[0],
+  name:p.name,type:p.type,
   imageUrl:p.direct||(p.asset?'https://ps99.biggamesapi.io/image/'+p.asset:null),
   rapValue:rap.values.get(p.name.toLowerCase())||null,
   rapSource:rap.values.has(p.name.toLowerCase())?'BIG Games RAP':'No RAP recorded',
   rapFetchedAt:rap.fetchedAt
  }));
  petCatalogCache={at:Date.now(),pets:result,rapFetchedAt:rap.fetchedAt};
- console.log('[pets] Loaded',result.length,'Huge/Titanic/Gargantuan pets');
+ console.log('[pets] Loaded',result.length,'PS99 Huge/Titanic/Gargantuan pets by category');
  return result;
 }
 
@@ -378,6 +379,7 @@ const diceRoomPath=url.pathname.match(/^\/api\/dice\/rooms\/([A-F0-9]{8})(?:\/(j
     ownerBalance:row.owner_balance===null?null:Number(row.owner_balance),startValue,startKind});
   }catch(e){
    console.error('[upgrader] roll failed:',e.message);
+   if(String(e?.message||e).includes('PGRST202'))return send(res,503,{error:'Supabase is still exposing the old 7-argument Upgrader RPC. Run UPGRADER-FIX.sql in the Supabase SQL Editor, then retry.'});
    const message=rpcErrorMessage(e,'The Upgrader could not complete this roll. Check the database migration and Railway logs.');
    return send(res,409,{error:message});
   }
@@ -614,7 +616,8 @@ const diceRoomPath=url.pathname.match(/^\/api\/dice\/rooms\/([A-F0-9]{8})(?:\/(j
    }catch(e){console.error('[owner] House stock read failed:',e.message);return send(res,503,{error:'House stock table is missing. Run the latest SUPABASE-SETUP.sql.'})}
   }
   if(req.method==='POST'&&url.pathname==='/api/admin/upgrader/house-stock'){
-   const b=await body(req),name=String(b.name||'').trim(),category=String(b.category||''),value=Number(b.value),quantity=category==='Gems'?1:Number(b.quantity);
+   const b=await body(req);let name=String(b.name||'').trim();let category=String(b.category||'').trim();const value=Number(b.value),quantity=category.toLowerCase()==='gems'?1:Number(b.quantity);
+   if(['gems','gargantuan','titanic','huge'].includes(category.toLowerCase()))category=({gems:'Gems',gargantuan:'Gargantuan',titanic:'Titanic',huge:'Huge'})[category.toLowerCase()];
    if(!name||name.length>120||!['Gems','Gargantuan','Titanic','Huge'].includes(category)||!Number.isSafeInteger(value)||value<1||value>Number.MAX_SAFE_INTEGER||!Number.isSafeInteger(quantity)||quantity<0||quantity>1e9)return send(res,400,{error:'Invalid target name, category, value or quantity'});
    let imageUrl='',valueSource='Manual';
    if(category==='Gems'){
@@ -622,8 +625,9 @@ const diceRoomPath=url.pathname.match(/^\/api\/dice\/rooms\/([A-F0-9]{8})(?:\/(j
     imageUrl='/img/gem.png';
    }else{
     let catalog;try{catalog=await loadPs99Pets()}catch(e){return send(res,503,{error:'The PS99 catalogue is unavailable. Retry after it loads.'})}
-    const pet=catalog.find(x=>x.name===name&&x.type===category);
-    if(!pet)return send(res,400,{error:'Choose a valid '+category+' from the PS99 catalogue'});
+    const pet=catalog.find(x=>x.name.toLowerCase()===name.toLowerCase()&&x.type.toLowerCase()===category.toLowerCase());
+    if(!pet)return send(res,400,{error:'Could not match this '+category+' to the PS99 catalogue. Refresh the Owner Panel catalogue and select it again.'});
+    name=pet.name;category=pet.type;
     imageUrl=String(pet.imageUrl||'');
     if(String(b.valueSource||'')==='BIG Games RAP'){
      const rap=Number(pet.rapValue);
@@ -632,8 +636,9 @@ const diceRoomPath=url.pathname.match(/^\/api\/dice\/rooms\/([A-F0-9]{8})(?:\/(j
      valueSource='BIG Games RAP';
     }
    }
-   const itemKey=crypto.createHash('sha256').update(category+':'+name.toLowerCase()).digest('hex').slice(0,32);
    try{
+    const existing=await supabase('upgrader_house_stock?select=item_key&category=eq.'+encodeURIComponent(category)+'&item_name=eq.'+encodeURIComponent(name)+'&limit=1');
+    const itemKey=existing?.[0]?.item_key||crypto.createHash('md5').update(category+':'+name.toLowerCase()).digest('hex');
     const saved=await supabase('upgrader_house_stock?on_conflict=item_key',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=representation'},body:JSON.stringify({item_key:itemKey,item_name:name,category,value,quantity,image_url:imageUrl,value_source:valueSource,updated_by:String(sessions.get(bearer(req))||'owner'),updated_at:new Date().toISOString()})});
     const row=saved?.[0]||{item_key:itemKey,item_name:name,category,value,quantity,image_url:imageUrl};
     audit('upgrader_house_stock','owner',itemKey,{name,category,value,quantity});
