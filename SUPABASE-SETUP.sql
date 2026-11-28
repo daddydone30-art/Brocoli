@@ -108,3 +108,6 @@ alter table public.dice_rooms enable row level security;
 alter table public.upgrader_stock enable row level security;
 
 -- No public policies are created. The server-side Supabase secret key bypasses RLS.
+
+-- Refresh the Supabase REST API schema cache after creating the tables.
+notify pgrst, 'reload schema';
