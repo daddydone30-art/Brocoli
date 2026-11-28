@@ -132,7 +132,7 @@ input:focus{border-color:#60a5fa;box-shadow:0 0 0 3px #2563eb20}
 .avs,.mw{min-width:0}
 .mw>b{overflow-wrap:anywhere}
 @media(max-width:700px){
- #app{grid-template-columns:minmax(0,1fr);grid-template-rows:58px minmax(0,1fr) 68px;height:100dvh;min-height:100dvh}
+ #app{grid-template-columns:minmax(0,1fr);grid-template-rows:58px minmax(0,1fr) calc(68px + env(safe-area-inset-bottom));height:100dvh;min-height:100dvh}
  header{grid-column:1;grid-row:1;min-width:0;padding:0 10px;gap:7px}
  header .brand{gap:6px;min-width:0;margin:0 auto 0 0}
  #hb .brand-mark{width:31px!important;height:31px!important}
