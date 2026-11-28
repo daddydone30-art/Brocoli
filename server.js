@@ -314,6 +314,15 @@ async function api(req,res,url){
     return send(res,200,{stock:saved?.[0]||{item_key:'upgrade-item',label:'Upgrade Items',quantity:total}});
    }catch(e){console.error('[owner] Restock failed:',e.message);return send(res,503,{error:'Could not restock. Check the upgrader_stock table migration.'})}
   }
+  if(req.method==='POST'&&url.pathname==='/api/admin/inventory/clear-all'){
+   const count=Object.keys(db.users).length;
+   try{
+    await supabase('users?roblox_id=not.is.null',{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({inventory:[]})});
+    for(const u of Object.values(db.users))u.inventory=[];
+    audit('inventory_clear_all','owner','all-users',{users:count});
+    return send(res,200,{cleared:count});
+   }catch(e){console.error('[owner] Inventory clear failed:',e.message);return send(res,503,{error:'Could not clear all inventories'})}
+  }
   if(req.method==='GET'&&url.pathname==='/api/admin/users'){if(!dbReady)return send(res,503,{error:'Database is not ready yet'});return send(res,200,{users:Object.values(db.users).map(u=>({...u})),audit:db.audit.slice(0,100)})}
   const m=url.pathname.match(/^\/api\/admin\/users\/([0-9]+)$/);if(m&&req.method==='PATCH'){
    const u=db.users[m[1]];if(!u)return send(res,404,{error:'User not found'});const b=await body(req),changes={};
