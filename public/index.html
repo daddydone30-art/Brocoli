@@ -72,6 +72,184 @@ main{overflow:auto;padding:24px clamp(14px,3vw,34px)}
 .menu button{display:block;width:100%;text-align:left;padding:10px 12px;background:none;border:0;border-radius:8px;color:#dce1eb;font-weight:600}.menu button:hover{background:#311f24}
 .toast{position:fixed;right:22px;bottom:22px;background:var(--raised);border:1px solid var(--o1);border-radius:12px;padding:12px 18px;z-index:99;animation:in .25s}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Coinflip lobby and practice room */
+.cf-page{max-width:1120px;margin:0 auto;padding-bottom:24px}
+.cf-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:2px 0 20px}
+.cf-kicker,.cf-section-kicker{font-size:10px;font-weight:800;letter-spacing:1.7px;color:#ff956e;margin-bottom:7px}
+.cf-kicker span{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--o2);vertical-align:middle;margin:0 7px}
+.cf-heading h2{font-size:30px;letter-spacing:-.7px}
+.cf-heading p,.cf-modal-head p{margin:5px 0 0;color:var(--mut);font-size:13px;line-height:1.5}
+.cf-heading-actions{display:flex;align-items:center;gap:9px}
+.cf-history-top{height:42px;padding:0 18px}
+.cf-create-top{height:42px;padding:0 24px;border-radius:10px}
+.cf-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.cf-stat{display:flex;align-items:center;gap:12px;min-height:78px;padding:14px 16px;background:linear-gradient(145deg,#171c28,#111620);border:1px solid var(--line);border-radius:14px}
+.cf-stat-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;font-size:12px;font-weight:900;letter-spacing:-.5px}
+.cf-stat-icon.orange{background:#fb4c1e20;color:#ff875f}
+.cf-stat-icon.blue{background:#438be321;color:#86baff;font-size:20px}
+.cf-stat-icon.gold{background:#eabf4820;color:#f5cf7b}
+.cf-stat small{display:block;color:var(--mut);font-size:11px;margin-bottom:4px}
+.cf-stat b{font-size:19px;font-weight:800}
+.cf-stat .cf-last-result{font-size:16px}
+.cf-lobby{background:linear-gradient(160deg,#131925,#10141d 55%);border:1px solid var(--line);border-radius:17px;padding:20px}
+.cf-lobby-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;padding-bottom:17px;border-bottom:1px solid #ffffff0d}
+.cf-section-kicker{font-size:9px;margin-bottom:5px;color:#ff986f}
+.cf-lobby-heading h3{font-size:19px;font-weight:800}
+.cf-lobby-heading p{font-size:12px;color:var(--mut);margin:5px 0 0}
+.cf-tab-switch{display:flex;gap:4px;padding:4px;background:#0b1018;border:1px solid #242c3b;border-radius:11px}
+.cf-tab{border:0;background:transparent;color:#8793a8;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:700}
+.cf-tab span{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:4px;border-radius:6px;background:#222b3b;color:#aab6ca;font-size:10px}
+.cf-tab.active{background:#2b1b1e;color:#fff;box-shadow:inset 0 0 0 1px #6c3228}
+.cf-tab.active span{background:#693021;color:#ffd7c5}
+.cf-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0}
+.cf-filter-group,.cf-sort-group{display:flex;align-items:center;gap:5px}
+.cf-filter,.cf-sort{border:1px solid transparent;background:transparent;color:#929db0;padding:7px 11px;border-radius:8px;font-size:11px;font-weight:700}
+.cf-filter.active,.cf-sort.active{background:#242b39;color:#fff;border-color:#343e51}
+.cf-sort-group{color:var(--mut);font-size:11px}
+.cf-sort-group span{margin-right:4px}
+.cf-match-list,.cf-history-list{display:grid;gap:10px}
+.cf-match{background:linear-gradient(115deg,#171e2b,#121722);border:1px solid #293346;border-radius:14px;padding:14px 16px;transition:border-color .2s,transform .2s}
+.cf-match:hover{border-color:#654031;transform:translateY(-1px)}
+.cf-match-top{display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid #ffffff0b;color:var(--mut);font-size:10px}
+.cf-ready{display:inline-flex;align-items:center;gap:6px;color:#9ed8b4;font-weight:800;text-transform:uppercase;letter-spacing:.7px}
+.cf-ready i{width:6px;height:6px;border-radius:50%;background:#5dc58a;box-shadow:0 0 10px #5dc58a70}
+.cf-room-id{font-variant-numeric:tabular-nums}
+.cf-time{margin-left:auto}
+.cf-match-main{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);align-items:center;gap:14px;padding:16px 0}
+.cf-match-player{display:flex;align-items:center;gap:10px;min-width:0}
+.cf-match-player>svg,.cf-match-player>div:first-child{flex:none}
+.cf-player-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+.cf-player-copy b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cf-player-copy small{font-size:10px;color:var(--mut)}
+.cf-side-pill{margin-left:auto;padding:6px 10px;border-radius:7px;font-size:10px;font-weight:900;letter-spacing:.4px}
+.cf-side-pill.heads{background:#fb4c1e22;color:#ff946d;border:1px solid #fb4c1e40}
+.cf-side-pill.tails{background:#438be322;color:#8dbbff;border:1px solid #438be340}
+.cf-side-pill.neutral{background:#252c39;color:#95a0b2;border:1px solid #343d4d}
+.cf-versus{display:grid;place-items:center}
+.cf-versus span{font-size:9px;font-weight:900;letter-spacing:1px;color:#657186}
+.cf-random-avatar{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#293447,#151c29);border:1px solid #374359;color:#b2bdcf;font-size:22px;font-weight:700}
+.cf-match-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;border-top:1px solid #ffffff0b}
+.cf-match-bottom>span{color:#7e8a9e;font-size:10px}
+.cf-match-buttons{display:flex;align-items:center;gap:7px}
+.cf-open-room{padding:8px 15px;font-size:11px;border-radius:9px}
+.cf-cancel-room{padding:8px 12px;font-size:11px}
+.cf-empty{min-height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px 18px}
+.cf-empty-coin{width:76px;height:76px;display:flex;align-items:center;justify-content:center;gap:2px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#2a3549,#131a27);border:1px solid #35435a;box-shadow:0 10px 35px #0005;margin-bottom:16px}
+.cf-empty-coin span{font-size:23px;font-weight:900;color:#ff9d73}
+.cf-empty-coin span:last-child{color:#85b7ff}
+.cf-empty-coin i{height:28px;width:1px;background:#64738a;opacity:.65}
+.cf-empty h3{font-size:16px}
+.cf-empty p{max-width:390px;margin:8px auto 15px;color:var(--mut);font-size:12px;line-height:1.55}
+.cf-empty .btn{font-size:12px;padding:9px 16px}
+.cf-history-row{display:flex;align-items:center;gap:13px;padding:12px 13px;background:#151c28;border:1px solid #263143;border-radius:12px}
+.cf-history-outcome{width:35px;height:35px;display:grid;place-items:center;border-radius:10px;font-size:19px;font-weight:900}
+.cf-history-outcome.correct{background:#1b3a2b;color:#81d6a2}
+.cf-history-outcome.miss{background:#3a2529;color:#ff9b84}
+.cf-history-main{display:flex;flex:1;flex-direction:column;gap:3px;min-width:0}
+.cf-history-main b{font-size:12px}
+.cf-history-main small{font-size:10px;color:var(--mut)}
+.cf-history-side{font-size:11px;font-weight:800}
+.cf-history-side.heads{color:#ff956e}
+.cf-history-side.tails{color:#8dbbff}
+.cf-history-verdict{min-width:85px;text-align:right;font-size:10px;font-weight:800}
+.cf-history-verdict.correct{color:#83d5a3}
+.cf-history-verdict.miss{color:#ff9b84}
+.cf-footnote{display:flex;align-items:center;gap:8px;color:#728096;font-size:10px;margin:12px 2px 0;line-height:1.5}
+.cf-footnote-dot{width:6px;height:6px;border-radius:50%;background:#fb8a5f;flex:none}
+.cf-overlay{z-index:70}
+.cf-modal,.cf-room-modal{width:min(520px,95vw);max-height:90vh;overflow:auto;padding:22px;background:#171c28;border:1px solid #344056;border-radius:18px;box-shadow:0 25px 80px #000b}
+.cf-room-modal{width:min(610px,95vw)}
+.cf-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.cf-modal-head h3{font-size:21px;font-weight:800}
+.cf-close{width:32px;height:32px;display:grid;place-items:center;flex:none;border:1px solid #354054;border-radius:9px;background:#202838;color:#c6cfde;font-size:21px;line-height:1}
+.cf-choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:21px 0 15px}
+.cf-choice-card{display:flex;align-items:center;gap:12px;text-align:left;padding:13px;background:#101621;border:1px solid #2c374b;border-radius:13px;position:relative;transition:.18s}
+.cf-choice-card:hover{border-color:#69758b}
+.cf-choice-card.selected{background:#2b1d20;border-color:#fb744c;box-shadow:0 0 0 1px #fb744c25}
+.cf-choice-coin{width:46px;height:46px;display:grid;place-items:center;border-radius:50%;font-size:20px;font-weight:900;color:#fff;border:3px solid #ffd79a;box-shadow:inset 0 0 0 2px #fff5}
+.cf-choice-coin.heads{background:linear-gradient(145deg,#ff9b51,#bd3216)}
+.cf-choice-coin.tails{background:linear-gradient(145deg,#80baff,#294d9d)}
+.cf-choice-copy{display:flex;flex-direction:column;gap:3px}
+.cf-choice-copy b{font-size:13px}
+.cf-choice-copy small{font-size:10px;color:var(--mut)}
+.cf-choice-check{margin-left:auto;opacity:0;color:#ff986f;font-size:15px;font-weight:900}
+.cf-choice-card.selected .cf-choice-check{opacity:1}
+.cf-practice-note{display:flex;align-items:center;gap:9px;padding:11px 12px;background:#111925;border:1px solid #2a3548;border-radius:10px;color:#98a6ba;font-size:11px;line-height:1.45}
+.cf-note-mark{width:19px;height:19px;display:grid;place-items:center;flex:none;border-radius:50%;background:#29364b;color:#b5c5dd;font-weight:900}
+.cf-modal-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:18px}
+.cf-modal-actions .btn,.cf-modal-actions .chip{min-height:40px}
+.cf-room-call{display:grid;grid-template-columns:1fr 36px 1fr;align-items:center;gap:12px;margin:20px 0 8px}
+.cf-room-call>div{display:flex;flex-direction:column;gap:5px;padding:11px 13px;background:#101621;border:1px solid #2a3548;border-radius:11px}
+.cf-room-call small{font-size:9px;color:var(--mut);letter-spacing:1.1px;font-weight:800}
+.cf-room-call b{font-size:15px}
+.cf-room-call b.heads{color:#ff956e}
+.cf-room-call b.tails{color:#8dbbff}
+.cf-room-call>span{text-align:center;color:#78859a;font-size:9px;font-weight:900;letter-spacing:1px}
+.cf-coin-stage{position:relative;overflow:hidden;display:grid;place-items:center;min-height:258px;margin:12px 0 8px;border:1px solid #29364a;border-radius:15px;background:radial-gradient(ellipse at 50% 43%,#fb762d20,transparent 48%),linear-gradient(145deg,#0c121d,#111a28)}
+.cf-coin-stage:before{content:"";position:absolute;width:240px;height:150px;left:50%;top:50%;transform:translate(-50%,-50%);background:#fb692d17;filter:blur(42px);border-radius:50%}
+.cf-coin-flight{position:relative;z-index:1;width:100%;height:230px;display:grid;place-items:center}
+.cf-coin-flight.is-flipping{animation:cf-coin-flight 4.65s cubic-bezier(.15,.72,.18,1) both}
+.cf-coin{position:relative;width:156px;height:156px;transform-style:preserve-3d;filter:drop-shadow(0 12px 17px #0009);transition:transform 4.6s cubic-bezier(.11,.76,.12,1)}
+.cf-edge-stack{position:absolute;inset:0;transform-style:preserve-3d}
+.cf-edge-stack i{position:absolute;inset:0;border-radius:50%;border:9px solid #c17c20;background:repeating-linear-gradient(0deg,#e8b34f 0 2px,#a96518 2px 4px);box-shadow:inset 0 0 0 1px #ffe2a1}
+.cf-face{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;backface-visibility:hidden;border:8px solid #f4c76d;box-shadow:inset 0 0 0 2px #fff8,inset 0 -12px 20px #5b270b44,0 0 0 2px #9b5718}
+.cf-face-front{transform:translateZ(9px);background:radial-gradient(circle at 32% 22%,#ffcf82,#f47b32 48%,#a92e13)}
+.cf-face-back{transform:rotateY(180deg) translateZ(9px);background:radial-gradient(circle at 32% 22%,#b0d8ff,#548bd0 48%,#1b356c)}
+.cf-face-inner{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;border-radius:50%;color:#fff7e9}
+.cf-face-inner:before,.cf-face-inner:after{content:"";position:absolute;inset:9px;border:1px solid #fff8;border-radius:50%;pointer-events:none}
+.cf-face-inner:after{inset:15px;border-color:#fff4}
+.cf-coin-word{font-size:8px;font-weight:900;letter-spacing:2px;opacity:.8}
+.cf-face-inner b{font-size:58px;line-height:.95;font-weight:900;text-shadow:0 3px 0 #0003,0 5px 10px #0004}
+.cf-face-inner small{margin-top:5px;font-size:8px;letter-spacing:2px;font-weight:900}
+.cf-face-inner i{position:absolute;inset:5px;border-radius:50%;border:1px dashed #fff5}
+.cf-coin-shadow{position:absolute;width:140px;height:15px;left:50%;top:calc(50% + 78px);transform:translateX(-50%);border-radius:50%;background:#0009;filter:blur(9px)}
+.cf-coin-flight.is-flipping .cf-coin-shadow{animation:cf-shadow 4.65s ease-in-out both}
+@keyframes cf-coin-flight{0%{transform:translateY(0) rotateZ(0)}14%{transform:translateY(-38px) rotateZ(-9deg)}29%{transform:translateY(-10px) rotateZ(5deg)}48%{transform:translateY(-48px) rotateZ(-4deg)}68%{transform:translateY(-13px) rotateZ(3deg)}82%{transform:translateY(-22px) rotateZ(-2deg)}100%{transform:translateY(0) rotateZ(0)}}
+@keyframes cf-shadow{0%,100%{transform:translateX(-50%) scale(1);opacity:.7}25%,55%{transform:translateX(-50%) scale(.68);opacity:.35}75%{transform:translateX(-50%) scale(.85);opacity:.5}}
+.cf-result-slot{display:flex;flex-direction:column;align-items:center;gap:5px;min-height:48px;padding:8px 0 0;text-align:center}
+.cf-result-slot>span{font-size:12px;font-weight:800;color:#dfe6f1}
+.cf-result-slot>small{font-size:10px;color:var(--mut)}
+.cf-result-slot strong{font-size:16px}
+.cf-result-slot strong.correct{color:#8bd5a7}
+.cf-result-slot strong.miss{color:#ff9e85}
+.cf-flip-button{min-width:190px;min-height:43px}
+.cf-room-disclaimer{text-align:center;color:#758198;font-size:9px;margin-top:12px;line-height:1.4}
+@media(max-width:760px){
+ .cf-heading{align-items:flex-start;flex-direction:column}
+ .cf-heading-actions{width:100%}.cf-heading-actions button{flex:1}
+ .cf-stats{grid-template-columns:1fr;gap:8px}
+ .cf-stat{min-height:65px}
+ .cf-lobby{padding:14px}
+ .cf-lobby-heading{align-items:flex-start;flex-direction:column}
+ .cf-tab-switch{width:100%}.cf-tab{flex:1}
+ .cf-toolbar{align-items:flex-start;flex-direction:column}
+ .cf-match{padding:12px}
+ .cf-match-main{grid-template-columns:minmax(0,1fr) 25px minmax(0,1fr);gap:5px}
+ .cf-match-player{gap:7px;flex-wrap:wrap}
+ .cf-match-player>svg,.cf-match-player>div:first-child{width:34px;height:34px}
+ .cf-player-copy b{font-size:11px}
+ .cf-player-copy small{font-size:9px}
+ .cf-side-pill{margin-left:0;padding:4px 7px}
+ .cf-match-bottom{align-items:flex-start;flex-direction:column}
+ .cf-match-buttons{width:100%}.cf-match-buttons button{flex:1}
+ .cf-history-row{gap:8px;padding:10px}
+ .cf-history-verdict{min-width:67px;font-size:9px}
+ .cf-choice-grid{grid-template-columns:1fr}
+ .cf-room-call{gap:6px}
+ .cf-room-call>div{padding:9px}
+ .cf-coin-stage{min-height:240px}
+}
+@media(max-width:390px){
+ .cf-match-main{grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr)}
+ .cf-versus span{font-size:8px}
+ .cf-match-player{align-items:flex-start}
+ .cf-random-avatar{width:34px;height:34px}
+ .cf-history-side{display:none}
+ .cf-history-verdict{margin-left:auto}
+ .cf-modal,.cf-room-modal{padding:17px}
+}
+
 </style></head><body>
 <div id="login"><div class="panel"><div class="brand" id="lb"></div><p class="mut" style="text-align:center;margin:0 0 16px">Sign in with Roblox. No password, ever.</p>
 <div id="l1" class="row"><input id="ru" placeholder="Roblox username" maxlength="20" style="flex:1"><button class="btn" id="go">Continue</button></div>
@@ -133,11 +311,148 @@ function home(){$('#main').innerHTML=`<section class="hero"><div style="position
  let i=0;const h=$('#h1'),p=$('#hp'),dots=document.querySelectorAll('#dots i');const set=(k,fast)=>{i=k;const d=()=>{h.innerHTML=SL[k][0];p.innerHTML=SL[k][1];h.classList.remove('fo');p.classList.remove('fo');dots.forEach((x,j)=>x.classList.toggle('on',j===k))};if(fast)return d();h.classList.add('fo');p.classList.add('fo');setTimeout(d,320)};set(0,1);
  $('#dots').onclick=e=>{const d=e.target.closest('i');if(d)set(+d.dataset.k)};carT=setInterval(()=>set((i+1)%SL.length),5200)}
 /* ---- coinflip ---- */
-function coin(){let pick='H',lock=false,rot=0;$('#main').innerHTML=`<section class="panel"><div class="mut" style="font-size:10px;letter-spacing:1px">PRACTICE / NO STAKES</div><h2>Coinflip</h2><p class="mut">Call a side, then watch the coin flip.</p><div class="row"><button class="chip on" data-s="H">Heads</button><button class="chip" data-s="T">Tails</button></div>
- <div class="stage"><div class="scene" style="padding-top:40px"><div class="coin" id="cn"><div class="cf ch"><svg width="80" height="80" viewBox="0 0 100 100"><path d="m50 12 10 26 28 2-21 18 7 28-24-15-24 15 7-28-21-18 28-2z" fill="#fff0c9"/></svg></div><div class="cf ct"><svg width="80" height="80" viewBox="0 0 100 100"><path d="M65 29H44c-17 0-17 23 0 23h12c17 0 17 23 0 23H34" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/></svg></div></div></div><div class="cs"></div><div style="margin-top:22px"><button class="btn" id="fb">Flip coin</button></div><div id="fr"></div></div></section>${histHtml()}`;
- document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{pick=b.dataset.s;document.querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',x===b))});
- $('#fb').onclick=async()=>{if(lock)return;lock=true;$('#fb').disabled=true;const r=rnd(2)?'H':'T',cn=$('#cn');rot+=1800+(r==='H'?0:180)-((rot%360)===180?180:0);cn.classList.add('fl');cn.style.transform=`translateY(-10px) rotateX(${rot}deg)`;await sl(3700);const w=r===pick;$('#fr').innerHTML=`<div class="res"><b>${r==='H'?'Heads':'Tails'}</b><div class="mut">${w?'Correct call.':'The other face landed.'} Practice result only.</div></div>`;log('Coinflip',r==='H'?'Heads':'Tails','Picked '+(pick==='H'?'Heads':'Tails'));if(w)toast('Correct call');$('#fb').disabled=false;lock=false}}
-/* ---- color dice ---- */
+function coin(){
+ const state=window.__rollflipCoinflipPractice||(window.__rollflipCoinflipPractice={rooms:[],history:[]});
+ let tab='open',filter='all',sort='newest';
+ const sideName=s=>s==='H'?'Heads':'Tails';
+ const sideClass=s=>s==='H'?'heads':'tails';
+ const relative=t=>{const sec=Math.max(0,Math.floor((Date.now()-t)/1000));if(sec<60)return 'Just now';if(sec<3600)return Math.floor(sec/60)+'m ago';return Math.floor(sec/3600)+'h ago'};
+ const shortId=id=>String(id).slice(-8);
+ const renderRoom=r=>'<article class="cf-match">'+
+  '<div class="cf-match-top"><span class="cf-ready"><i></i> Ready to flip</span><span class="cf-room-id">#'+esc(shortId(r.id))+'</span><span class="cf-time">'+relative(r.createdAt)+'</span></div>'+
+  '<div class="cf-match-main"><div class="cf-match-player">'+avatar(S.user,42)+'<div class="cf-player-copy"><b>'+esc(S.user)+'</b><small>Room creator</small></div><span class="cf-side-pill '+sideClass(r.side)+'">'+sideName(r.side)+'</span></div>'+
+  '<div class="cf-versus"><span>VS</span></div>'+
+  '<div class="cf-match-player cf-opponent"><div class="cf-random-avatar">?</div><div class="cf-player-copy"><b>Random flip</b><small>Practice outcome</small></div><span class="cf-side-pill neutral">?</span></div></div>'+
+  '<div class="cf-match-bottom"><span>Free practice room · no pets or gems used</span><div class="cf-match-buttons"><button class="btn cf-open-room" data-cf-open="'+esc(r.id)+'">Open room</button><button class="chip cf-cancel-room" data-cf-cancel="'+esc(r.id)+'">Cancel</button></div></div>'+
+  '</article>';
+ const renderHistory=h=>'<article class="cf-history-row"><div class="cf-history-outcome '+(h.correct?'correct':'miss')+'">'+(h.correct?'✓':'–')+'</div><div class="cf-history-main"><b>'+sideName(h.result)+' landed</b><small>You called '+sideName(h.side)+' · '+new Date(h.at).toLocaleString()+'</small></div><span class="cf-history-side '+sideClass(h.result)+'">'+sideName(h.result)+'</span><span class="cf-history-verdict '+(h.correct?'correct':'miss')+'">'+(h.correct?'Correct call':'Missed')+'</span></article>';
+ const draw=()=>{
+  let rooms=state.rooms.slice();
+  let history=state.history.slice();
+  if(filter!=='all'){rooms=rooms.filter(r=>r.side===filter);history=history.filter(h=>h.side===filter)}
+  const sorter=(a,b)=>sort==='newest'?b.createdAt-a.createdAt:a.createdAt-b.createdAt;
+  rooms.sort(sorter);history.sort(sorter);
+  const last=state.history[0];
+  let content='';
+  if(tab==='open'){
+   content=rooms.length?'<div class="cf-match-list">'+rooms.map(renderRoom).join('')+'</div>':
+    '<div class="cf-empty"><div class="cf-empty-coin"><span>H</span><i></i><span>T</span></div><h3>No open practice rooms</h3><p>Create a room, pick Heads or Tails, then flip a coin. Your rooms stay local to this browser.</p><button class="btn" data-cf-empty-create>Create a practice room</button></div>';
+  }else{
+   content=history.length?'<div class="cf-history-list">'+history.map(renderHistory).join('')+'</div>':
+    '<div class="cf-empty"><div class="cf-empty-coin"><span>H</span><i></i><span>T</span></div><h3>No coinflip history yet</h3><p>Your completed practice flips will appear here during this session.</p><button class="btn" data-cf-empty-create>Start a practice flip</button></div>';
+  }
+  $('#main').innerHTML=
+   '<div class="cf-page">'+
+    '<div class="cf-heading"><div><div class="cf-kicker">ROLLFLIP <span></span> PRACTICE MODE</div><h2>Coinflip</h2><p>Create a free room, choose your side and flip. No gems or pets are at risk.</p></div>'+
+     '<div class="cf-heading-actions"><button class="chip cf-history-top" id="cf-history-top">History</button><button class="btn cf-create-top" id="cf-create-top">Create</button></div></div>'+
+    '<div class="cf-stats">'+
+     '<div class="cf-stat"><span class="cf-stat-icon orange">O</span><div><small>Open practice rooms</small><b>'+state.rooms.length+'</b></div></div>'+
+     '<div class="cf-stat"><span class="cf-stat-icon blue">↻</span><div><small>Practice flips</small><b>'+state.history.length+'</b></div></div>'+
+     '<div class="cf-stat"><span class="cf-stat-icon gold">H/T</span><div><small>Last result</small><b class="cf-last-result">'+(last?sideName(last.result):'—')+'</b></div></div>'+
+    '</div>'+
+    '<section class="cf-lobby">'+
+     '<div class="cf-lobby-heading"><div><div class="cf-section-kicker">COINFLIP LOBBY</div><h3>'+(tab==='open'?'Open practice rooms':'Recent history')+'</h3><p>'+(tab==='open'?'Your locally created practice rooms, ready when you are.':'Your completed Heads and Tails practice rounds.')+'</p></div>'+
+      '<div class="cf-tab-switch"><button class="cf-tab '+(tab==='open'?'active':'')+'" data-cf-tab="open">Open rooms <span>'+state.rooms.length+'</span></button><button class="cf-tab '+(tab==='history'?'active':'')+'" data-cf-tab="history">History <span>'+state.history.length+'</span></button></div></div>'+
+     '<div class="cf-toolbar"><div class="cf-filter-group"><button class="cf-filter '+(filter==='all'?'active':'')+'" data-cf-filter="all">All</button><button class="cf-filter '+(filter==='H'?'active':'')+'" data-cf-filter="H">Heads</button><button class="cf-filter '+(filter==='T'?'active':'')+'" data-cf-filter="T">Tails</button></div>'+
+      '<div class="cf-sort-group"><span>Sort</span><button class="cf-sort '+(sort==='newest'?'active':'')+'" data-cf-sort="newest">Newest</button><button class="cf-sort '+(sort==='oldest'?'active':'')+'" data-cf-sort="oldest">Oldest</button></div></div>'+
+     content+
+    '</section>'+
+    '<div class="cf-footnote"><span class="cf-footnote-dot"></span> Practice mode only. Rooms and history are stored in this browser session; there is no matchmaking, item transfer or balance wagering.</div>'+
+   '</div>';
+  $('#cf-create-top').onclick=openCreate;
+  $('#cf-history-top').onclick=()=>{tab='history';draw()};
+  document.querySelectorAll('[data-cf-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.cfTab;draw()});
+  document.querySelectorAll('[data-cf-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.cfFilter;draw()});
+  document.querySelectorAll('[data-cf-sort]').forEach(b=>b.onclick=()=>{sort=b.dataset.cfSort;draw()});
+  document.querySelectorAll('[data-cf-open]').forEach(b=>b.onclick=()=>openRoom(b.dataset.cfOpen));
+  document.querySelectorAll('[data-cf-cancel]').forEach(b=>b.onclick=()=>{state.rooms=state.rooms.filter(r=>r.id!==b.dataset.cfCancel);draw();toast('Practice room cancelled')});
+  document.querySelectorAll('[data-cf-empty-create]').forEach(b=>b.onclick=openCreate);
+ };
+ function openCreate(){
+  const overlay=document.createElement('div');
+  overlay.className='ov cf-overlay';
+  overlay.innerHTML='<section class="cf-modal" role="dialog" aria-modal="true" aria-label="Create practice coinflip">'+
+   '<div class="cf-modal-head"><div><div class="cf-section-kicker">NEW ROOM</div><h3>Create coinflip</h3><p>Choose the side you want to call.</p></div><button class="cf-close" id="cf-create-close" aria-label="Close">×</button></div>'+
+   '<div class="cf-choice-grid">'+
+    '<button class="cf-choice-card selected" data-cf-choice="H"><span class="cf-choice-coin heads">H</span><span class="cf-choice-copy"><b>Heads</b><small>Orange side</small></span><span class="cf-choice-check">✓</span></button>'+
+    '<button class="cf-choice-card" data-cf-choice="T"><span class="cf-choice-coin tails">T</span><span class="cf-choice-copy"><b>Tails</b><small>Blue side</small></span><span class="cf-choice-check">✓</span></button>'+
+   '</div>'+
+   '<div class="cf-practice-note"><span class="cf-note-mark">i</span><span>This is a free practice room. No pets, gems or wallet balance are used.</span></div>'+
+   '<div class="cf-modal-actions"><button class="chip" id="cf-create-cancel">Cancel</button><button class="btn" id="cf-confirm-create">Create practice room</button></div>'+
+  '</section>';
+  document.body.appendChild(overlay);
+  let choice='H';
+  const close=()=>overlay.remove();
+  overlay.onclick=e=>{if(e.target===overlay)close()};
+  overlay.querySelector('#cf-create-close').onclick=close;
+  overlay.querySelector('#cf-create-cancel').onclick=close;
+  overlay.querySelectorAll('[data-cf-choice]').forEach(b=>b.onclick=()=>{
+   choice=b.dataset.cfChoice;
+   overlay.querySelectorAll('[data-cf-choice]').forEach(x=>x.classList.toggle('selected',x===b));
+  });
+  overlay.querySelector('#cf-confirm-create').onclick=()=>{
+   const id='CF-'+Date.now().toString(36).toUpperCase()+'-'+String(rnd(90)+10);
+   state.rooms.unshift({id:id,side:choice,createdAt:Date.now()});
+   tab='open';filter='all';sort='newest';close();draw();toast('Practice room created');
+  };
+ }
+ function coinMarkup(){
+  let edges='';
+  for(let i=0;i<9;i++)edges+='<i style="transform:translateZ('+(i*2-8)+'px)"></i>';
+  return '<div class="cf-coin-flight" id="cf-coin-flight"><div class="cf-coin-shadow"></div><div class="cf-coin" id="cf-coin-spin">'+
+   '<div class="cf-edge-stack">'+edges+'</div>'+
+   '<div class="cf-face cf-face-front"><div class="cf-face-inner"><span class="cf-coin-word">ROLLFLIP</span><b>H</b><small>HEADS</small><i></i></div></div>'+
+   '<div class="cf-face cf-face-back"><div class="cf-face-inner"><span class="cf-coin-word">ROLLFLIP</span><b>T</b><small>TAILS</small><i></i></div></div>'+
+  '</div></div>';
+ }
+ function openRoom(id){
+  const room=state.rooms.find(r=>r.id===id);if(!room)return;
+  const overlay=document.createElement('div');
+  overlay.className='ov cf-overlay';
+  overlay.innerHTML='<section class="cf-room-modal" role="dialog" aria-modal="true" aria-label="Practice coinflip room">'+
+   '<div class="cf-modal-head"><div><div class="cf-section-kicker">PRACTICE ROOM</div><h3>#'+esc(shortId(room.id))+'</h3><p>Created by '+esc(S.user)+'</p></div><button class="cf-close" id="cf-room-close" aria-label="Close">×</button></div>'+
+   '<div class="cf-room-call"><div><small>YOUR CALL</small><b class="'+sideClass(room.side)+'">'+sideName(room.side)+'</b></div><span>VS</span><div><small>COIN RESULT</small><b id="cf-room-outcome">?</b></div></div>'+
+   '<div class="cf-coin-stage">'+coinMarkup()+'</div>'+
+   '<div class="cf-result-slot" id="cf-flip-result" aria-live="polite"><span>Ready when you are</span><small>Tap flip coin to reveal Heads or Tails.</small></div>'+
+   '<div class="cf-modal-actions" id="cf-flip-actions"><button class="btn cf-flip-button" id="cf-flip-start">Flip coin</button></div>'+
+   '<div class="cf-room-disclaimer">A random practice outcome is generated for this local demo. No live opponent or real item stake.</div>'+
+  '</section>';
+  document.body.appendChild(overlay);
+  let rotation=0,busy=false,finished=false;
+  const close=()=>{if(!busy)overlay.remove()};
+  overlay.onclick=e=>{if(e.target===overlay)close()};
+  overlay.querySelector('#cf-room-close').onclick=close;
+  const start=overlay.querySelector('#cf-flip-start');
+  start.onclick=async()=>{
+   if(busy||finished)return;
+   busy=true;start.disabled=true;start.textContent='Flipping…';
+   const landed=rnd(2)===0?'H':'T';
+   const isTails=Math.abs(Math.round(rotation/180))%2===1;
+   const targetTails=landed==='T';
+   rotation+=360*7+(isTails===targetTails?0:180);
+   const flight=overlay.querySelector('#cf-coin-flight');
+   const spin=overlay.querySelector('#cf-coin-spin');
+   spin.style.transform='rotateY('+(rotation-(360*7+(isTails===targetTails?0:180)))+'deg) rotateX(10deg)';
+   void spin.offsetWidth;
+   flight.classList.add('is-flipping');
+   spin.style.transform='rotateY('+rotation+'deg) rotateX(10deg)';
+   await sl(4650);
+   flight.classList.remove('is-flipping');
+   const correct=landed===room.side;
+   state.history.unshift({id:room.id,side:room.side,result:landed,correct:correct,at:Date.now()});
+   state.rooms=state.rooms.filter(r=>r.id!==room.id);
+   log('Coinflip',sideName(landed),'Picked '+sideName(room.side));
+   overlay.querySelector('#cf-room-outcome').textContent=sideName(landed);
+   overlay.querySelector('#cf-flip-result').innerHTML='<strong class="'+(correct?'correct':'miss')+'">'+(correct?'Correct call!':'Not this time')+'</strong><small>'+sideName(landed)+' landed. You called '+sideName(room.side)+'. Practice result only.</small>';
+   overlay.querySelector('#cf-flip-actions').innerHTML='<button class="chip" id="cf-room-done">Back to Coinflip</button><button class="btn" id="cf-room-another">Create another</button>';
+   overlay.querySelector('#cf-room-done').onclick=()=>{overlay.remove();draw()};
+   overlay.querySelector('#cf-room-another').onclick=()=>{overlay.remove();draw();openCreate()};
+   busy=false;finished=true;draw();
+   if(correct)toast('Correct call');
+  };
+ }
+ draw();
+}/* ---- color dice ---- */
 const COL=[['Red','#e44d55'],['Orange','#fb762d'],['Yellow','#eabf48'],['Green','#40aa7a'],['Blue','#4c8bdc'],['Purple','#9b70d4']],ROT=[[0,0],[0,180],[0,-90],[0,90],[-90,0],[90,0]];
 function dice(){let mode=2,goal=2,round=1,lock=false,hl=[];const sp=[0,1,2,3].map(()=>[0,0]);let pl=[{n:'Player 1',c:[0,4],s:0},{n:'Player 2',c:[3,5],s:0}];
  const cube=k=>`<div><div class="cube" id="cb${k}" style="transform:rotateX(${sp[k][0]}deg) rotateY(${sp[k][1]}deg)">${COL.map((c,j)=>`<i class="f${j}" style="background:linear-gradient(140deg,${c[1]},${c[1]}aa)"></i>`).join('')}</div><div class="sh"></div></div>`;
