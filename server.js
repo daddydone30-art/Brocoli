@@ -88,7 +88,7 @@ async function api(req,res,url){
  }
 
  
-  const coinRoomPath=url.pathname.match(/^\\/api\\/coinflip\\/rooms\\/([A-F0-9]{8})(?:\\/(join|flip|cancel|leave))?$/);
+  const coinRoomPath=url.pathname.match(/^\/api\/coinflip\/rooms\/([A-F0-9]{8})(?:\/(join|flip|cancel|leave))?$/);
   if(req.method==='GET'&&url.pathname==='/api/coinflip/rooms'){
    const u=userFor(req);if(!u)return send(res,401,{error:'Sign in to browse Coinflip rooms'});
    try{
