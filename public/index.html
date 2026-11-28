@@ -374,7 +374,7 @@ function saveLocalMatch(type,result,detail){
  localMatches.unshift({type,result,detail,at:new Date().toLocaleString()});localMatches=localMatches.slice(0,20);
 }
 function historyMarkup(){
- return '<section class="panel" style="margin-top:16px"><h3>Recent local games</h3>'+(localMatches.length?localMatches.map(x=>'<div class="mr"><b>'+esc(x.type)+'</b><span style="flex:1">'+esc(x.result)+'</span><small>'+esc(x.detail)+'</small></div>').join(''):'<p class="sub">Your recent results will appear here.</p>')+'</section>';
+ return '<section class="panel" id="recentGames" style="margin-top:16px"><h3>Recent local games</h3>'+(localMatches.length?localMatches.map(x=>'<div class="mr"><b>'+esc(x.type)+'</b><span style="flex:1">'+esc(x.result)+'</span><small>'+esc(x.detail)+'</small></div>').join(''):'<p class="sub">Your recent results will appear here.</p>')+'</section>';
 }
 function coinGame(){
  main.innerHTML='<section class="panel"><h2>Coinflip</h2><p class="sub">No gems or pets are staked, consumed or awarded. Choose a side and flip.</p><div class="row"><button class="chip on" id="pickHeads">Heads</button><button class="chip" id="pickTails">Tails</button></div><div class="stage"><div class="coinwrap"><div id="freeCoin" class="coin"><div class="h">HEADS</div><div class="t">TAILS</div></div></div></div><div class="row"><button class="btn" id="doFlip">Flip coin</button><span id="coinResult" class="msg"></span></div><p class="note">This is a casual local practice result, not a wager or item trade.</p></section>'+historyMarkup();
