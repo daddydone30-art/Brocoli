@@ -10,6 +10,31 @@ const sessions=new Map(),adminSessions=new Map();
 let chatMessages=[],chatSequence=0,chatRate=new Map(),gameRecords=[],avatarCache=new Map(),diceRollRate=new Map();
 let db={users:{},audit:[]};
 let dbReady=false, dbInitError='';
+function coinflipSupabaseHint(error){
+ const raw=String(error&&error.message||error||'Supabase request failed');
+ const match=raw.match(/^Supabase HTTP (\\d+):\\s*([\\s\\S]*)$/);
+ const status=match?Number(match[1]):null;
+ let payload={};
+ if(match){try{payload=JSON.parse(match[2])}catch{}}
+ const code=String(payload.code||'').slice(0,32);
+ const message=String(payload.message||payload.error||'');
+ if(code==='PGRST205'||/Could not find the table.*coinflip_rooms|coinflip_rooms.*schema cache/i.test(message)){
+  return 'Supabase cannot see public.coinflip_rooms in its API schema cache. The setup SQL must be run in the same project as Railway SUPABASE_URL, then the PostgREST schema cache reloaded.';
+ }
+ if(code==='42P01'){
+  return 'The public.coinflip_rooms table does not exist in the Supabase project Railway is connected to. Run the latest SUPABASE-SETUP.sql in that project.';
+ }
+ if(code==='42501'||/permission denied/i.test(message)){
+  return 'Supabase denied access to public.coinflip_rooms. Check that Railway uses the correct service-role/secret key for the same project as SUPABASE_URL.';
+ }
+ if(status===401||status===403){
+  return 'Supabase rejected Railway credentials. Check that SUPABASE_URL and SUPABASE_SECRET_KEY belong to the same Supabase project and that the key is a server-side secret/service-role key.';
+ }
+ if(status){
+  return 'Supabase returned HTTP '+status+(code?' ('+code+')':'')+'. Check the Railway deploy logs for the full [coinflip] error.';
+ }
+ return 'Railway could not complete its request to Supabase. Check SUPABASE_URL and the Railway deploy logs for the full [coinflip] error.';
+}
 async function supabase(pathname,options={}){
  const response=await fetch(SUPABASE_URL+'/rest/v1/'+pathname,{...options,headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'application/json',Prefer:'return=minimal',...(options.headers||{})}});
  const raw=await response.text();if(!response.ok)throw new Error('Supabase HTTP '+response.status+': '+raw.slice(0,500));return raw?JSON.parse(raw):null;
@@ -97,7 +122,7 @@ async function api(req,res,url){
     const own=visible.filter(x=>x.players.some(p=>String(p.robloxId)===String(u.id)));
     const current=own.find(x=>x.status==='waiting'||x.status==='active')||own.find(x=>x.status==='finished')||null;
     return send(res,200,{rooms:visible.filter(x=>x.status==='waiting'),active:current});
-   }catch(e){console.error('[coinflip] room list failed:',e.message);return send(res,503,{error:'Coinflip rooms are not ready. Run the latest SUPABASE-SETUP.sql.'})}
+   }catch(e){console.error('[coinflip] room list failed:',e.message);return send(res,503,{error:'Coinflip rooms are unavailable: '+coinflipSupabaseHint(e)})}
   }
   if(req.method==='POST'&&url.pathname==='/api/coinflip/rooms'){
    const u=userFor(req);if(!u)return send(res,401,{error:'Sign in to create a Coinflip room'});
@@ -113,7 +138,7 @@ async function api(req,res,url){
    const u=userFor(req);if(!u)return send(res,401,{error:'Sign in to open this Coinflip room'});
    const code=coinRoomPath[1],action=coinRoomPath[2]||'view';let room;
    try{const rows=await supabase('coinflip_rooms?select=*&code=eq.'+code+'&limit=1');room=rows?.[0]}
-   catch(e){console.error('[coinflip] room read failed:',e.message);return send(res,503,{error:'Coinflip rooms are not ready. Run the latest SUPABASE-SETUP.sql.'})}
+   catch(e){console.error('[coinflip] room read failed:',e.message);return send(res,503,{error:'Coinflip rooms are unavailable: '+coinflipSupabaseHint(e)})}
    if(!room)return send(res,404,{error:'Coinflip room not found'});
    room.players=room.players||[];
    const myIndex=room.players.findIndex(p=>String(p.robloxId)===String(u.id));
