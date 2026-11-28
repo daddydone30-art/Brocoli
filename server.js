@@ -7,7 +7,7 @@ const OWNER_PASSWORD=process.env.OWNER_PASSWORD||'';
 const SUPABASE_URL=(process.env.SUPABASE_URL||'').replace(/\/$/,'');
 const SUPABASE_KEY=process.env.SUPABASE_SECRET_KEY||process.env.SUPABASE_SERVICE_ROLE_KEY||'';
 const sessions=new Map(),adminSessions=new Map();
-let chatMessages=[],chatSequence=0,chatRate=new Map(),gameRecords=[],avatarCache=new Map();
+let chatMessages=[],chatSequence=0,chatRate=new Map(),gameRecords=[],avatarCache=new Map(),diceRollRate=new Map();
 let db={users:{},audit:[]};
 let dbReady=false, dbInitError='';
 async function supabase(pathname,options={}){
@@ -46,6 +46,14 @@ async function loadPs99Pets(){
  console.log('[pets] Loaded',result.length,'Huge/Titanic/Gargantuan pets');
  return result;
 }
+
+const CHAT_BLOCKED_WORDS=['fuck','fucking','fucker','motherfucker','shit','shitty','bullshit','bitch','bitching','bastard','asshole','dickhead','dick','cock','cocksucker','pussy','cunt','whore','slut','faggot','fag','nigger','nigga','retard','kys','kill yourself','puta','puto','mierda','joder','coño'];
+function containsBlockedChatWord(value){
+ const normalized=String(value||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[0]/g,'o').replace(/[1!|]/g,'i').replace(/[3]/g,'e').replace(/[4@]/g,'a').replace(/[5$]/g,'s').replace(/[7]/g,'t');
+ return CHAT_BLOCKED_WORDS.some(word=>new RegExp('(^|[^a-z])'+word.split('').join('[^a-z]*')+'($|[^a-z])','i').test(normalized));
+}
+function validDiceColors(value,count){if(!Array.isArray(value)||value.length!==count)return false;const values=value.map(Number);return values.every(x=>Number.isInteger(x)&&x>=0&&x<=5)&&new Set(values).size===values.length;}
+
 async function api(req,res,url){
  const avatarMatch=url.pathname.match(new RegExp('^/api/avatar-headshot/([0-9]{1,20})$'));
  if(req.method==='GET'&&avatarMatch){
@@ -69,6 +77,102 @@ async function api(req,res,url){
    res.writeHead(200,{'Content-Type':type,'Cache-Control':'public, max-age=43200','X-Content-Type-Options':'nosniff'});
    return res.end(bytes);
   }catch(e){console.warn('[avatar] Thumbnail fetch failed for',userId,e.message);return send(res,502,{error:'Could not load Roblox avatar'})}
+ }
+
+ const diceRoomPath=url.pathname.match(/^\/api\/dice\/rooms\/([A-F0-9]{8})(?:\/(join|roll|cancel|leave))?$/);
+ if(req.method==='GET'&&url.pathname==='/api/dice/rooms'){
+  const u=userFor(req);if(!u)return send(res,401,{error:'Sign in to browse Dice rooms'});
+  try{
+   const rows=await supabase('dice_rooms?select=code,host_roblox_id,host_username,mode,color_count,goal,players,status,rounds,scores,created_at,updated_at&status=in.(waiting,active)&order=created_at.desc&limit=100')||[];
+   const visible=rows.map(x=>({...x,players:x.players||[],rounds:x.rounds||[],scores:x.scores||[]}));
+   return send(res,200,{rooms:visible.filter(x=>x.status==='waiting'),active:visible.find(x=>x.players.some(p=>String(p.robloxId)===String(u.id)))||null});
+  }catch(e){console.error('[dice] room list failed:',e.message);return send(res,503,{error:'Dice rooms are not ready yet. Run the updated SUPABASE-SETUP.sql.'})}
+ }
+ if(req.method==='POST'&&url.pathname==='/api/dice/rooms'){
+  const u=userFor(req);if(!u)return send(res,401,{error:'Sign in to create a Dice room'});
+  const b=await body(req),mode=Number(b.mode),count=Number(b.colorCount),goal=Number(b.goal||2);
+  if(![2,3].includes(mode))return send(res,400,{error:'Choose 1v1 or 1v1v1'});
+  if(!Number.isInteger(count)||count<1||count>3||!validDiceColors(b.colors,count))return send(res,400,{error:'Choose 1, 2 or 3 different colours'});
+  if(![2,3].includes(goal))return send(res,400,{error:'Choose First to 2 or First to 3'});
+  const code=crypto.randomBytes(4).toString('hex').toUpperCase(),now=new Date().toISOString();
+  const row={code,host_roblox_id:String(u.id),host_username:u.username,mode,color_count:count,goal,players:[{robloxId:String(u.id),username:u.username,colors:b.colors.map(Number),score:0}],status:'waiting',rounds:[],scores:[0],created_at:now,updated_at:now};
+  try{const saved=await supabase('dice_rooms',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(row)});return send(res,201,{room:saved?.[0]||row})}
+  catch(e){console.error('[dice] create room failed:',e.message);return send(res,503,{error:'Could not create Dice room. Check the database migration.'})}
+ }
+ if(diceRoomPath){
+  const u=userFor(req);if(!u)return send(res,401,{error:'Sign in to open this Dice room'});
+  const code=diceRoomPath[1],action=diceRoomPath[2]||'view';let room;
+  try{const rows=await supabase('dice_rooms?select=*&code=eq.'+code+'&limit=1');room=rows?.[0]}
+  catch(e){return send(res,503,{error:'Dice rooms are not ready yet. Run the updated SUPABASE-SETUP.sql.'})}
+  if(!room)return send(res,404,{error:'Dice room not found'});
+  room.players=room.players||[];room.rounds=room.rounds||[];
+  const myIndex=room.players.findIndex(p=>String(p.robloxId)===String(u.id));
+  if(action==='view'){
+   if(myIndex<0)return send(res,403,{error:'Join this room to view its match'});
+   return send(res,200,{room});
+  }
+  if(action==='join'&&req.method==='POST'){
+   if(myIndex>=0)return send(res,200,{room});
+   if(room.status!=='waiting')return send(res,409,{error:'This room is no longer waiting for players'});
+   if(room.players.length>=Number(room.mode))return send(res,409,{error:'This room is full'});
+   const b=await body(req);
+   if(!validDiceColors(b.colors,Number(room.color_count)))return send(res,400,{error:'Choose exactly '+room.color_count+' different colours'});
+   const players=room.players.concat([{robloxId:String(u.id),username:u.username,colors:b.colors.map(Number),score:0}]);
+   const status=players.length>=Number(room.mode)?'active':'waiting',now=new Date().toISOString();
+   try{
+    const changed=await supabase('dice_rooms?code=eq.'+code+'&status=eq.waiting&updated_at=eq.'+encodeURIComponent(room.updated_at),{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({players,status,scores:players.map(()=>0),updated_at:now})});
+    if(!changed?.length)return send(res,409,{error:'Another player joined at the same time. Refresh the lobby.'});
+    return send(res,200,{room:changed[0]});
+   }catch(e){console.error('[dice] join failed:',e.message);return send(res,503,{error:'Could not join this room'})}
+  }
+  if(action==='cancel'&&req.method==='POST'){
+   if(String(room.host_roblox_id)!==String(u.id))return send(res,403,{error:'Only the room creator can cancel it'});
+   if(room.status!=='waiting')return send(res,409,{error:'Only waiting rooms can be cancelled'});
+   try{await supabase('dice_rooms?code=eq.'+code+'&status=eq.waiting',{method:'DELETE'});return send(res,200,{ok:true})}
+   catch(e){return send(res,503,{error:'Could not cancel this room'})}
+  }
+  if(action==='leave'&&req.method==='POST'){
+   if(myIndex<0)return send(res,404,{error:'You are not in this room'});
+   if(String(room.host_roblox_id)===String(u.id))return send(res,403,{error:'The room creator must cancel the waiting room'});
+   if(room.status!=='waiting')return send(res,409,{error:'You cannot leave after the match starts'});
+   const players=room.players.filter((p,i)=>i!==myIndex),now=new Date().toISOString();
+   try{
+    const changed=await supabase('dice_rooms?code=eq.'+code+'&status=eq.waiting&updated_at=eq.'+encodeURIComponent(room.updated_at),{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({players,scores:players.map(p=>p.score||0),updated_at:now})});
+    if(!changed?.length)return send(res,409,{error:'Room changed. Refresh and try again'});
+    return send(res,200,{room:changed[0]});
+   }catch(e){return send(res,503,{error:'Could not leave this room'})}
+  }
+  if(action==='roll'&&req.method==='POST'){
+   if(String(room.host_roblox_id)!==String(u.id))return send(res,403,{error:'Only the room creator can roll'});
+   if(room.status!=='active')return send(res,409,{error:'Waiting for all players to join'});
+   const last=diceRollRate.get(code)||0;if(Date.now()-last<1200)return send(res,429,{error:'Please wait before the next roll'});
+   diceRollRate.set(code,Date.now());
+   const faces=Array.from({length:4},()=>crypto.randomInt(0,6));
+   const hits=room.players.map(p=>faces.filter(face=>(p.colors||[]).includes(face)).length);
+   const best=Math.max(...hits),leaders=hits.map((n,i)=>n===best?i:-1).filter(i=>i>=0),winner=leaders.length===1&&best>0?leaders[0]:null;
+   const players=room.players.map((p,i)=>({...p,score:Number(p.score||0)+(winner===i?1:0)}));
+   const rounds=room.rounds.concat([{number:room.rounds.length+1,faces,hits,winner:winner===null?null:players[winner].username,at:new Date().toISOString()}]);
+   const finished=players.some(p=>p.score>=Number(room.goal)),now=new Date().toISOString();
+   try{
+    const changed=await supabase('dice_rooms?code=eq.'+code+'&status=eq.active&updated_at=eq.'+encodeURIComponent(room.updated_at),{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({players,rounds,scores:players.map(p=>p.score),status:finished?'finished':'active',updated_at:now})});
+    if(!changed?.length)return send(res,409,{error:'Room changed. Refresh before rolling again.'});
+    const updated=changed[0];
+    if(finished){
+     const winIndex=players.findIndex(p=>p.score>=Number(room.goal));
+     const replay={mode:room.mode===2?'1v1':'1v1v1',goal:room.goal,colorCount:room.color_count,players:players.map(p=>({username:p.username,colors:p.colors})),rounds};
+     const historyRows=players.map((p,i)=>({roblox_id:p.robloxId,username:p.username,game:'dice',result:i===winIndex?'win':'loss',score:p.score,replay}));
+     try{await supabase('game_history',{method:'POST',body:JSON.stringify(historyRows)})}
+     catch(e){console.warn('[dice] Could not persist match history:',e.message)}
+    }
+    return send(res,200,{room:updated,roll:rounds[rounds.length-1]});
+   }catch(e){console.error('[dice] roll failed:',e.message);return send(res,503,{error:'Could not save this roll'})}
+  }
+  return send(res,405,{error:'Unsupported Dice room action'});
+ }
+ if(req.method==='GET'&&url.pathname==='/api/upgrader/stock'){
+  const u=userFor(req);if(!u)return send(res,401,{error:'Sign in to view upgrade stock'});
+  try{const rows=await supabase("upgrader_stock?select=item_key,label,quantity,updated_at&item_key=eq.upgrade-item&limit=1");return send(res,200,{stock:rows?.[0]||{item_key:'upgrade-item',label:'Upgrade Items',quantity:0}})}
+  catch(e){return send(res,503,{error:'Upgrade stock is not set up yet. Run the updated SUPABASE-SETUP.sql.'})}
  }
  if(req.method==='GET'&&url.pathname==='/api/pets'){
   try{return send(res,200,{pets:await loadPs99Pets(),source:'BIG Games public PS99 database'})}
@@ -152,6 +256,7 @@ async function api(req,res,url){
    if(u.muted)return send(res,403,{error:u.muteReason||'You are muted'});
    const now=Date.now(),last=chatRate.get(String(u.id))||0;if(now-last<1500)return send(res,429,{error:'Please wait before sending another message'});
    const b=await body(req),text=String(b.text||'').trim();if(!text||text.length>240)return send(res,400,{error:'Message must be 1–240 characters'});
+   if(containsBlockedChatWord(text))return send(res,400,{error:'That message contains language blocked by chat moderation.'});
    chatRate.set(String(u.id),now);
    try{
     const saved=await supabase('chat_messages',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({roblox_id:String(u.id),username:u.username,message:text})});
@@ -182,6 +287,21 @@ async function api(req,res,url){
  }
  if(url.pathname.startsWith('/api/admin/')){
   if(!adminFor(req))return send(res,401,{error:'Owner login required'});
+  if(req.method==='GET'&&url.pathname==='/api/admin/upgrader/stock'){
+   try{const rows=await supabase('upgrader_stock?select=item_key,label,quantity,updated_at&item_key=eq.upgrade-item&limit=1');return send(res,200,{stock:rows?.[0]||{item_key:'upgrade-item',label:'Upgrade Items',quantity:0}})}
+   catch(e){return send(res,503,{error:'Upgrade stock table is missing. Run SUPABASE-SETUP.sql.'})}
+  }
+  if(req.method==='POST'&&url.pathname==='/api/admin/upgrader/stock'){
+   const b=await body(req),amount=Number(b.amount);
+   if(!Number.isInteger(amount)||amount<1||amount>1000000)return send(res,400,{error:'Enter a whole number from 1 to 1,000,000'});
+   try{
+    const rows=await supabase('upgrader_stock?select=quantity&item_key=eq.upgrade-item&limit=1');
+    const current=Number(rows?.[0]?.quantity)||0,total=current+amount;if(total>100000000)return send(res,400,{error:'Stock limit reached'});
+    const saved=await supabase('upgrader_stock?on_conflict=item_key',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=representation'},body:JSON.stringify({item_key:'upgrade-item',label:'Upgrade Items',quantity:total,updated_by:'owner',updated_at:new Date().toISOString()})});
+    audit('upgrader_restock','owner','upgrade-item',{added:amount,total});
+    return send(res,200,{stock:saved?.[0]||{item_key:'upgrade-item',label:'Upgrade Items',quantity:total}});
+   }catch(e){console.error('[owner] Restock failed:',e.message);return send(res,503,{error:'Could not restock. Check the upgrader_stock table migration.'})}
+  }
   if(req.method==='GET'&&url.pathname==='/api/admin/users'){if(!dbReady)return send(res,503,{error:'Database is not ready yet'});return send(res,200,{users:Object.values(db.users).map(u=>({...u})),audit:db.audit.slice(0,100)})}
   const m=url.pathname.match(/^\/api\/admin\/users\/([0-9]+)$/);if(m&&req.method==='PATCH'){
    const u=db.users[m[1]];if(!u)return send(res,404,{error:'User not found'});const b=await body(req),changes={};
