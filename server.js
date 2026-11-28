@@ -87,7 +87,21 @@ const server=http.createServer(async(req,res)=>{
 });
 server.requestTimeout=30000;server.headersTimeout=35000;server.keepAliveTimeout=5000;
 server.on('error',err=>{console.error('[startup/server error]',err);process.exitCode=1});
+async function connectDatabaseWithRetry(){
+ let attempt=0;
+ while(!dbReady){
+  try{
+   await initDatabase();dbReady=true;dbInitError='';
+   console.log('[startup] Supabase database ready');
+  }catch(err){
+   dbInitError=err.message;attempt++;
+   const delay=Math.min(60000,5000*Math.pow(2,Math.min(attempt-1,4)));
+   console.error(`[startup] Supabase initialization failed (attempt ${attempt}); retrying in ${Math.round(delay/1000)}s:`,err.message);
+   await new Promise(resolve=>setTimeout(resolve,delay));
+  }
+ }
+}
 server.listen(PORT,HOST,()=>{
  console.log(`ROLLFLIP_READY host=${HOST} port=${PORT} node=${process.version}`);
- initDatabase().then(()=>{dbReady=true;dbInitError='';console.log('[startup] Supabase database ready')}).catch(err=>{dbInitError=err.message;console.error('[startup] Supabase initialization failed:',err.message)});
+ connectDatabaseWithRetry();
 });
