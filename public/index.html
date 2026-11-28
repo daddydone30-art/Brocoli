@@ -255,7 +255,7 @@ async function profile(id){
 document.addEventListener('click',e=>{const p=e.target.closest('[data-u]');if(p)profile(p.dataset.u)});
 /* ---- upgrader ---- */
 async function up(){
- let a=null,b=null,lock=false,houseStock=[],taxPercent=0,isOwner=false,dialOffset=0,startKind='gems',startGemsText='1B';const v0=VIEW;
+ let a=null,b=null,lock=false,houseStock=[],taxPercent=0,isOwner=false,dialOffset=0,startKind='gems',startGemsText='1B',targetGemsText='1B';const v0=VIEW;
  await loadPets();if(v0!==VIEW)return;
  const categoryOrder=['Gems','Gargantuan','Titanic','Huge'];
  const sortStock=list=>[...list].sort((x,y)=>categoryOrder.indexOf(x.category)-categoryOrder.indexOf(y.category)||Number(y.value)-Number(x.value)||x.name.localeCompare(y.name));
@@ -263,10 +263,11 @@ async function up(){
  <section class="panel">
   <div class="gg" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
    <div><h3>Your starting item</h3><div class="row" style="gap:7px;margin:8px 0"><button class="chip on" id="start-gems-tab">Gems</button><button class="chip" id="start-pet-tab">Pet</button></div><div id="start-gems-box"><label for="start-gems-amount" class="mut" style="font-size:11px">Gem amount</label><input id="start-gems-amount" type="text" inputmode="decimal" placeholder="1B" value="1B"><div class="row" style="gap:6px;margin:7px 0">${['10M','100M','1B','5B'].map(x=>`<button type="button" class="chip" data-start-gem="${x}">${x}</button>`).join('')}</div><small class="mut">K/M/B/T shortcuts supported · gems are only deducted when you roll</small></div><p class="mut hid" id="start-pet-note" style="font-size:12px;margin:4px 0 8px">Choose one of your owned pets.</p><div class="pg hid" id="ga"></div></div>
-   <div><h3>Target pet · House stock</h3><p class="mut" style="font-size:12px;margin:4px 0 8px">Only items stocked by the owner can be won.</p><div class="pg" id="gb"></div></div>
+   <div><h3>Target pet · House stock</h3><p class="mut" style="font-size:12px;margin:4px 0 8px">Only items stocked by the owner can be won.</p><div class="pg" id="gb"></div><div id="target-gems-box" class="hid" style="margin-top:10px"><label for="target-gems-amount" class="mut" style="font-size:11px">How many gems do you want to win?</label><input id="target-gems-amount" type="text" inputmode="decimal" placeholder="Example: 5B" value="1B"><small class="mut" id="target-gems-stock-note">Choose any whole gem amount within the available house stock.</small></div></div>
   </div>
   <div class="stage">
    <svg id="dial" viewBox="0 0 300 300"><defs><linearGradient id="dg"><stop stop-color="#fb4c1e"/><stop offset="1" stop-color="#ffc15a"/></linearGradient></defs><circle cx="150" cy="150" r="116" fill="none" stroke="#30394c" stroke-width="13"/><circle id="arc" cx="150" cy="150" r="116" fill="none" stroke="url(#dg)" stroke-width="13" stroke-linecap="round" stroke-dasharray="0 729" transform="rotate(-90 150 150)"/><g id="ptr"><path d="M150 14l-10 24h20z" fill="#ffe8bd"/></g><circle cx="150" cy="150" r="86" fill="#171b27" stroke="#2a3143" stroke-width="2"/><text id="dp" x="150" y="148" fill="#fff" font-size="32" font-weight="800" text-anchor="middle">--</text><text id="dm" x="150" y="174" fill="#aab4c7" font-size="14" text-anchor="middle">WIN CHANCE</text></svg>
+   <div style="max-width:340px;margin:10px auto 0;text-align:left"><div class="row" style="justify-content:space-between"><label for="dial-offset" class="mut" style="font-size:11px">Move the win zone</label><b id="dial-offset-value" style="font-size:11px">0°</b></div><input id="dial-offset" type="range" min="0" max="359" step="1" value="0" style="width:100%;accent-color:#ffc15a"><small class="mut">Visual position only. Your actual win chance and result do not change.</small></div>
    <div class="mut" id="us">Select a starting item and a house-stock target.</div>
    <div class="mut" id="stk" style="margin-top:6px">Every attempt consumes the starting item. A win awards the target.</div>
    <button class="btn" id="ub" style="margin-top:12px" disabled>Upgrade</button><div id="ur"></div>
@@ -281,7 +282,8 @@ async function up(){
   if(!Number.isSafeInteger(startValue)||startValue<1)return {valid:false,reason:startKind==='pet'?'This pet has no verified gem value. Ask the owner to set its RAP or a manual value.':'Enter a valid whole gem amount.'};
   if(startKind==='gems'&&startValue>S.bal)return {valid:false,reason:'You do not have enough RollFlip gems for this upgrade.'};
   if(!b)return {valid:false,reason:'Select a target from the house stock.'};
-  const targetValue=Number(b.value)||0,ratio=targetValue/startValue;
+  const targetValue=b.category==='Gems'?parseGemAmount(targetGemsText):(Number(b.value)||0),availableTarget=b.category==='Gems'?Number(b.value)*Number(b.quantity):targetValue,ratio=targetValue/startValue;
+  if(b.category==='Gems'&&(!Number.isSafeInteger(targetValue)||targetValue<1||targetValue>availableTarget))return {valid:false,ratio,reason:'Choose a whole gem prize within the available house stock.'};
   if(!(targetValue>startValue))return {valid:false,ratio,reason:'The target must be worth more than your starting item.'};
   if(b.category==='Huge'&&ratio<1.6)return {valid:false,ratio,reason:'Huge targets require at least a 1.6× value jump. This keeps Huge win odds at 60% or lower.'};
   const chance=Math.min(66,95/ratio);
@@ -289,9 +291,12 @@ async function up(){
  };
  const paint=()=>{
   const info=chanceInfo(),pct=info.valid?info.chance:0;
+  $('#target-gems-box').classList.toggle('hid',b?.category!=='Gems');
+  if(b?.category==='Gems')$('#target-gems-stock-note').textContent='Available house gems: '+shortGems(Number(b.value)*Number(b.quantity))+' · choose any whole amount up to this total.';
   $('#arc').setAttribute('transform','rotate('+(dialOffset-90)+' 150 150)');
   $('#arc').style.strokeDasharray=(pct/100*729)+' 729';
   $('#dp').textContent=info.valid?pct.toFixed(1)+'%':'--';
+  $('#dial-offset').value=String(dialOffset);$('#dial-offset-value').textContent=dialOffset+'°';
   $('#dm').textContent=info.valid?info.ratio.toFixed(2)+'x':'WIN CHANCE';
   $('#us').textContent=info.valid?('Upgrade '+info.startName+' → '+b.name+' · '+shortGems(info.startValue)+' to '+shortGems(info.targetValue)+' gems'):info.reason;
   if(info.valid){
@@ -311,7 +316,7 @@ async function up(){
   houseStock=sortStock(houseStock);
   const el=$('#gb');
   el.innerHTML=houseStock.map((p,i)=>`<button class="pc ${b?.item_key===p.item_key?'on':''}" data-i="${i}"><img src="${esc(p.image_url||'/img/gem.png')}" alt="" loading="lazy" onerror="this.onerror=null;this.src='/img/gem.png'"><b>${esc(p.name)}</b><small class="mut">${p.category==='Gems'?shortGems(Number(p.value)*Number(p.quantity))+' gems':fmt(p.quantity)+' available'}</small></button>`).join('')||'<p class="mut">The owner has not stocked any targets yet.</p>';
-  el.onclick=e=>{const c=e.target.closest('.pc');if(!c)return;b=houseStock[+c.dataset.i];el.querySelectorAll('.pc').forEach(x=>x.classList.toggle('on',x===c));paint()};
+  el.onclick=e=>{const c=e.target.closest('.pc');if(!c)return;b=houseStock[+c.dataset.i];if(b.category==='Gems'){const total=Number(b.value)*Number(b.quantity);targetGemsText=shortGems(Math.min(total,1e9));$('#target-gems-amount').value=targetGemsText;}el.querySelectorAll('.pc').forEach(x=>x.classList.toggle('on',x===c));paint()};
  };
  const renderHouseStock=()=>{
   const list=sortStock(houseStock),el=$('#house-stock-list');
@@ -328,6 +333,8 @@ async function up(){
  $('#start-gems-tab').onclick=()=>{startKind='gems';a=null;renderStart();paint()};
  $('#start-pet-tab').onclick=()=>{startKind='pet';a=null;renderStart();paint()};
  $('#start-gems-amount').oninput=e=>{startGemsText=e.target.value;paint()};
+ $('#target-gems-amount').oninput=e=>{targetGemsText=e.target.value;paint()};
+ $('#dial-offset').oninput=e=>{dialOffset=Math.max(0,Math.min(359,Number(e.target.value)||0));$('#dial-offset-value').textContent=dialOffset+'°';paint()};
  document.querySelectorAll('[data-start-gem]').forEach(btn=>btn.onclick=()=>{$('#start-gems-amount').value=btn.dataset.startGem;startGemsText=btn.dataset.startGem;paint()});
  renderStart();
  $('#hs-refresh').onclick=()=>loadHouseStock().catch(e=>toast(e.message));
@@ -336,7 +343,7 @@ async function up(){
   if(lock)return;const info=chanceInfo();if(!info.valid)return toast(info.reason);
   lock=true;paint();let result;
   try{
-   result=await call('/api/upgrader/roll',{method:'POST',body:JSON.stringify({startKind,startItemId:startKind==='pet'?String(a.id||''):'',startGems:startKind==='gems'?parseGemAmount(startGemsText):0,targetKey:b.item_key})});
+   result=await call('/api/upgrader/roll',{method:'POST',body:JSON.stringify({startKind,startItemId:startKind==='pet'?String(a.id||''):'',startGems:startKind==='gems'?parseGemAmount(startGemsText):0,targetKey:b.item_key,targetGems:b.category==='Gems'?parseGemAmount(targetGemsText):null})});
   }catch(e){lock=false;paint();toast(e.message);return}
   const chance=Number(result.chance)||info.chance,win=!!result.won,w=chance*3.6,baseT=win?4+Math.random()*Math.max(1,w-8):w+8+Math.random()*Math.max(1,360-w-16),t=(dialOffset+baseT)%360,g=$('#ptr');
   g.style.transition='none';g.style.transform='rotate(0)';void g.getBoundingClientRect();g.style.transition='transform 4.6s cubic-bezier(.08,.78,.13,1)';g.style.transform=`rotate(${1800+t}deg)`;
