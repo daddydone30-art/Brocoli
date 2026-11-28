@@ -130,8 +130,17 @@ create index if not exists coinflip_rooms_host_idx
 alter table public.coinflip_rooms enable row level security;
 
 -- The Railway backend uses the Supabase service_role key. RLS bypass does not
--- replace SQL table privileges, so grant the CRUD permissions used by the API.
-grant select, insert, update, delete on table public.coinflip_rooms to service_role;
+-- replace SQL table privileges, so explicitly grant the CRUD permissions used
+-- by every server-side API table, including Dice and persistent chat.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on all tables in schema public to service_role;
+grant usage, select, update on all sequences in schema public to service_role;
+
+-- Apply the same table/sequence privileges to future objects created by postgres.
+alter default privileges for role postgres in schema public
+grant select, insert, update, delete on tables to service_role;
+alter default privileges for role postgres in schema public
+grant usage, select, update on sequences to service_role;
 
 -- Refresh the Supabase REST API schema cache after creating the tables.
 notify pgrst, 'reload schema';
