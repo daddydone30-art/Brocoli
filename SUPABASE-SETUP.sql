@@ -746,7 +746,10 @@ declare
 begin
  if p_player_id is null or p_start_kind not in ('pet','gems') or p_target_key is null or p_target_key='' or p_reward_id is null or p_reward_id=''
   or p_chance is null or p_chance<=0 or p_chance>95 then raise exception using errcode='22023',message='Invalid Upgrader roll';end if;
- select tax_percent,owner_roblox_id into v_tax_percent,v_owner_id from public.upgrader_tax_settings where id=1;
+ select settings.tax_percent, settings.owner_roblox_id
+   into v_tax_percent, v_owner_id
+   from public.upgrader_tax_settings as settings
+  where settings.id = 1;
  if not found then v_tax_percent:=0;v_owner_id:='12068706175';end if;
  if v_tax_percent<0 or v_tax_percent>50 then raise exception using errcode='22023',message='Invalid tax setting';end if;
  perform roblox_id from public.users where roblox_id=p_player_id or (v_tax_percent>0 and p_player_id<>v_owner_id and roblox_id=v_owner_id) order by roblox_id for update;
