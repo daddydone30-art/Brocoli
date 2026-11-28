@@ -69,4 +69,43 @@ create index if not exists game_history_player_created_idx
 alter table public.chat_messages enable row level security;
 alter table public.game_history enable row level security;
 
+
+-- Persistent multiplayer Dice rooms. Matchmaking and rolls are handled by
+-- the authenticated server; clients never write room rows directly.
+create table if not exists public.dice_rooms (
+  code text primary key check (code ~ '^[A-F0-9]{8}
+),
+  host_roblox_id text not null references public.users(roblox_id) on delete cascade,
+  host_username text not null,
+  mode integer not null check (mode in (2, 3)),
+  color_count integer not null check (color_count between 1 and 3),
+  goal integer not null default 2 check (goal in (2, 3)),
+  players jsonb not null default '[]'::jsonb check (jsonb_typeof(players) = 'array'),
+  status text not null default 'waiting' check (status in ('waiting', 'active', 'finished')),
+  rounds jsonb not null default '[]'::jsonb check (jsonb_typeof(rounds) = 'array'),
+  scores jsonb not null default '[]'::jsonb check (jsonb_typeof(scores) = 'array'),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists dice_rooms_lobby_idx
+  on public.dice_rooms (status, created_at desc);
+create index if not exists dice_rooms_host_idx
+  on public.dice_rooms (host_roblox_id, status);
+
+-- Owner-managed, non-transferable virtual stock used by the crystal Upgrader.
+-- This is not a PS99 pet inventory and cannot be withdrawn or traded.
+create table if not exists public.upgrader_stock (
+  item_key text primary key,
+  label text not null,
+  quantity bigint not null default 0 check (quantity >= 0),
+  updated_by text not null default 'owner',
+  updated_at timestamptz not null default now()
+);
+insert into public.upgrader_stock (item_key, label, quantity)
+values ('upgrade-item', 'Upgrade Items', 0)
+on conflict (item_key) do nothing;
+
+alter table public.dice_rooms enable row level security;
+alter table public.upgrader_stock enable row level security;
+
 -- No public policies are created. The server-side Supabase secret key bypasses RLS.
