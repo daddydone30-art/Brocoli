@@ -124,7 +124,7 @@ tr:hover td{background:#ffffff04}
     </div>
    </div>
    <div class="panel">
-    <div class="toolbar"><div><div class="eyebrow">CURRENT INVENTORY</div><h2>Stocked targets</h2><p>Update a target by choosing it above and changing its value or quantity.</p></div><button class="ghost" id="house-refresh">Refresh stock</button></div>
+    <div class="toolbar"><div><div class="eyebrow">CURRENT INVENTORY</div><h2>Stocked targets</h2><p>Update a target by choosing it above and changing its value or quantity. Sync will refresh stocked pet prices from BIG Games normal-variant RAP.</p></div><div class="action-row"><button class="ghost" id="house-sync-rap">Sync pet prices to RAP</button><button class="ghost" id="house-refresh">Refresh stock</button></div></div>
     <div class="table-wrap"><table><thead><tr><th>Category</th><th>Target</th><th>Value / reward</th><th>Source</th><th>Available</th><th>Last updated</th></tr></thead><tbody id="house-stock-body"><tr><td colspan="6" class="empty">Loading house stock…</td></tr></tbody></table></div>
    </div>
 
@@ -393,6 +393,16 @@ $('#owner-password').onkeydown=e=>{if(e.key==='Enter')login()};
 $('#house-item').onchange=fillHouseItem;
 $('#house-save').onclick=saveHouseStock;
 $('#house-refresh').onclick=()=>refreshHouseStock().catch(e=>showMessage('#app-message',e.message,true));
+$('#house-sync-rap').onclick=async()=>{
+ if(!confirm('Update every stocked pet with the latest BIG Games normal-variant RAP? Gem bundles and pets without a recorded RAP will not change.'))return;
+ const button=$('#house-sync-rap');button.disabled=true;
+ try{
+  const data=await request('/api/admin/upgrader/sync-rap',{method:'POST',body:'{}'});
+  showMessage('#app-message','Updated '+Number(data.updated||0)+' pet prices from BIG Games RAP. Skipped '+Number(data.skipped||0)+' pets with no current RAP.');
+  await refreshHouseStock();await loadAudit();
+ }catch(e){showMessage('#app-message',e.message,true)}
+ finally{button.disabled=false}
+};
 $('#tax-save').onclick=saveTaxSettings;
 $('#tax-refresh').onclick=()=>refreshTaxSettings().catch(e=>showMessage('#app-message',e.message,true));
 $('#player-search').oninput=renderPlayers;
