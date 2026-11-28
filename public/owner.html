@@ -104,7 +104,7 @@ tr:hover td{background:#ffffff04}
   <div id="app-message"></div>
   <section class="cards">
    <div class="metric"><small>REGISTERED PLAYERS</small><b id="metric-users">—</b></div>
-   <div class="metric"><small>HOUSE STOCK UNITS</small><b id="metric-stock">—</b></div>
+   <div class="metric"><small>STOCKED TARGETS</small><b id="metric-stock">—</b></div>
    <div class="metric"><small>PLAYER INVENTORY ITEMS</small><b id="metric-inventory">—</b></div>
   </section>
   <nav class="tabs" aria-label="Owner sections"><button class="tab active" data-tab="stock">House stock</button><button class="tab" data-tab="players">Player inventories</button><button class="tab" data-tab="activity">Audit activity</button></nav>
@@ -116,16 +116,16 @@ tr:hover td{background:#ffffff04}
      <div>
       <label for="house-item">Target item</label><select id="house-item"><option value="">Loading PS99 catalogue…</option></select>
       <div style="margin-top:14px"><label for="house-value">Value per reward (gems)</label><input id="house-value" type="text" inputmode="decimal" placeholder="Example: 1B" value="1B"><div class="helper" id="house-rap-note">Pet targets auto-fill their normal-variant BIG Games RAP when available. K/M/B/T shorthand is accepted.</div></div>
-      <div style="margin-top:14px"><label for="house-quantity">Available quantity</label><input id="house-quantity" type="number" min="0" max="1000000000" step="1" value="1"></div>
+      <div style="margin-top:14px"><label for="house-quantity">Available payouts / copies</label><input id="house-quantity" type="number" min="0" max="1000000000" step="1" value="1"></div>
       <div style="margin-top:14px"><button class="btn" id="house-save">Save house stock</button></div>
-      <div class="helper">Gems are paid into the winner's RollFlip gem balance. Pet targets are added to the winner's RollFlip inventory. Pet prices auto-fill from BIG Games normal-variant RAP where recorded; otherwise enter a manual gem value. Set quantity to 0 to remove a target from public stock.</div>
+      <div class="helper">For Gems, the stock display shows the total gem amount (reward value × available payouts). For pets, it shows the number of copies. Set to 0 to remove a target from public stock.</div>
      </div>
      <div><div class="panel-head"><div><div class="eyebrow">PUBLIC ORDER</div><h3>How players see the stock</h3><p>Gems first, then Gargantuans, Titanics, and Huges. Each category is sorted by value from highest to lowest.</p></div></div><div class="note">Huge targets require a target value of at least 1.6× the selected starting item. Their win chance cannot exceed 60%.</div><div id="house-stock-summary" style="margin-top:12px" class="muted">Loading house stock…</div></div>
     </div>
    </div>
    <div class="panel">
     <div class="toolbar"><div><div class="eyebrow">CURRENT INVENTORY</div><h2>Stocked targets</h2><p>Update a target by choosing it above and changing its value or quantity. Sync will refresh stocked pet prices from BIG Games normal-variant RAP.</p></div><div class="action-row"><button class="ghost" id="house-sync-rap">Sync pet prices to RAP</button><button class="ghost" id="house-refresh">Refresh stock</button></div></div>
-    <div class="table-wrap"><table><thead><tr><th>Category</th><th>Target</th><th>Value / reward</th><th>Source</th><th>Available</th><th>Last updated</th></tr></thead><tbody id="house-stock-body"><tr><td colspan="6" class="empty">Loading house stock…</td></tr></tbody></table></div>
+    <div class="table-wrap"><table><thead><tr><th>Category</th><th>Target</th><th>Value / reward</th><th>Source</th><th>Available stock</th><th>Last updated</th></tr></thead><tbody id="house-stock-body"><tr><td colspan="6" class="empty">Loading house stock…</td></tr></tbody></table></div>
    </div>
 
 <div class="panel" id="upgrader-tax-panel">
@@ -233,9 +233,9 @@ async function refreshHouseStock(){
  }).join('');
  if(current&&[...select.options].some(o=>o.value===current))select.value=current;else select.value='__gems__';
  const rows=houseStockCache;
- $('#house-stock-body').innerHTML=rows.map(x=>'<tr><td>'+escapeHtml(x.category)+'</td><td>'+escapeHtml(x.name)+'</td><td>'+shortGems(x.value)+' gems</td><td>'+escapeHtml(x.value_source||'Manual')+'</td><td>'+Number(x.quantity).toLocaleString()+'</td><td>'+new Date(x.updated_at).toLocaleString()+'</td></tr>').join('')||'<tr><td colspan="6" class="empty">No targets stocked yet. Add Gems or choose a pet above.</td></tr>';
- $('#house-stock-summary').innerHTML=houseOrder.map(cat=>{const items=rows.filter(x=>x.category===cat);return '<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #ffffff12"><span>'+cat+'</span><b>'+items.reduce((n,x)=>n+Number(x.quantity||0),0).toLocaleString()+' units</b></div>'}).join('');
- $('#metric-stock').textContent=rows.reduce((n,x)=>n+Number(x.quantity||0),0).toLocaleString();
+ $('#house-stock-body').innerHTML=rows.map(x=>'<tr><td>'+escapeHtml(x.category)+'</td><td>'+escapeHtml(x.name)+'</td><td>'+shortGems(x.value)+' gems</td><td>'+escapeHtml(x.value_source||'Manual')+'</td><td>'+(x.category==='Gems'?shortGems(Number(x.value)*Number(x.quantity))+' gems':Number(x.quantity).toLocaleString())+'</td><td>'+new Date(x.updated_at).toLocaleString()+'</td></tr>').join('')||'<tr><td colspan="6" class="empty">No targets stocked yet. Add Gems or choose a pet above.</td></tr>';
+ $('#house-stock-summary').innerHTML=houseOrder.map(cat=>{const items=rows.filter(x=>x.category===cat);return '<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #ffffff12"><span>'+cat+'</span><b>'+(cat==='Gems'?shortGems(items.reduce((n,x)=>n+Number(x.value||0)*Number(x.quantity||0),0))+' gems':items.reduce((n,x)=>n+Number(x.quantity||0),0).toLocaleString()+' copies')</b></div>'}).join('');
+ $('#metric-stock').textContent=rows.length.toLocaleString();
  fillHouseItem();
 }
 async function saveHouseStock(){
