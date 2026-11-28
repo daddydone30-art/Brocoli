@@ -181,12 +181,12 @@ input{background:#120a38;border:3px solid var(--ink);box-shadow:inset 0 3px 0 #0
 <div id="l2" class="hid"><div class="who" id="who"></div><p class="sub" style="margin:10px 0 0">Paste this short code into your Roblox <b>About</b> (bio), save, then verify:</p><div class="code" id="cd"></div>
 <div class="row"><button class="chip" id="cp">Copy</button><button class="btn" id="vf" style="flex:1">Verify my bio</button></div><button class="chip" id="bk" style="margin-top:10px">← Change username</button></div>
 <div id="er" class="err hid" role="alert" aria-live="polite"></div>
-<p class="note">Your bio is read live from Roblox’s public profile API and must contain the code. No password is ever asked for. Balance is play credits only.</p></div>
+<p class="note">Your bio is read live from Roblox’s public profile API and must contain the code. No password is ever asked for. Your wallet tracks site-recorded gems and pets only; no real-item transfers or betting.</p></div>
 </main><aside id="chat" class="hid"></aside></div>
 <script>
 const $=s=>document.querySelector(s),main=$('#main'),sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const ic=(n,s=22)=>`<svg width="${s}" height="${s}"><use href="#i-${n}"/></svg>`,fmt=n=>Math.round(n).toLocaleString();
-let S={user:null,bal:1000},tab='coin',busy=false,L=[];
+let S={user:null,bal:0},tab='coin',busy=false,L=[];
 const TABS=[['coin','coin','Coinflip'],['dice','dice','Dice PvP'],['up','rocket','Upgrader'],['fair','shield','Fairness']];
 let shown=1000;const setBal=d=>{S.bal+=d;const el=$('#bal'),a=shown,b=S.bal,t0=performance.now();shown=b;const f=t=>{const k=Math.min(1,(t-t0)/550);el.textContent=fmt(a+(b-a)*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f);el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')};
 // ---- provably fair: HMAC-SHA256(serverSeed, clientSeed:nonce) -> 8 floats in [0,1)
@@ -291,7 +291,7 @@ function loginView(){
    // Avatar lookup is optional; do it only after account creation so it cannot delay registration.
    S.img=await rbHead(S.robloxId);
    if(account.banned)throw new Error('This RollFlip account is banned.'+(account.banReason?' Reason: '+account.banReason:''));
-   S.apiToken=account.token;S.bal=Number(account.balance)||1000;
+   S.apiToken=account.token;S.bal=Number(account.balance)||0;
    b.disabled=true;b.textContent='Verified ✓';saveSession();await sleep(250);enter();
   }catch(e){resetBusy(b);err(e.message||'Network error while checking your Roblox bio.')}
  };
@@ -304,228 +304,51 @@ function loginView(){
   Promise.resolve().then(async()=>{const a=await siteApi('/api/me');if(a.banned)throw new Error('Banned');S.bal=Number(a.balance)||0;INV=Array.isArray(a.inventory)?a.inventory:INV;await enter()}).catch(()=>{$('#go').disabled=false;$('#go').textContent='Continue';clearSession();S.apiToken=null});
  }
 }
-async function enter(){try{if(S.apiToken){const a=await siteApi('/api/me');if(a.banned){clearSession();throw new Error('This account is banned.')}S.bal=Number(a.balance)||0;if(Array.isArray(a.inventory))INV=a.inventory}}catch(e){console.warn(e)}F.client=S.user+'-'+rh(3);await newSeed();$('#hd').classList.remove('hid');$('#un').textContent=S.user;$('#av').innerHTML=av(S.user,28);$('#av').style.background='none';$('#bal').textContent=fmt(S.bal);
- tab='home';sidebar();chatInit();boom();render()}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b||busy)return;tab=b.dataset.t;document.querySelectorAll('.sbb').forEach(x=>x.classList.toggle('on',x.dataset.t===tab));render()});
-const betUI=()=>`<input id="bet" type="number" min="1" value="100" style="width:120px"><button class="chip" data-m=".5">½</button><button class="chip" data-m="2">2×</button><button class="chip" data-m="max">Max</button>`;
-const bindBet=()=>document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const i=$('#bet');i.value=b.dataset.m==='max'?S.bal:Math.max(1,Math.floor(i.value*b.dataset.m))});
-function getBet(){const b=Math.floor($('#bet').value);if(b>=1&&b<=S.bal)return b;$('#bet').classList.add('shake');setTimeout(()=>$('#bet').classList.remove('shake'),500);return 0}
-const render=()=>{({home,coin,dice,up,fair,stats})[tab]();main.classList.remove('tabfade');void main.offsetWidth;main.classList.add('tabfade')};
-// ---- coinflip lobby
-const BOTS=['Kiro_X','blockzilla','NoobSlayer','ember99','velvetfox','PixelPanda','GemHunter','tinyDragon'];
-const sd=s=>s==='h'?'Heads':'Tails';
-let INV=[{id:'a1',name:'Fluffy Cat',val:150,c:'#ffb4c8'},{id:'a2',name:'Blue Fox',val:400,c:'#6cc3ff'},{id:'a3',name:'Lava Pup',val:900,c:'#ff7b3d'}],WT=null,CH=[],SORT='d',HV=false;
-const CAT=[['Fluffy Cat',150,'#ffb4c8'],['Blue Fox',400,'#6cc3ff'],['Lava Pup',900,'#ff7b3d'],['Void Bunny',2500,'#a78bff']];
-const SP={'#ffb4c8':'cat','#6cc3ff':'fox','#ff7b3d':'pup','#a78bff':'bun','#ffd23f':'dra','#4ade80':'tig','#f472b6':'uni'};
-const shade=(c,k)=>{const n=parseInt(c.slice(1),16);return'#'+[n>>16,n>>8&255,n&255].map(v=>Math.max(0,Math.min(255,Math.round(v*k))).toString(16).padStart(2,'0')).join('')};
-const pet=(c,s=34)=>{const k=SP[c]||'cat',id='p'+c.slice(1),O='#140b3a',D=shade(c,.7),Lt=shade(c,1.3),st=`stroke="${O}" stroke-width="1.6" stroke-linejoin="round"`,E=p=>`<g>${p}</g><g transform="matrix(-1 0 0 1 32 0)">${p}</g>`;
- const back={cat:E(`<path d="M5 14L5.5 3 13 8.5z" fill="${c}" ${st}/><path d="M7 11l.5-5 3 2.5z" fill="#ff8fb0"/>`),
-  fox:E(`<path d="M4 15L4 1.5 13 8z" fill="${c}" ${st}/><path d="M4.4 4.8L4 1.5l3 1.6z" fill="#fff"/>`),
-  pup:E(`<ellipse cx="6" cy="14" rx="4" ry="7" fill="${D}" ${st} transform="rotate(18 6 14)"/>`),
-  bun:E(`<ellipse cx="10" cy="7" rx="3.2" ry="7" fill="${c}" ${st}/><ellipse cx="10" cy="7.5" rx="1.4" ry="4.5" fill="#ffc2dd"/>`),
-  dra:E(`<path d="M6 20C1 20-1 15 1 11c3 1 6 3 7 7z" fill="${D}" ${st}/><path d="M9 11L5.5 1.5l7.5 5z" fill="#fff3c4" ${st}/>`),
-  tig:E(`<circle cx="7" cy="9" r="3.8" fill="${c}" ${st}/><circle cx="7" cy="9" r="1.8" fill="#ffd9a8"/>`),
-  uni:E(`<path d="M6 12L6 4l6 5z" fill="${c}" ${st}/>`)+`<path d="M16 .8l-3 9.4h6z" fill="#ffe27a" ${st}/><path d="M14.4 6h3.2" stroke="#e0a000" stroke-width="1"/>`}[k];
- const mark={fox:`<path d="M8 24c3-5 13-5 16 0-3 4-13 4-16 0z" fill="#fff"/>`,pup:`<circle cx="21.5" cy="17" r="3.8" fill="${D}"/>`,tig:`<path d="M16 8.5v4M11.5 9.5l1 3M20.5 9.5l-1 3M4 19h3M25 19h3" stroke="${O}" stroke-width="1.7" stroke-linecap="round"/>`,uni:`<path d="M5.5 14c-3 4-2.5 9 0 12M26.5 14c3 4 2.5 9 0 12" stroke="#ff7ac8" stroke-width="3" stroke-linecap="round" fill="none"/>`,dra:`<ellipse cx="16" cy="25" rx="5.5" ry="3.8" fill="#fff3c4" opacity=".8"/>`}[k]||'';
- return`<svg class="pet" width="${s}" height="${s}" viewBox="-2 0 36 32"><defs><radialGradient id="${id}" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="${Lt}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${D}"/></radialGradient></defs>${back}<ellipse cx="16" cy="19.5" rx="12.5" ry="11" fill="url(#${id})" ${st}/><ellipse cx="16" cy="25" rx="6.5" ry="4" fill="#fff" opacity=".25"/>${mark}${E(`<ellipse cx="11.3" cy="18.5" rx="2.2" ry="2.9" fill="${O}"/><circle cx="12.1" cy="17.3" r=".95" fill="#fff"/><ellipse cx="7.3" cy="22.6" rx="2" ry="1.2" fill="#ff6f91" opacity=".65"/>`)}<path d="M14 23.2c.8 1.1 3.2 1.1 4 0" fill="none" stroke="${O}" stroke-width="1.3" stroke-linecap="round"/><ellipse cx="10" cy="12.8" rx="3.6" ry="1.7" fill="#fff" opacity=".5" transform="rotate(-25 10 12.8)"/></svg>`};
-const short=n=>n>=1e6?+(n/1e6).toFixed(2)+'M':n>=1e3?+(n/1e3).toFixed(1)+'K':Math.round(n)+'';
-const vv=w=>w.gems+w.items.reduce((a,i)=>a+i.val,0);
-const bdg=x=>`<span class="bdg" style="background:none;border:0;width:26px;height:26px">${ic(x==='h'?'heads':'tails',26)}</span>`;
-function seedLobby(){L=[...Array(5)].map(()=>{const it=Math.random()<.4?CAT[Math.random()*4|0]:null,g=it?0:[50,100,250,500,1000][Math.random()*5|0];return{id:rh(3),name:BOTS[Math.random()*8|0],bet:it?it[1]:g,gems:g,items:it?[{name:it[0],c:it[2],val:it[1]}]:[],gemsOnly:!it&&Math.random()<.6,side:Math.random()<.5?'h':'t'}})}
-function coin(){
- if(!L.length)seedLobby();
- main.innerHTML=`<div class="row" style="gap:12px;margin-bottom:16px"><div class="sc"><div class="ib">${ic('coin',22)}</div><div><small>Open Matches</small><b>${L.length}</b></div></div><div class="sc"><div class="ib">${ic('gem',22)}</div><div><small>Total Value</small><b>${short(L.reduce((a,g)=>a+g.bet,0))}</b></div></div><div class="sc"><div class="ib">${pet('#a78bff',22)}</div><div><small>Items</small><b>${L.reduce((a,g)=>a+g.items.length,0)}</b></div></div></div>
- <div class="row" style="margin-bottom:14px"><button class="btn" id="cr">Create</button><button class="chip ${HV?'on':''}" id="hs">History</button><select id="so" class="chip" style="margin-left:auto"><option value="d">Highest to Lowest</option><option value="a">Lowest to Highest</option></select></div><div id="lb"></div>`;
- $('#so').value=SORT;$('#so').onchange=e=>{SORT=e.target.value;draw()};$('#hs').onclick=()=>{HV=!HV;$('#hs').classList.toggle('on',HV);draw()};
- $('#cr').onclick=()=>{if(!busy)openC()};draw()}
-function draw(){const lb=$('#lb');if(!lb)return;
- if(HV){lb.innerHTML=CH.map(h=>`<div class="mr"><b style="flex:1">vs ${h.opp}</b><span>${ic('gem',16)} ${short(h.v)}</span><b class="${h.w?'win':'lose'}">${h.w?'Won':'Lost'}</b></div>`).join('')||'<p class="sub">No games yet.</p>';return}
- const rows=[...L].sort((a,b)=>SORT==='d'?b.bet-a.bet:a.bet-b.bet);
- lb.innerHTML=rows.map(g=>`<div class="mr"><div class="sbox">${av(g.name,42)}${bdg(g.side)}</div><b style="opacity:.55">VS</b><div class="sbox">${g.mine?'<span class="spin" style="margin:0"></span>':'<b style="font-size:22px;opacity:.5">?</b>'}${bdg(g.side==='h'?'t':'h')}</div>
- <div class="row" style="gap:6px">${g.gems?`<div class="sbox">${ic('gem',34)}</div>`:''}${g.items.map(i=>`<div class="sbox">${pet(i.c,34)}</div>`).join('')}</div>
- <div style="flex:1;text-align:center;min-width:120px"><b style="font-size:22px">${ic('gem',18)} ${short(g.bet)}</b><br><small style="color:var(--mut)">${short(g.bet*.95)} - ${short(g.bet*1.05)}</small><br><small style="color:#6c8cff;font-weight:700;letter-spacing:.5px">${g.gemsOnly?'GEMS ONLY':'ANY WAGER'}</small></div>
- <div style="display:flex;flex-direction:column;gap:6px;min-width:96px">${g.mine?'<button class="btn" data-c="1">Cancel</button>':`<button class="btn" data-j="${g.id}">Join</button><button class="chip" data-v="${g.id}">View</button>`}</div></div>`).join('')||'<p class="sub">No open matches.</p>';
- lb.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{if(!busy)openM('join',L.find(x=>x.id===b.dataset.j))});
- lb.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>openM('view',L.find(x=>x.id===b.dataset.v)));
- const cb=lb.querySelector('[data-c]');if(cb)cb.onclick=()=>{clearTimeout(WT);WT=null;const g=L.find(x=>x.mine);L=L.filter(x=>!x.mine);INV.push(...g.items);setBal(g.gems);busy=false;coin()}}
-const MIN=10;
-function askGems(cb){const o=document.createElement('div');o.className='ov';o.style.zIndex=30;
- o.innerHTML=`<div class="md" style="max-width:380px;padding:22px"><b>How many gems would you like to wager?</b><p class="sub" style="margin:8px 0">Available: ${ic('gem',14)} ${fmt(S.bal)}</p><input id="ag" type="number" min="1" style="width:100%"><button class="btn" id="ac" style="width:100%;margin-top:12px">Confirm</button></div>`;document.body.appendChild(o);
- const done=()=>{const v=Math.min(S.bal,Math.max(0,Math.floor(+$('#ag').value)||0));o.remove();cb(v)};$('#ac').onclick=done;o.onclick=e=>{if(e.target===o)o.remove()};$('#ag').onkeydown=e=>{if(e.key==='Enter')done()};$('#ag').focus()}
-function openC(){const W={gems:0,items:[]};let side='h',q='',so='v',go2=false;
- const ov=document.createElement('div');ov.className='ov';document.body.appendChild(ov);const close=()=>ov.remove();
- function paint(){const tot=vv(W),ok=tot>=MIN&&W.gems<=S.bal,lq=q.toLowerCase(),list=INV.filter(i=>i.name.toLowerCase().includes(lq)).sort((a,b)=>so==='v'?b.val-a.val:a.name.localeCompare(b.name));
-  ov.innerHTML=`<div class="md" style="max-width:680px"><div class="mh"><div>Create Coinflip Game<br><small style="font-size:12px;color:var(--mut);font-weight:500">Minimum wager: ${MIN} gems</small></div><button class="chip" id="x">✕</button></div><div style="padding:20px 22px">
-  <small style="color:var(--mut);font-weight:700;letter-spacing:1px">CHOOSE YOUR SIDE</small><div class="row" style="margin:8px 0 16px;flex-wrap:nowrap"><button class="sd ${side==='h'?'on':''}" data-s="h">${ic('heads',24)} Heads ${side==='h'?'✓':''}</button><button class="sd ${side==='t'?'on':''}" data-s="t">${ic('tails',24)} Tails ${side==='t'?'✓':''}</button></div>
-  <div class="row" style="margin-bottom:12px"><input id="sq" placeholder="Search pets..." value="${esc(q)}" style="flex:1"><select id="so" class="chip"><option value="v">Sort: Value</option><option value="n">Sort: Name</option></select><button class="chip" id="sa" style="color:#4ade80">Select All</button><button class="chip" id="cl" style="color:#fb7185">Clear</button></div>
-  <div class="inv" style="max-height:220px;overflow:auto"><button class="it ${W.gems?'on':''}" id="gt">${ic('gem',44)}<br><b>${fmt(S.bal)} gems</b><br><small>${W.gems?'Wager '+fmt(W.gems):'Click to wager'}</small></button>${list.map(i=>`<button class="it ${W.items.includes(i)?'on':''}" data-p="${i.id}">${pet(i.c,44)}<br><b>${i.name}</b><br><small>${fmt(i.val)}</small></button>`).join('')}</div>
-  <div class="row" style="justify-content:space-between;margin:16px 0;padding:14px;background:#121626;border:1px solid var(--ln);border-radius:14px"><div><small style="color:var(--mut)">SELECTED</small><br><b>${W.items.length} pets + ${ic('gem',14)} ${fmt(W.gems)}</b></div><div><small style="color:var(--mut)">TOTAL VALUE</small><br><b style="color:${ok?'#4ade80':'#fb7185'}">${fmt(tot)} <small>(min ${MIN})</small></b></div><div><small style="color:var(--mut)">YOUR SIDE</small><br><b>${sd(side)}</b></div><button class="btn" id="go" ${ok?'':'disabled'}>Create Game</button></div>
-  <label class="row" style="padding:12px 14px;background:#121626;border:1px solid var(--ln);border-radius:14px;cursor:pointer;flex-wrap:nowrap"><input type="checkbox" id="gc" ${go2?'checked':''} style="width:18px;height:18px"><span><b>Gems Only</b><br><small style="color:var(--mut)">Only gem wagers can join this game</small></span></label></div></div>`;
-  $('#so').value=so;$('#x').onclick=close;ov.onclick=e=>{if(e.target===ov)close()};
-  ov.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{side=b.dataset.s;paint()});
-  $('#sq').oninput=e=>{q=e.target.value;paint();const i=$('#sq');i.focus();i.setSelectionRange(99,99)};$('#so').onchange=e=>{so=e.target.value;paint()};
-  $('#sa').onclick=()=>{W.items=[...INV];paint()};$('#cl').onclick=()=>{W.items=[];W.gems=0;paint()};$('#gc').onchange=e=>{go2=e.target.checked};
-  $('#gt').onclick=()=>askGems(v=>{W.gems=v;paint()});
-  ov.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const it=INV.find(i=>i.id===b.dataset.p),k=W.items.indexOf(it);k<0?W.items.push(it):W.items.splice(k,1);paint()});
-  $('#go').onclick=()=>{if(!ok||busy)return;busy=true;const st={gems:W.gems,items:[...W.items]};setBal(-st.gems);INV=INV.filter(x=>!st.items.includes(x));close();
-   const mine={id:rh(3),name:S.user,bet:tot,gems:st.gems,items:st.items,side,mine:1,gemsOnly:go2};L.unshift(mine);coin();
-   WT=setTimeout(()=>{L=L.filter(x=>x!==mine);WT=null;go(st,tot*(.95+Math.random()*.1),side,BOTS[Math.random()*8|0])},5000+Math.random()*9000)}}
- paint()}
-function openM(mode,g){
- const cr=mode==='create',W={gems:0,items:[]},lo=cr?0:g.bet*.95,hi=cr?0:g.bet*1.05;let side='h',q='';
- const ov=document.createElement('div');ov.className='ov';document.body.appendChild(ov);const close=()=>ov.remove();
- const keep=id=>{const e=$('#'+id);if(e){e.focus();try{e.setSelectionRange(99,99)}catch(x){}}};
- function paint(){const tot=vv(W),ok=cr?tot>0&&W.gems<=S.bal:tot>=lo&&tot<=hi&&W.gems<=S.bal,top=hi*1.15,lq=q.toLowerCase();
-  ov.innerHTML=`<div class="md"><div class="mh"><span>${cr?'Create Coinflip':mode==='view'?'View Coinflip':'Join Coinflip'}</span><button class="chip" id="x">✕</button></div>
-  ${cr?'':`<div class="row" style="padding:14px 22px;border-bottom:1px solid var(--ln);justify-content:space-between"><span class="row">${av(g.name,40)}<b>${esc(g.name)}<br><small style="color:var(--mut)">${g.items.length} items wagered · ${sd(g.side)}</small></b></span><b style="text-align:right">${ic('gem',18)} ${short(g.bet)}<br><small style="color:var(--mut)">${short(lo)} - ${short(hi)}</small></b></div>`}
-  <div class="mb"><div style="padding:18px 22px"><small style="color:var(--mut);font-weight:700;letter-spacing:1px">INVENTORY</small><input id="sq" placeholder="Search pets..." value="${esc(q)}" style="width:100%;margin:10px 0"><div class="inv">
-  ${!lq||'gems'.includes(lq)?`<button class="it ${W.gems?'on':''}" id="gt">${ic('gem',44)}<br><b>Gems</b><br><small>${fmt(S.bal)}</small></button>`:''}
-  ${(g.gemsOnly?[]:INV).filter(i=>i.name.toLowerCase().includes(lq)).map(i=>`<button class="it ${W.items.includes(i)?'on':''}" data-p="${i.id}">${pet(i.c,44)}<br><b>${i.name}</b><br><small>${fmt(i.val)}</small></button>`).join('')}</div></div>
-  <div style="padding:18px 22px;border-left:1px solid var(--ln)"><small style="color:var(--mut);font-weight:700;letter-spacing:1px">YOUR WAGER</small>
-  ${mode==='view'?`<p class="sub" style="margin:22px 0">Waiting for an opponent. Join to take the ${sd(g.side==='h'?'t':'h')} side.</p><button class="btn" id="vj" style="width:100%" ${busy?'disabled':''}>Join this match</button>`:`
-  <div class="row" style="margin:12px 0"><span>${ic('gem',20)}</span><input id="ga" type="number" min="0" value="${W.gems||''}" placeholder="Gems amount" style="flex:1"></div>
-  ${W.items.length?`<div class="row" style="margin-bottom:8px">${W.items.map(i=>pet(i.c,28)).join('')}</div>`:''}
-  <div style="background:#121626;border:1px solid var(--ln);border-radius:12px;padding:12px;display:flex;justify-content:space-between"><span>Your Total</span><b>${ic('gem',16)} ${fmt(tot)}</b></div>
-  ${cr?`<div class="row" style="margin:12px 0"><button class="chip ${side==='h'?'on':''}" data-s="h">${ic('coin',18)} Heads</button><button class="chip ${side==='t'?'on':''}" data-s="t">${ic('gem',18)} Tails</button></div>`:
-  `<div style="background:#121626;border:1px solid var(--ln);border-radius:12px;padding:12px;margin-top:10px"><small style="color:var(--mut);font-weight:700">REQUIRED RANGE</small><div class="rng"><i style="left:${lo/top*100}%;width:${(hi-lo)/top*100}%"></i><u style="left:${Math.min(tot/top,1)*100}%"></u></div><small style="color:var(--mut)">${short(lo)} min · ${short(hi)} max</small></div>
-  <button class="btn" id="qj" style="width:100%;margin-top:12px;background:transparent;border:1px solid var(--ac);color:#6c8cff">⚡ Quick Join</button>`}
-  <button class="btn" id="go" style="width:100%;margin-top:10px" ${ok?'':'disabled'}>${ok?(cr?'Create coinflip':'Join coinflip'):cr?'Add a wager':'Select items in range'}</button>`}</div></div></div>`;
-  $('#x').onclick=close;ov.onclick=e=>{if(e.target===ov)close()};
-  $('#sq').oninput=e=>{q=e.target.value;paint();keep('sq')};
-  const gt=$('#gt');if(gt)gt.onclick=()=>{W.gems=W.gems?0:Math.min(S.bal,cr?100:Math.round(g.bet));paint()};
-  ov.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const it=INV.find(i=>i.id===b.dataset.p),k=W.items.indexOf(it);k<0?W.items.push(it):W.items.splice(k,1);paint()});
-  ov.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{side=b.dataset.s;paint()});
-  const ga=$('#ga');if(ga)ga.oninput=e=>{W.gems=Math.max(0,Math.floor(+e.target.value)||0);paint();keep('ga')};
-  const vj=$('#vj');if(vj)vj.onclick=()=>{close();openM('join',g)};
-  const qj=$('#qj');if(qj)qj.onclick=()=>{W.items=[];W.gems=Math.min(S.bal,Math.round(g.bet));for(const i of [...(g.gemsOnly?[]:INV)].sort((a,b)=>b.val-a.val))if(vv(W)<lo&&vv(W)+i.val<=hi)W.items.push(i);paint()};
-  const gb=$('#go');if(gb)gb.onclick=()=>{if(!ok||busy)return;busy=true;const st={gems:W.gems,items:[...W.items]};setBal(-st.gems);INV=INV.filter(x=>!st.items.includes(x));close();
-   if(!cr){L=L.filter(x=>x!==g);draw();go(st,g.bet,g.side==='h'?'t':'h',g.name);return}
-   const mine={id:rh(3),name:S.user,bet:tot,gems:st.gems,items:st.items,side,mine:1};L.unshift(mine);coin();
-   WT=setTimeout(()=>{L=L.filter(x=>x!==mine);WT=null;go(st,tot*(.95+Math.random()*.1),side,BOTS[Math.random()*8|0])},5000+Math.random()*9000)}}
- paint()}
-async function go(st,oppV,my,opp){const V=vv(st),ov=document.createElement('div');ov.className='ov';
- ov.innerHTML=`<div class="md" style="padding:26px;text-align:center"><div class="vs"><div class="pl" id="pa">${esc(S.user)}<small>${sd(my)}</small></div><div class="coinwrap"><div class="coin" id="c"><div class="h">${ic('gem',80)}</div><div class="t">${ic('gem',80)}</div></div></div><div class="pl" id="pb">${esc(opp)}<small>${sd(my==='h'?'t':'h')}</small></div></div><div class="msg" id="m" style="margin:22px 0 10px"></div><button class="btn hid" id="cl2">Close</button></div>`;document.body.appendChild(ov);
- const f=await roll(),heads=f[0]<.5,c=$('#c'),r=1800+(heads?0:180);c.style.setProperty('--r',r+'deg');c.style.setProperty('--r1',r/2+'deg');c.classList.add('go');await sleep(2500);
- const win=heads===(my==='h');if(win){INV.push(...st.items);setBal(st.gems+.98*oppV)}rec(V,win?V+.98*oppV:0);CH.unshift({opp,v:V,w:win});logb('Coinflip',f.n,sd(heads?'h':'t'));
- result(win,win?`${sd(heads?'h':'t')}! You won ${fmt(.98*oppV)}`:`${sd(heads?'h':'t')} - you lost ${fmt(V)}`);
- const b=$('#cl2');b.classList.remove('hid');b.onclick=()=>{ov.remove();busy=false;if(tab==='coin')coin()}}
-// ---- Color Dice Duels (lobby, waits for a joiner)
-const DC=[['Red','#e5383b'],['Orange','#f77f1e'],['Yellow','#f5c518'],['Green','#2fbf5b'],['Blue','#2f7de0'],['Purple','#8b3df0']];
-const tag=c=>`<span class="ct" style="background:${DC[c][1]}">${DC[c][0]}</span>`;
-let DL=[],DT=null;
-const seedD=()=>{DL=[...Array(4)].map(()=>{const a=Math.random()*6|0;let b;do{b=Math.random()*6|0}while(b===a);return{id:rh(3),name:BOTS[Math.random()*8|0],bet:[50,100,250,500,1000][Math.random()*5|0],cols:[a,b]}})};
-function dice(){if(!DL.length)seedD();
- main.innerHTML=`<div class="row" style="gap:12px;margin-bottom:16px"><div class="sc"><div class="ib">${ic('dice',22)}</div><div><small>Open Matches</small><b>${DL.length}</b></div></div><div class="sc"><div class="ib">${ic('gem',22)}</div><div><small>Total Value</small><b>${short(DL.reduce((a,g)=>a+g.bet,0))}</b></div></div></div>
- <div class="row" style="margin-bottom:14px"><button class="btn" id="cr">Create</button><span class="sub" style="margin:0">Pick 2 colors, 4 dice roll, most dice on your colors wins the pot.</span></div><div id="lb"></div>`;
- $('#cr').onclick=()=>{if(!busy)openD()};drawD()}
-function drawD(){const lb=$('#lb');if(!lb)return;
- lb.innerHTML=[...DL].sort((a,b)=>b.bet-a.bet).map(g=>`<div class="mr"><div class="sbox">${av(g.name,42)}</div><b style="opacity:.55">VS</b><div class="sbox">${g.mine?'<span class="spin" style="margin:0"></span>':'<b style="font-size:22px;opacity:.5">?</b>'}</div><div style="min-width:130px">${g.cols.map(tag).join('')}</div>
- <div style="flex:1;text-align:center;min-width:120px"><b style="font-size:22px">${ic('gem',18)} ${short(g.bet)}</b><br><small style="color:#6c8cff;font-weight:700">2 OF THE OTHER 4 COLORS</small></div><div style="min-width:96px">${g.mine?'<button class="btn" data-c="1">Cancel</button>':`<button class="btn" data-j="${g.id}">Join</button>`}</div></div>`).join('')||'<p class="sub">No open matches.</p>';
- lb.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{if(!busy)openJ(DL.find(x=>x.id===b.dataset.j))});
- const cb=lb.querySelector('[data-c]');if(cb)cb.onclick=()=>{clearTimeout(DT);DT=null;const g=DL.find(x=>x.mine);DL=DL.filter(x=>!x.mine);setBal(g.bet);busy=false;dice()}}
-const chips=(pk,off)=>DC.map((c,i)=>`<button class="chip ${pk.includes(i)?'on':''}" data-k="${i}" ${off.includes(i)?'disabled style="opacity:.3"':''} style="border-color:${c[1]}"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${c[1]};margin-right:6px"></span>${c[0]}</button>`).join('');
-function pickModal(title,sub,head,off,btn,onGo){let pk=[];const ov=document.createElement('div');ov.className='ov';document.body.appendChild(ov);
- ov.innerHTML=`<div class="md" style="max-width:560px"><div class="mh"><div>${title}<br><small style="font-size:12px;color:var(--mut);font-weight:500">${sub}</small></div><button class="chip" id="x">✕</button></div><div style="padding:20px 22px">${head}<small style="color:var(--mut);font-weight:700;letter-spacing:1px">CHOOSE YOUR 2 COLORS</small><div class="row" id="pc" style="margin:8px 0 16px"></div><button class="btn" id="go" style="width:100%">${btn}</button></div></div>`;
- const close=()=>ov.remove(),paint=()=>{$('#pc').innerHTML=chips(pk,off);$('#go').disabled=pk.length!==2;document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const i=+b.dataset.k;if(off.includes(i))return;if(pk.includes(i))pk=pk.filter(x=>x!==i);else{pk.push(i);if(pk.length>2)pk.shift()}paint()})};
- $('#x').onclick=close;ov.onclick=e=>{if(e.target===ov)close()};paint();bindBet();$('#go').onclick=()=>{if(pk.length===2&&onGo(pk))close()}}
-function openD(){pickModal('Create Dice Game',`Minimum wager: ${MIN} gems`,`<small style="color:var(--mut);font-weight:700;letter-spacing:1px">WAGER</small><div class="row" style="margin:8px 0 16px">${betUI()}</div>`,[],'Create Game',pk=>{
- const bet=getBet();if(!bet||bet<MIN){$('#bet').classList.add('shake');return false}
- busy=true;setBal(-bet);const mine={id:rh(3),name:S.user,bet,cols:pk,mine:1};DL.unshift(mine);dice();
- DT=setTimeout(()=>{DL=DL.filter(x=>x!==mine);DT=null;duel(bet,pk,BOTS[Math.random()*8|0],null)},5000+Math.random()*9000);return true})}
-function openJ(g){pickModal('Join Dice Game','Pick 2 of the colors the host did not take',`<div class="row" style="justify-content:space-between;margin-bottom:16px"><span class="row">${av(g.name,40)}<b>${esc(g.name)}<br>${g.cols.map(tag).join('')}</b></span><b>${ic('gem',18)} ${short(g.bet)}</b></div>`,g.cols,`Join for ${short(g.bet)}`,pk=>{
- if(g.bet>S.bal){$('#go').classList.add('shake');return false}
- busy=true;setBal(-g.bet);DL=DL.filter(x=>x!==g);drawD();duel(g.bet,pk,g.name,g.cols);return true})}
-async function duel(bet,my,opName,opCols){const ov=document.createElement('div');ov.className='ov';
- ov.innerHTML=`<div class="md" style="padding:24px;text-align:center"><div class="vs" style="gap:40px"><div class="pl">${av(S.user,64)}<br>${esc(S.user)}<div>${my.map(tag).join('')}</div><div class="score" id="s1">–</div></div><div class="pl" style="color:var(--y);font-size:22px">VS</div><div class="pl">${av(opName,64)}<br>${esc(opName)}<div id="ot">–</div><div class="score" id="s2">–</div></div></div>
- <div class="row" style="gap:14px;justify-content:center;margin:20px 0">${[0,1,2,3].map(()=>'<div class="cd"><i></i></div>').join('')}</div><div class="mono">${ic('shield',16)} Provably Fair · seed hash ${F.hash.slice(0,16)}…</div><div id="rh" class="sub"></div><div class="msg" id="m"></div><button class="btn hid" id="cl2">Close</button></div>`;document.body.appendChild(ov);
- let op=opCols;if(!op){const f0=await roll();op=[0,1,2,3,4,5].filter(x=>!my.includes(x)).sort((a,b)=>f0[a]-f0[b]).slice(0,2)}$('#ot').innerHTML=op.map(tag).join('');
- const D=[...ov.querySelectorAll('.cd')];let a,b,n,r=0;
- do{r++;D.forEach(d=>{d.className='cd roll';d.style.background='#fff'});$('#s1').textContent=$('#s2').textContent='…';
-  const t=setInterval(()=>D.forEach(d=>d.style.background=DC[Math.random()*6|0][1]),90),f=await roll();n=f.n;await sleep(1500);clearInterval(t);
-  const cs=[0,1,2,3].map(i=>Math.floor(f[i]*6));D.forEach((d,i)=>{d.className='cd '+(my.includes(cs[i])?'m':op.includes(cs[i])?'o':'');d.style.background=DC[cs[i]][1]});
-  a=cs.filter(c=>my.includes(c)).length;b=cs.filter(c=>op.includes(c)).length;$('#s1').textContent=a;$('#s2').textContent=b;$('#rh').innerHTML+=`Roll ${r} (nonce ${n}): ${a} - ${b}<br>`;
-  if(a===b){$('#m').textContent='Rolling again…';await sleep(1200)}}while(a===b);
- const win=a>b;if(win)setBal(bet*1.96);rec(bet,win?bet*1.96:0);logb('Color Dice',n,`${a}-${b}`);result(win,win?`You won ${fmt(bet*.96)}! (${a}-${b})`:`${esc(opName)} wins (${a}-${b})`);
- const c=$('#cl2');c.classList.remove('hid');c.onclick=()=>{ov.remove();busy=false;if(tab==='dice')dice()}}
-// ---- upgrader (stake pets/gems -> desired pet)
-const UPT=[['Blue Fox',400,'#6cc3ff'],['Lava Pup',900,'#ff7b3d'],['Void Bunny',2500,'#a78bff'],['Gold Dragon',6000,'#ffd23f'],['Neon Tiger',15000,'#4ade80'],['Cosmic Unicorn',50000,'#f472b6']];
-function up(){const W={gems:0,items:[]};let tg=null,rot=0;
- const calc=()=>{const s=vv(W);return{s,ch:tg&&s>0&&s<tg[1]?Math.min(95,s/tg[1]*95):0,mu:tg&&s>0?tg[1]/s:0}};
- main.innerHTML=`<div class="panel"><h2>Upgrader</h2><p class="sub">Stake pets or gems, pick a desired pet. Bigger target = lower chance.</p>
- <div class="row" style="flex-wrap:nowrap;overflow:hidden;margin-bottom:12px">${[...Array(4)].map(()=>{const m=(1.5+Math.random()*8).toFixed(2);return`<div class="tc"><b>${BOTS[Math.random()*8|0]}</b> wagered ${ic('gem',12)} ${short(100+Math.random()*9000)} · ${m}x</div>`}).join('')}</div>
- <div class="stage" style="min-height:290px"><div class="ring" id="rg"><svg viewBox="0 0 100 100" width="250" height="250"><circle cx="50" cy="50" r="42" fill="none" stroke="#150c3d" stroke-width="12"/><circle id="arc" cx="50" cy="50" r="42" fill="none" stroke="#4f7cff" stroke-width="10" pathLength="100" style="transition:.4s"/></svg><div class="ptr" id="pt"></div><div class="ringc"><div><b id="ch">0.00%</b>win chance</div></div></div></div><div class="msg" id="m"></div>
- <div class="row" style="justify-content:space-between;margin:8px 0 14px"><div><small style="color:var(--mut)">SELECTED TOTAL</small><br><b id="st">0</b></div><div><small style="color:var(--mut)">MULTIPLIER</small><br><b id="mu">—</b></div><div><small style="color:var(--mut)">DESIRED</small><br><b id="dn">—</b></div><button class="btn b3" id="go">${ic('rocket',20)} Upgrade</button></div>
- <small style="color:var(--mut);font-weight:700;letter-spacing:1px">YOUR INVENTORY</small><div class="inv" id="iv" style="margin:8px 0 14px"></div><small style="color:var(--mut);font-weight:700;letter-spacing:1px">DESIRED PET</small><div class="inv" id="tv" style="margin-top:8px"></div></div>`;
- const paint=()=>{const{s,ch,mu}=calc();
-  $('#iv').innerHTML=`<button class="it ${W.gems?'on':''}" id="gt">${ic('gem',40)}<br><b>Gems</b><br><small>${W.gems?fmt(W.gems)+' staked':fmt(S.bal)}</small></button>`+INV.map(i=>`<button class="it ${W.items.includes(i)?'on':''}" data-p="${i.id}">${pet(i.c,40)}<br><b>${i.name}</b><br><small>${fmt(i.val)}</small></button>`).join('');
-  $('#tv').innerHTML=UPT.map((t,k)=>`<button class="it ${tg===t?'on':''}" data-t="${k}">${pet(t[2],40)}<br><b>${t[0]}</b><br><small>${fmt(t[1])}</small></button>`).join('');
-  $('#arc').setAttribute('stroke-dasharray',`${ch} ${100-ch}`);$('#ch').textContent=ch.toFixed(2)+'%';$('#st').textContent=fmt(s);$('#mu').textContent=mu?mu.toFixed(2)+'x':'—';$('#dn').textContent=tg?tg[0]:'—';
-  $('#gt').onclick=()=>{if(!busy)askGems(v=>{W.gems=v;paint()})};
-  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(busy)return;const it=INV.find(i=>i.id===b.dataset.p),k=W.items.indexOf(it);k<0?W.items.push(it):W.items.splice(k,1);paint()});
-  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{if(!busy){tg=UPT[+b.dataset.t];paint()}})};paint();
- $('#go').onclick=async()=>{const{s,ch}=calc();if(!ch||busy||W.gems>S.bal){$('#st').classList.add('shake');setTimeout(()=>$('#st').classList.remove('shake'),500);return}
-  busy=true;$('#go').disabled=true;const st={gems:W.gems,items:[...W.items]};setBal(-st.gems);INV=INV.filter(x=>!st.items.includes(x));$('#m').textContent='';
-  const f=await roll(),x=f[0]*100,win=x<ch,wz=ch*3.6,ang=win?wz*x/ch:wz+(x-ch)/(100-ch)*(360-wz);
-  rot+=2160+((360-rot%360)+ang);$('#pt').style.transform=`rotate(${rot}deg)`;await sleep(4200);const rg=$('#rg');
-  if(win)INV.push({id:rh(3),name:tg[0],val:tg[1],c:tg[2]});rec(s,win?tg[1]:0);logb('Upgrade '+tg[0],f.n,'roll '+x.toFixed(2));
-  rg.classList.add(win?'flash':'shake');result(win,win?`Upgraded to ${tg[0]}!`:'Upgrade failed');setTimeout(()=>rg.classList.remove('flash','shake'),900);
-  W.gems=0;W.items=[];busy=false;$('#go').disabled=false;paint()}}
-// ---- fairness
-function fair(){
- main.innerHTML=`<div class="panel"><h2>${ic('shield',28)} Provably Fair</h2><p class="sub">Every result = HMAC-SHA256(serverSeed, clientSeed:nonce). The server seed is committed (hashed) before you bet, so it can't change after.</p>
- <b>Server seed hash (committed)</b><div class="mono">${F.hash}</div><b>Client seed (you control it)</b><div class="row" style="margin:4px 0 10px"><input id="cs" value="${F.client}" style="flex:1"><button class="chip" id="sc">Set</button></div>
- <b>Next nonce:</b> ${F.nonce} <button class="btn b2" id="rot" style="margin-left:10px;padding:6px 14px">Rotate &amp; reveal</button>
- ${F.old.length?`<p class="sub" style="margin-top:12px">Revealed (verify below):</p>${F.old.map(o=>`<div class="mono">seed ${o.s}<br>hash ${o.h}</div>`).join('')}`:''}
- <h2 style="font-size:20px;margin-top:16px">Verifier</h2><div class="row"><input id="vs" placeholder="server seed" style="flex:2"><input id="vc" placeholder="client seed" style="flex:2"><input id="vn" placeholder="nonce" style="width:80px"><button class="btn" id="vb">Verify</button></div><div class="mono" id="vo">Enter a revealed server seed, your client seed and a nonce.</div>
- <h2 style="font-size:20px">Recent bets</h2><table><tr><th>Game<th>Nonce<th>Result</tr>${F.log.map(l=>`<tr><td>${l.g}<td>${l.n}<td>${l.t}</tr>`).join('')||'<tr><td colspan=3>None yet</tr>'}</table>
- <p class="note">Demo note: here the seed lives in your browser, so this shows the exact algorithm and verification. On a live site the server holds the seed and you verify against the hash it showed beforehand.</p></div>`;
- $('#sc').onclick=()=>{F.client=$('#cs').value.trim()||F.client;$('#sc').textContent='Saved'};
- $('#rot').onclick=async()=>{if(busy)return;F.old.unshift({s:F.server,h:F.hash});await newSeed();fair()};
- $('#vb').onclick=async()=>{const s=$('#vs').value.trim(),c=$('#vc').value.trim(),n=$('#vn').value.trim();if(!s)return;const f=floats(await hmac(s,`${c}:${n}`)),v=[0,1,2,3].map(i=>Math.floor(f[i]*6)+1);
-  $('#vo').innerHTML=`seed hash: ${await sha(s)}<br>Coinflip: ${f[0]<.5?'Heads':'Tails'}<br>Dice: ${v[0]+v[1]} vs ${v[2]+v[3]}<br>Upgrade roll: ${(f[0]*100).toFixed(2)}`}}
-
-const HOMEI='<svg width="26" height="26" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z" fill="currentColor"/></svg>';
-function sidebar(){const b=(t,i,n)=>`<button class="sbb ${t===tab?'on':''}" data-t="${t}" title="${n}">${i}</button>`;
- $('#sb').innerHTML='<small>HOME</small>'+b('home',HOMEI,'Home')+'<small>GAMES</small>'+b('coin',ic('coin',26),'Coinflip')+b('dice',ic('dice',26),'Dice PvP')+b('up',ic('rocket',26),'Upgrader')+'<small>FAIR</small>'+b('fair',ic('shield',26),'Fairness')+b('stats',STI,'Stats');$('#sb').classList.remove('hid')}
-function home(){
- main.innerHTML=`<div class="banner"><div class="fl" style="right:12%;top:30px">${ic('gem',90)}</div><div class="fl" style="right:30%;top:150px;animation-delay:-1s">${ic('coin',60)}</div><div class="fl" style="right:5%;top:160px;animation-delay:-2s">${ic('dice',64)}</div>
- ${[[20,15],[45,70],[62,25],[80,60],[90,20]].map(([x,y],i)=>`<span class="sp" style="left:${x}%;top:${y}%;animation-delay:${-i*.4}s"></span>`).join('')}
- <h1>Welcome to RollFlip!</h1><p>Flip, roll and upgrade with provably fair results.</p><button class="wb" data-t="coin">Play Now</button></div>
- <h2 style="margin:26px 0 0">Popular Games</h2><div class="gg">
- <div class="gc" style="background:linear-gradient(135deg,#6d28d9,#1d2e8f)"><div class="big">${ic('dice',84)}</div><span class="tg">FEATURED</span><h3>Color Dice Duels</h3><p>Pick 2 colors, roll 4 dice, win the pot.</p><button class="btn" data-t="dice">Play</button></div>
- <div class="gc" style="background:linear-gradient(135deg,#1e5bd6,#0c1b5a)"><div class="big">${ic('rocket',84)}</div><span class="tg n">NEW</span><h3>Upgrader</h3><p>Pick a multiplier for a bigger payout.</p><button class="btn" data-t="up">Play</button></div>
- <div class="gc" style="background:linear-gradient(135deg,#c2410c,#5b1a6e)"><div class="big">${ic('coin',84)}</div><h3>Coinflip</h3><p>Create a custom game or join one.</p><button class="btn" data-t="coin">Play</button></div></div>`}
-// ---- avatars (Roblox-style placeholders; real thumbnails need a server)
-function av(n,s=36){if(S.img&&n===S.user)return`<img src="${S.img}" width="${s}" height="${s}" style="border-radius:50%;object-fit:cover" alt="">`;let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))%360;return`<svg width="${s}" height="${s}" viewBox="0 0 36 36" style="border-radius:50%"><rect width="36" height="36" fill="hsl(${h},45%,28%)"/><rect x="5" y="22" width="5" height="14" rx="1.5" fill="#f1c27d"/><rect x="26" y="22" width="5" height="14" rx="1.5" fill="#f1c27d"/><rect x="9" y="21" width="18" height="16" rx="2" fill="hsl(${(h+140)%360},65%,52%)"/><rect x="11" y="5" width="14" height="14" rx="3" fill="#f1c27d"/><circle cx="15" cy="11" r="1.4" fill="#222"/><circle cx="21" cy="11" r="1.4" fill="#222"/><path d="M15 15c1.5 1.4 4.5 1.4 6 0" stroke="#222" fill="none" stroke-width="1.2" stroke-linecap="round"/><rect x="10" y="3" width="16" height="5" rx="2" fill="hsl(${(h+60)%360},40%,25%)"/></svg>`}
-// ---- stats
-const ST={bet:0,profit:0,won:0,lost:0,best:0,series:[]};
-function rec(bet,ret){const p=ret-bet;ST.bet+=bet;ST.profit+=p;p>0?ST.won++:ST.lost++;ST.best=Math.max(ST.best,p);ST.series.push(ST.profit)}
-const STI='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>';
-const fm=n=>{const a=Math.abs(n),t=a>=1e6?(a/1e6).toFixed(2)+'M':a>=1e3?(a/1e3).toFixed(2)+'K':Math.round(a)+'';return(n<0?'-':'')+t};
-function stats(){const n=ST.series.length;let chart='<p class="sub" style="padding:30px;text-align:center">Play a game to see your profit chart.</p>';
- if(n){const pts=[0,...ST.series],mx=Math.max(...pts,1),mn=Math.min(...pts,-1),X=i=>50+i*(620/(pts.length-1)),Y=v=>20+(mx-v)/(mx-mn)*200;let sg='',ar=`M${X(0)} ${Y(0)}`;
-  for(let i=1;i<pts.length;i++){sg+=`<line x1="${X(i-1)}" y1="${Y(pts[i-1])}" x2="${X(i)}" y2="${Y(pts[i])}" stroke="${pts[i]>=pts[i-1]?'#34d399':'#fb4d62'}" stroke-width="3" stroke-linecap="round" style="stroke-dasharray:1000;stroke-dashoffset:1000;animation:dr .8s ${i*.12}s forwards"/>`;ar+=` L${X(i)} ${Y(pts[i])}`}
-  ar+=` L${X(pts.length-1)} 232 L50 232Z`;
-  chart=`<svg viewBox="0 0 700 250" width="100%"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f7cff" stop-opacity=".4"/><stop offset="1" stop-color="#4f7cff" stop-opacity="0"/></linearGradient></defs><path d="${ar}" fill="url(#ag)"/><line x1="50" x2="680" y1="${Y(0)}" y2="${Y(0)}" stroke="#2a3156" stroke-dasharray="4 5"/>${sg}<g fill="#8f97c7" font-size="12"><text x="0" y="${Y(mx)+4}">${fm(mx)}</text><text x="0" y="${Y(mn)+4}">${fm(mn)}</text>${pts.map((_,i)=>i?`<text x="${X(i)-3}" y="248">${i}</text>`:'').join('')}</g></svg>`}
- main.innerHTML=`<style>@keyframes dr{to{stroke-dashoffset:0}}.sc{display:flex;gap:12px;align-items:center;background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:16px;flex:1;min-width:200px}.sc small{color:var(--mut);font-weight:700;letter-spacing:1px}.sc b{display:block;font-size:26px}.ib{width:40px;height:40px;border-radius:12px;background:#222c5c;display:grid;place-items:center}</style>
- <div class="banner" style="min-height:0;padding:28px;display:flex;align-items:center;gap:22px"><div style="border:4px solid #dfe6ff;border-radius:50%;overflow:hidden;line-height:0">${av(S.user,96)}</div><h1 style="margin:0">@${esc(S.user)}</h1></div>
- <div class="row" style="margin:14px 0"><div class="sc"><div class="ib">${ic('gem',22)}</div><div><small>BET</small><b>${fm(ST.bet)}</b></div></div><div class="sc"><div class="ib">${STI}</div><div><small>PROFIT</small><b style="color:${ST.profit<0?'#fb4d62':'#34d399'}">${ST.profit>0?'+':''}${fm(ST.profit)}</b></div></div><div class="sc" style="background:#10261f"><div><small>BIGGEST WIN</small><b style="color:#34d399">+${fm(ST.best)}</b></div></div></div>
- <div class="row" style="justify-content:space-around;margin-bottom:14px"><b>GAMES PLAYED ${n}</b><b style="color:#34d399">GAMES WON ${ST.won}</b><b style="color:#fb4d62">GAMES LOST ${ST.lost}</b></div>
- <div class="panel">${chart}</div><h2 style="margin:20px 0 8px;font-size:20px">Inventory</h2><div class="row">${INV.map(i=>`<span class="chip">${pet(i.c,22)} ${i.name} · ${fmt(i.val)}</span>`).join('')||'<span class="sub">Empty</span>'}</div>`}
-// ---- chat (local demo: bots are tagged, online = real connected users)
-const CN=[['Lecc1804','#f5b942'],['Mamahabibty00','#b18cff'],['Basim067','#ff8a3d'],['Dariussigma221','#e6e9ff'],['PixelPanda','#4ade80'],['GemHunter','#38bdf8']];
-const CM=['gl everyone','that flip was crazy','upgrader hit 5x lets gooo','who wants a coinflip','one more round','checked the fairness tab, it matches','hi chat','lol','gg','dice is so clean'];
-const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function addMsg(n,c,t,bot){const l=$('#cl');if(!l)return;const d=document.createElement('div');d.className='cm';
- d.innerHTML=`<div style="flex:none;line-height:0">${av(n,38)}</div><div><b style="color:${c}">@${esc(n)}</b>${bot?'<i>BOT</i>':''}<i>${new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</i><p>${esc(t)}</p></div>`;
- l.appendChild(d);while(l.children.length>60)l.firstChild.remove();l.scrollTop=l.scrollHeight}
-function chatInit(){
- $('#chat').innerHTML=`<div id="cl"></div><div class="cin"><input id="ci" maxlength="140" placeholder="Send message (3s cooldown)"><button class="btn" id="csd" style="min-width:64px">Send</button></div><div class="cft"><span id="on">1 online</span></div>`;$('#chat').classList.remove('hid');
- const bot=()=>{const [n,c]=CN[Math.random()*CN.length|0];addMsg(n,c,CM[Math.random()*CM.length|0],1)};for(let i=0;i<4;i++)bot();setInterval(bot,5000+Math.random()*4000);
- let last=0,cd=null;const send=()=>{const i=$('#ci'),t=i.value.trim();if(!t)return;
-  if(Date.now()-last<3000){i.classList.add('shake');setTimeout(()=>i.classList.remove('shake'),500);return}
-  last=Date.now();addMsg(S.user,'#ffd23f',t);i.value='';const b=$('#csd');b.disabled=true;let s=3;b.textContent=s;clearInterval(cd);
-  cd=setInterval(()=>{s--;if(s<=0){clearInterval(cd);b.disabled=false;b.textContent='Send'}else b.textContent=s},1000)};
- $('#csd').onclick=send;$('#ci').onkeydown=e=>{if(e.key==='Enter')send()}}
-loginView();
+async function enter(){
+ try{if(S.apiToken){const a=await siteApi('/api/me');if(a.banned){clearSession();throw new Error('This account is banned.')}S.bal=Number(a.balance)||0;INV=Array.isArray(a.inventory)?a.inventory:[]}}
+ catch(e){console.warn(e)}
+ $('#hd').classList.remove('hid');$('#un').textContent=S.user;$('#av').innerHTML=av(S.user,28);$('#av').style.background='none';$('#bal').textContent=fmt(S.bal);
+ $('#sb').classList.add('hid');$('#chat').classList.add('hid');
+ renderCollection();
+}
+let INV=[];
+const petCatalog=[
+ {name:'Huge Cat',type:'Huge'},{name:'Huge Dog',type:'Huge'},{name:'Huge Dragon',type:'Huge'},
+ {name:'Huge Gargoyle',type:'Huge'},{name:'Huge Phoenix',type:'Huge'},{name:'Huge Angelus',type:'Huge'},
+ {name:'Titanic Cat',type:'Titanic'},{name:'Titanic Dragon',type:'Titanic'},{name:'Titanic Corgi',type:'Titanic'},
+ {name:'Titanic Hippomelon',type:'Titanic'},{name:'Gargantuan Grim Reaper',type:'Gargantuan'},
+ {name:'Gargantuan Solar Lion',type:'Gargantuan'},{name:'Gargantuan Starfall Dragon',type:'Gargantuan'},
+ {name:'Gargantuan Clown Cat',type:'Gargantuan'}
+];
+function renderCollection(){
+ main.innerHTML=`<section class="panel" style="max-width:1100px;margin:18px auto">
+ <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
+  <div><h1 style="margin:0">PS99 Pet Collection</h1><p class="sub">Track your Huge, Titanic and Gargantuan collection. No betting or real-item transfers.</p></div>
+  <button class="btn" id="walletBtn">Wallet · ${fmt(S.bal)} gems</button>
+ </div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin:16px 0">
+  <input id="petSearch" placeholder="Search pets…" style="flex:1;min-width:180px">
+  <select id="petType" class="chip"><option>All</option><option>Huge</option><option>Titanic</option><option>Gargantuan</option></select>
+ </div>
+ <div id="petGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px"></div>
+ <p class="note">Catalogue seed list only — the complete live PS99 directory and verified individual artwork still need to be imported from a maintained pet database. No placeholder images are presented as real pet art.</p>
+ <div id="walletPanel" style="display:none;margin-top:18px;padding:16px;border:1px solid var(--ln);border-radius:14px">
+  <h2>Wallet</h2><p>Recorded gems: <b>${fmt(S.bal)}</b></p><p>Pets recorded: <b>${INV.length}</b></p>
+  <div id="walletPets">${INV.map(x=>'<div>'+esc(x.name||'Pet')+'</div>').join('')||'No pets recorded yet.'}</div>
+ </div>
+ </section>`;
+ const draw=()=>{
+  const q=$('#petSearch').value.toLowerCase(),type=$('#petType').value;
+  const rows=petCatalog.filter(p=>(type==='All'||p.type===type)&&p.name.toLowerCase().includes(q));
+  $('#petGrid').innerHTML=rows.map(p=>`<article style="background:#0e1530;border:1px solid var(--ln);border-radius:12px;padding:14px">
+   <div style="height:92px;display:grid;place-items:center;font-size:34px">🐾</div>
+   <b>${esc(p.name)}</b><div class="note">${esc(p.type)}</div>
+  </article>`).join('')||'<p>No matching pets.</p>';
+ };
+ $('#petSearch').oninput=draw;$('#petType').onchange=draw;draw();
+ $('#walletBtn').onclick=()=>{const p=$('#walletPanel');p.style.display=p.style.display==='none'?'block':'none'};
+}
+function sidebar(){}
+function chatInit(){}
+function loginView(){}
 </script></body></html>
