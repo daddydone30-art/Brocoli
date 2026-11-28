@@ -1,182 +1,251 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>RollFlip</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RollFlip Owner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0e1116;--card:#10141d;--raised:#1a1f2d;--line:#2a3143;--o1:#fb4c1e;--o2:#fc6f29;--cream:#ffe7c2;--mut:#8994aa;--txt:#f7f8fb;color-scheme:dark}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%}
-body{background:radial-gradient(ellipse at 85% 0,#fb4c1e14,transparent 40%),var(--bg);color:var(--txt);font:500 15px Outfit,system-ui,sans-serif}
-button,input{font:inherit;color:inherit}button{cursor:pointer}
-svg{display:block;flex:none}.hid{display:none!important}.mut{color:var(--mut)}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-h1,h2,h3{margin:0;letter-spacing:-.3px}h2{font-size:26px;font-weight:800}
-input{background:#0d121c;border:1px solid var(--line);border-radius:11px;padding:11px 13px;outline:0;min-width:0}input:focus{border-color:var(--o1)}
-.btn{background:linear-gradient(135deg,var(--o1),var(--o2));border:1px solid #ff875f;border-radius:11px;padding:11px 20px;font-weight:700;color:#fff;transition:transform .15s,filter .15s,box-shadow .15s;box-shadow:0 6px 18px #fb4c1e22}
-.btn:hover{filter:brightness(1.1);transform:translateY(-2px)}.btn:active{transform:scale(.97)}.btn:disabled{opacity:.45;pointer-events:none}
-.chip{background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:8px 13px;color:#c5ccda;transition:.15s}.chip:hover{border-color:#44506b}.chip.on{background:#311f24;border-color:var(--o1);color:#fff}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:16px;animation:in .35s ease}
-@keyframes in{from{opacity:0;transform:translateY(10px)}}
-.err{margin-top:12px;padding:10px 14px;border-radius:12px;background:#ff5a6e22;border:1px solid #ff5a6e66;font-size:14px}
-/* login */
-#login{max-width:440px;margin:9vh auto;padding:0 16px}.brand{display:flex;gap:10px;align-items:center;justify-content:center;font-weight:800;font-size:34px;letter-spacing:1.5px;margin-bottom:6px}
-.code{background:#0d121c;border:1px dashed var(--o2);border-radius:11px;padding:12px;font-family:ui-monospace,monospace;color:var(--cream);margin:10px 0}
-.who{display:flex;gap:12px;align-items:center;background:var(--raised);border:1px solid var(--line);border-radius:13px;padding:10px 14px}
-/* shell */
-#app{display:grid;grid-template-columns:72px minmax(0,1fr) 300px;grid-template-rows:64px 1fr;height:100vh}
-header{grid-column:1/4;display:flex;align-items:center;gap:12px;padding:0 20px;background:#121722;border-bottom:1px solid var(--line)}
-header .brand{font-size:20px;margin:0 auto 0 0}.pill{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-weight:700}
-#sb{background:#12151b;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 0}
-.nb{width:46px;height:46px;border-radius:13px;border:1px solid transparent;background:none;color:#9ba5b7;display:grid;place-items:center;position:relative;transition:.2s}
-.nb:hover{background:var(--raised);border-color:var(--line)}.nb.on{background:linear-gradient(135deg,var(--o1),var(--o2));color:#fff}
-.nb:after{content:attr(title);position:absolute;left:56px;background:var(--raised);border:1px solid var(--line);padding:6px 10px;border-radius:8px;font-size:11px;white-space:nowrap;opacity:0;pointer-events:none;z-index:30;transition:opacity .15s}.nb:hover:after{opacity:1}
-main{overflow:auto;padding:24px clamp(14px,3vw,34px)}
-#chat{background:#12151b;border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
-#chat>b{padding:16px;border-bottom:1px solid var(--line)}#cl{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
-.cm{font-size:13px;line-height:1.4;animation:in .3s}.cm b{color:var(--cream)}.cm span{color:#aeb8ca;word-break:break-word}
-.cin{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}.cin input{flex:1}
-@media(max-width:1000px){#app{grid-template-columns:62px minmax(0,1fr)}#chat{display:none}header{grid-column:1/3}}
-/* home */
-.hero{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:18px;padding:42px clamp(20px,4vw,46px);min-height:280px;background:radial-gradient(ellipse at 85% 45%,#fb4c1e33,transparent 45%),linear-gradient(120deg,#171b27,#10141d 70%)}
-.hero h1{font-size:clamp(30px,4.4vw,52px);font-weight:800;line-height:1.05;max-width:560px;transition:.35s}.hero h1 span{color:var(--o2)}
-.hero p{max-width:480px;color:#aab4c7;line-height:1.6;transition:.35s}.hero .fo{opacity:0;transform:translateY(8px)}
-.dots{display:flex;gap:7px;margin-top:20px}.dots i{width:26px;height:5px;border-radius:5px;background:#ffffff2a;cursor:pointer;transition:.3s}.dots i.on{width:44px;background:var(--o2)}
-.hero .art{position:absolute;right:5%;top:50%;width:min(26%,210px);transform:translateY(-50%);animation:fl 4s ease-in-out infinite;filter:drop-shadow(0 14px 24px #fb4c1e55)}
-@keyframes fl{50%{transform:translateY(-54%) rotate(4deg)}}
-.gg{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
-.gc{border:1px solid #49312b;border-radius:16px;padding:18px;text-align:center;background:radial-gradient(ellipse at 50% 30%,#fc6f2922,transparent 60%),linear-gradient(145deg,#3b1c14,#10141d 80%);transition:.22s}
-.gc:hover{transform:translateY(-5px);box-shadow:0 16px 32px #fb4c1e24}.gc .art{height:110px;display:grid;place-items:center;animation:fl 4s ease-in-out infinite}
-.gc h3{font-size:18px;margin:6px 0 2px}.gc p{margin:0 0 12px;font-size:10px;letter-spacing:1.2px;color:var(--mut)}.gc .btn{width:100%;border-radius:999px}
-/* games */
-.stage{background:radial-gradient(ellipse at 50% 30%,#fc6f2916,transparent 60%),#0c1018;border:1px solid var(--line);border-radius:16px;padding:22px;margin:14px 0;text-align:center}
-.scene{perspective:800px;display:flex;gap:26px;justify-content:center;flex-wrap:wrap;padding:24px 0 8px}
-.cube,.coin{position:relative;transform-style:preserve-3d;transition:transform 2s cubic-bezier(.12,.8,.2,1)}
-.cube{width:64px;height:64px}.cube i{position:absolute;inset:0;border-radius:13px;border:2px solid #fff6;box-shadow:inset 0 0 14px #0006,inset 3px 3px 8px #fff5;display:grid;place-items:center}
-.cube i:after{content:"";width:14px;height:14px;border-radius:50%;background:#ffffffaa}
-.f0{transform:translateZ(32px)}.f1{transform:rotateY(180deg) translateZ(32px)}.f2{transform:rotateY(90deg) translateZ(32px)}.f3{transform:rotateY(-90deg) translateZ(32px)}.f4{transform:rotateX(90deg) translateZ(32px)}.f5{transform:rotateX(-90deg) translateZ(32px)}
-.toss{animation:toss 2s cubic-bezier(.2,.7,.3,1)}@keyframes toss{30%{margin-top:-60px}60%{margin-top:6px}78%{margin-top:-14px}100%{margin-top:0}}
-.sh{width:60px;height:10px;border-radius:50%;background:#0008;filter:blur(5px);margin:14px auto 0}
-.coin{width:140px;height:140px;margin:0 auto}.cf{position:absolute;inset:0;border-radius:50%;backface-visibility:hidden;border:7px solid #ffd27c;display:grid;place-items:center;box-shadow:inset 0 0 0 3px #fff5,inset 0 -9px 15px #71300c66}
-.ch{background:radial-gradient(circle at 30% 25%,#ffbd69,#fb4c1e 55%,#9d280f)}.ct{transform:rotateX(180deg);background:radial-gradient(circle at 30% 25%,#8bbcff,#3157a8 58%,#172b65)}
-.coin.fl{transition-duration:3.6s}.cs{width:110px;height:16px;border-radius:50%;background:#000a;filter:blur(8px);margin:24px auto 0}
-.res{border:1px solid #fb4c1e66;background:linear-gradient(135deg,#311f24,#171b27);border-radius:13px;padding:14px;margin-top:14px;text-align:left}
-.hr{display:grid;grid-template-columns:40px 1fr 1fr 1fr;gap:8px;padding:9px 6px;border-bottom:1px solid var(--line);font-size:13px}.hr.w{background:#fb4c1e14}.sw{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:3px}
-.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:9px;max-height:300px;overflow:auto;padding:3px}
-.pc{background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;font-size:11px;transition:.18s}.pc:hover{transform:translateY(-3px)}.pc.on{border-color:var(--o1);background:#311f24}
-.pc img{width:100%;height:76px;object-fit:contain}.pc b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
-#dial{width:min(290px,72vw);margin:0 auto}#ptr{transform-origin:150px 150px}
-/* modal */
-.ov{position:fixed;inset:0;background:#05070bd0;backdrop-filter:blur(8px);display:grid;place-items:center;z-index:50;padding:16px;animation:in .2s}
-.md{width:min(1000px,96vw);max-height:90vh;overflow:auto;background:#171b27;border:1px solid var(--line);border-radius:18px;padding:22px}
-.st{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}.st div{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:13px}.st small{display:block;color:var(--mut);font-size:11px}.st b{font-size:20px}
-.menu{position:absolute;right:20px;top:60px;background:#171b27;border:1px solid var(--line);border-radius:12px;padding:6px;z-index:40;min-width:160px;box-shadow:0 14px 35px #000a}
-.menu button{display:block;width:100%;text-align:left;padding:10px 12px;background:none;border:0;border-radius:8px;color:#dce1eb;font-weight:600}.menu button:hover{background:#311f24}
-.toast{position:fixed;right:22px;bottom:22px;background:var(--raised);border:1px solid var(--o1);border-radius:12px;padding:12px 18px;z-index:99;animation:in .25s}
-@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
-</style></head><body>
-<div id="login"><div class="panel"><div class="brand" id="lb"></div><p class="mut" style="text-align:center;margin:0 0 16px">Sign in with Roblox. No password, ever.</p>
-<div id="l1" class="row"><input id="ru" placeholder="Roblox username" maxlength="20" style="flex:1"><button class="btn" id="go">Continue</button></div>
-<div id="l2" class="hid"><div class="who" id="who"></div><p class="mut">Paste this code into your Roblox <b>About</b> section, save, then verify:</p><div class="code" id="cd"></div>
-<div class="row"><button class="chip" id="cp">Copy</button><button class="btn" id="vf" style="flex:1">Verify my bio</button></div><button class="chip" id="bk" style="margin-top:10px">Change username</button></div>
-<div id="er" class="err hid" role="alert"></div>
-<p class="mut" style="font-size:12px;line-height:1.5;margin:14px 0 0">Your bio is read from Roblox's public profile and must contain the code. Practice games only: no real item transfers or betting.</p></div></div>
-<div id="app" class="hid">
-<header><div class="brand" id="hb"></div><div class="pill" id="gem"></div><button class="btn" id="wal" style="height:40px;padding:0 18px;border-radius:999px">Wallet</button><div class="pill" id="up" style="cursor:pointer"></div></header>
-<aside id="sb"></aside><main id="main"></main>
-<aside id="chat"><b>Community chat</b><div id="cl"></div><div class="cin"><input id="ci" maxlength="240" placeholder="Write a message"><button class="btn" id="cs">Send</button></div></aside></div>
+:root{color-scheme:dark;--bg:#0c1017;--panel:#121925;--panel2:#171f2d;--line:#2a3548;--muted:#8996aa;--text:#f4f6fa;--orange:#fb5a29;--orange2:#ff8b4c;--green:#6ed69a;--red:#ff8585}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 80% -15%,#fb5a2924,transparent 42%),var(--bg);color:var(--text);font:500 14px Outfit,system-ui,sans-serif}
+button,input{font:inherit}button{cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none!important}
+.hid{display:none!important}.muted{color:var(--muted)}
+.btn{border:1px solid #ff956a;background:linear-gradient(135deg,var(--orange),var(--orange2));color:#fff;border-radius:11px;padding:10px 16px;font-weight:800;box-shadow:0 8px 24px #fb5a2923;transition:.18s}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.ghost{border:1px solid var(--line);background:#1a2332;color:#d5ddec;border-radius:10px;padding:9px 13px;font-weight:700}
+.danger{border:1px solid #804346;background:#3b2026;color:#ffaaa6;border-radius:10px;padding:9px 13px;font-weight:800}
+input{width:100%;min-width:0;background:#0d141f;border:1px solid #303d52;border-radius:10px;color:#fff;padding:12px 13px;outline:none}
+input:focus{border-color:var(--orange)}
+label{display:block;font-size:11px;font-weight:800;color:#b9c3d3;margin:0 0 7px}
+.wrap{width:min(1200px,calc(100% - 36px));margin:0 auto}
+header{height:70px;border-bottom:1px solid #ffffff12;background:#101722dd;backdrop-filter:blur(12px)}
+.header-inner{height:100%;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:900;letter-spacing:1px}
+.brand-mark{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:linear-gradient(145deg,#ff9a5b,#c6381c);box-shadow:0 6px 20px #fa582b40}
+.owner-chip{display:flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid var(--line);border-radius:999px;background:#171f2d;color:#c9d4e4;font-size:11px}
+.owner-dot{width:7px;height:7px;background:var(--green);border-radius:50%;box-shadow:0 0 10px #6ed69a66}
+main{padding:34px 0 55px}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px}
+.eyebrow{font-size:9px;letter-spacing:1.8px;font-weight:900;color:#ff9b73;margin-bottom:8px}
+h1{font-size:30px;letter-spacing:-.7px;margin:0;font-weight:900}
+h2{font-size:18px;margin:0;font-weight:850}
+h3{font-size:14px;margin:0;font-weight:800}
+p{margin:6px 0 0;color:var(--mut);line-height:1.5}
+.tabs{display:flex;gap:5px;flex-wrap:wrap;padding:5px;background:#0a111b;border:1px solid var(--line);border-radius:12px;margin-bottom:18px}
+.tab{border:1px solid transparent;background:transparent;color:#98a5b9;padding:9px 14px;border-radius:8px;font-size:11px;font-weight:800}
+.tab.active{background:#30201f;border-color:#70402f;color:#fff}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.metric{padding:17px 18px;background:linear-gradient(145deg,#182131,#111824);border:1px solid var(--line);border-radius:14px}
+.metric small{display:block;color:var(--muted);font-size:10px;font-weight:700;margin-bottom:7px}
+.metric b{font-size:25px;font-weight:900}
+.panel{background:linear-gradient(150deg,#141d2b,#111722);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:14px}
+.panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:16px}
+.stock-view{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.8fr);gap:14px;align-items:stretch}
+.stock-number{display:flex;align-items:center;gap:16px;padding:20px;border:1px solid #3c354c;background:linear-gradient(140deg,#241c32,#141c2b);border-radius:14px}
+.stock-gem{width:62px;height:62px;display:grid;place-items:center;border-radius:17px;background:#7f4fb31c;border:1px solid #7b58ae66;color:#d7b4ff;flex:none}
+.stock-number small{display:block;color:#a8a6bd;font-size:10px;font-weight:800;letter-spacing:1px}
+.stock-number strong{display:block;font-size:34px;line-height:1.1;margin-top:4px}
+.stock-number p{font-size:10px;margin-top:5px}
+.form-row{display:grid;grid-template-columns:1fr auto;gap:9px;align-items:end}
+.helper{font-size:10px;color:#8390a5;line-height:1.5;margin-top:10px}
+.note{padding:11px 13px;border:1px solid #5a4a35;background:#30251b66;color:#e4c899;border-radius:10px;font-size:10px;line-height:1.5;margin-top:14px}
+.table-wrap{overflow:auto;border:1px solid #29364a;border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:790px;text-align:left}
+th{background:#101722;color:#8492a8;font-size:9px;letter-spacing:1px;text-transform:uppercase;padding:12px 13px;font-weight:900}
+td{padding:12px 13px;border-top:1px solid #ffffff0d;color:#d7deea;font-size:11px}
+tr:hover td{background:#ffffff04}
+.user-cell{display:flex;align-items:center;gap:9px;min-width:150px}
+.avatar{width:33px;height:33px;border-radius:50%;background:linear-gradient(145deg,#fa9a58,#a63824);display:grid;place-items:center;color:white;font-weight:900;flex:none}
+.username{font-weight:800}.subid{font-size:9px;color:var(--muted);margin-top:3px}
+.status{display:inline-flex;align-items:center;padding:5px 8px;border-radius:7px;font-size:9px;font-weight:900}
+.status.good{background:#173b2d;color:#81d7a3}.status.warn{background:#41252a;color:#ff9e9e}.status.neutral{background:#273144;color:#b5c1d3}
+.action-row{display:flex;gap:6px;flex-wrap:wrap}
+.action-small{border:1px solid #5a3840;background:#2e2028;color:#ffb0a9;border-radius:8px;padding:7px 9px;font-size:9px;font-weight:900}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.search{max-width:300px}
+.empty{padding:28px;text-align:center;color:var(--muted);font-size:11px}
+.message{margin:0 0 14px;padding:11px 13px;border:1px solid #3d6b55;background:#153223;color:#a5e0bb;border-radius:10px;font-size:11px}
+.error{margin:0 0 14px;padding:11px 13px;border:1px solid #744044;background:#3a2027;color:#ffb0ae;border-radius:10px;font-size:11px}
+#login{width:min(440px,calc(100% - 32px));margin:10vh auto 0}
+.login-card{padding:26px;background:linear-gradient(150deg,#182233,#111722);border:1px solid var(--line);border-radius:19px;box-shadow:0 24px 70px #0007}
+.login-card .brand{font-size:22px;margin-bottom:18px}
+.login-card h1{font-size:24px}
+.login-card p{font-size:12px;margin-bottom:20px}
+.login-actions{display:grid;gap:9px;margin-top:14px}
+.toast{position:fixed;right:20px;bottom:20px;z-index:100;background:#1a2332;border:1px solid var(--orange);border-radius:12px;padding:12px 16px;box-shadow:0 12px 40px #0009;font-size:11px;animation:up .2s ease}
+@keyframes up{from{opacity:0;transform:translateY(8px)}}
+@media(max-width:800px){.stock-view{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}.page-head{align-items:flex-start;flex-direction:column}}
+@media(max-width:520px){.wrap{width:calc(100% - 22px)}main{padding-top:22px}.cards{grid-template-columns:1fr 1fr}.panel{padding:14px}.form-row{grid-template-columns:1fr}.form-row button{width:100%}.owner-chip{font-size:9px}h1{font-size:26px}}
+</style>
+</head>
+<body>
+<div id="login">
+ <section class="login-card">
+  <div class="brand"><span class="brand-mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 2 9 7-9 13L3 9z"/><path d="M3 9h18M8 9l4 13 4-13"/></svg></span>ROLLFLIP <span class="muted" style="font-size:11px;letter-spacing:0">OWNER</span></div>
+  <div class="eyebrow">SECURE CONTROL ROOM</div>
+  <h1>Owner sign in</h1>
+  <p>Use the verified owner Roblox session from the main RollFlip site, or your configured owner password.</p>
+  <div id="login-message"></div>
+  <label for="owner-password">Owner password (optional)</label>
+  <input id="owner-password" type="password" autocomplete="current-password" placeholder="Enter OWNER_PASSWORD">
+  <div class="login-actions">
+   <button class="btn" id="owner-login">Continue to owner panel</button>
+   <button class="ghost" id="use-roblox">Use saved Roblox session</button>
+  </div>
+  <p class="helper">Owner access is checked by the server. This page does not contain your Supabase secret key.</p>
+ </section>
+</div>
+<div id="dashboard" class="hid">
+ <header><div class="wrap header-inner"><div class="brand"><span class="brand-mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 2 9 7-9 13L3 9z"/><path d="M3 9h18M8 9l4 13 4-13"/></svg></span>ROLLFLIP <span class="muted" style="font-size:10px;letter-spacing:0">OWNER</span></div><div class="owner-chip"><i class="owner-dot"></i><span id="owner-label">Owner authenticated</span></div><button class="ghost" id="logout">Log out</button></div></header>
+ <main class="wrap">
+  <div class="page-head"><div><div class="eyebrow">CONTROL ROOM / LIVE DATA</div><h1>Owner dashboard</h1><p>Manage global Upgrader stock and player inventories.</p></div><button class="ghost" id="refresh-all">Refresh data</button></div>
+  <div id="app-message"></div>
+  <section class="cards">
+   <div class="metric"><small>REGISTERED PLAYERS</small><b id="metric-users">—</b></div>
+   <div class="metric"><small>UPGRADER ITEMS AVAILABLE</small><b id="metric-stock">—</b></div>
+   <div class="metric"><small>PLAYER INVENTORY ITEMS</small><b id="metric-inventory">—</b></div>
+  </section>
+  <nav class="tabs" aria-label="Owner sections"><button class="tab active" data-tab="stock">Upgrader stock</button><button class="tab" data-tab="players">Player inventories</button><button class="tab" data-tab="activity">Audit activity</button></nav>
+  <section id="section-stock">
+   <div class="stock-view">
+    <div class="panel">
+     <div class="panel-head"><div><div class="eyebrow">GLOBAL STOCK</div><h2>Upgrader inventory</h2><p>These are virtual upgrade attempts, not player-owned pets or tradable PS99 items.</p></div></div>
+     <div class="stock-number"><div class="stock-gem"><svg width="38" height="38" viewBox="0 0 32 32" fill="none"><path d="M8 4.5h16l6 8.2L16 29 2 12.7 8 4.5Z" fill="#9c6de2" stroke="#eedcff" stroke-width="1.4"/><path d="M8 4.5 11.1 12.7 16 29 2 12.7 8 4.5Z" fill="#fff" fill-opacity=".3"/><path d="M2 12.7h28" stroke="#f5e8ff" stroke-opacity=".8"/></svg></div><div><small>AVAILABLE ATTEMPTS</small><strong id="stock-quantity">—</strong><p id="stock-updated">Loading stock…</p></div></div>
+     <div class="note">Restocking adds to the shared Upgrader attempt count. Each completed attempt consumes one. It does not add pets to a user's inventory.</div>
+    </div>
+    <div class="panel">
+     <div class="eyebrow">RESTOCK</div><h2>Add Upgrader items</h2><p>Choose how many virtual attempts to add to the global stock.</p>
+     <div style="margin-top:18px"><label for="restock-amount">Amount to add</label><div class="form-row"><input id="restock-amount" type="number" min="1" max="1000000" step="1" value="100"><button class="btn" id="restock-button">Restock items</button></div><div class="helper">Whole numbers only · Maximum 1,000,000 per restock.</div></div>
+    </div>
+   </div>
+  </section>
+  <section id="section-players" class="hid">
+   <div class="panel">
+    <div class="toolbar"><div><div class="eyebrow">ACCOUNT MANAGEMENT</div><h2>Player inventories</h2><p>New accounts begin with zero items. Existing items can be cleared individually or all together.</p></div><button class="danger" id="clear-all">Clear all inventories</button></div>
+    <div class="toolbar"><input class="search" id="player-search" type="search" placeholder="Search username or Roblox ID"><span class="muted" id="player-count">— players</span></div>
+    <div class="table-wrap"><table><thead><tr><th>Player</th><th>Roblox ID</th><th>Gem balance</th><th>Inventory items</th><th>Status</th><th>Actions</th></tr></thead><tbody id="players-body"><tr><td colspan="6" class="empty">Loading players…</td></tr></tbody></table></div>
+   </div>
+  </section>
+  <section id="section-activity" class="hid">
+   <div class="panel"><div class="panel-head"><div><div class="eyebrow">ADMIN AUDIT LOG</div><h2>Recent owner actions</h2><p>Restocks and player account changes.</p></div></div><div class="table-wrap"><table><thead><tr><th>Time</th><th>Action</th><th>Target</th><th>Details</th></tr></thead><tbody id="audit-body"><tr><td colspan="4" class="empty">Loading audit log…</td></tr></tbody></table></div></div>
+  </section>
+ </main>
+</div>
 <script>
-const BRAND='ROLLFLIP',RB='https://rollflip-roblox-api.yougotproblem29.workers.dev',$=s=>document.querySelector(s),sl=ms=>new Promise(r=>setTimeout(r,ms));
-const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n},fmt=n=>Math.round(n).toLocaleString(),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const P={home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',coin:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5c-.8-.8-1.8-1.2-3.2-1.2-1.6 0-2.8.8-2.8 2s1.1 1.8 2.8 2.2 2.8 1 2.8 2.3-1.2 2.2-3 2.2c-1.3 0-2.5-.5-3.4-1.4M12 5v14"/>',dice:'<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.6 8-4.6M12 12v9"/>',up:'<circle cx="12" cy="12" r="9"/><path d="M12 17V7m-4 4 4-4 4 4"/>',gem:'<path d="m12 2 9 7-9 13L3 9z"/><path d="M3 9h18M8 9l4 13 4-13M8 9l4-7 4 7"/>',paw:'<ellipse cx="7" cy="9" rx="2" ry="2.6"/><ellipse cx="12" cy="6.5" rx="2" ry="2.6"/><ellipse cx="17" cy="9" rx="2" ry="2.6"/><path d="M12 12c-3 0-6 2-6 5 0 2 2 3 4 2l2-1 2 1c2 1 4 0 4-2 0-3-3-5-6-5z"/>'};
-const ic=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
-const toast=t=>{const n=document.createElement('div');n.className='toast';n.textContent=t;document.body.appendChild(n);setTimeout(()=>n.remove(),2400)};
-const S={user:null,id:null,img:null,token:null,bal:0,inv:[]};let pets=[],hist=[],carT=null,chatCur=0,chatT=null;
-$('#lb').innerHTML=`<span style="color:var(--o2)">${ic('paw',38)}</span>${BRAND}`;$('#hb').innerHTML=`<span style="color:var(--o2)">${ic('paw',26)}</span>${BRAND}`;
-/* ---- api ---- */
-async function call(url,opts={},ms=15000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const h={'Content-Type':'application/json',...(S.token?{Authorization:'Bearer '+S.token}:{}),...(opts.headers||{})};const r=await fetch(url,{...opts,headers:h,signal:c.signal});let d={};try{d=await r.json()}catch{}if(!r.ok)throw Error(d.error||'Server error ('+r.status+')');return d}catch(e){if(e.name==='AbortError')throw Error('The request timed out. Try again.');if(e instanceof TypeError)throw Error('Network error. Check your connection and retry.');throw e}finally{clearTimeout(t)}}
-const rb=(p,b)=>call(RB+p,b?{method:'POST',body:JSON.stringify(b)}:{},9000);
-const store=k=>{try{return k?localStorage:sessionStorage}catch{return null}};
-const saveS=()=>{const v=JSON.stringify({user:S.user,id:S.id,img:S.img,token:S.token,verifiedAt:Date.now()});for(const k of[1,0]){try{store(k).setItem('rollflip_session',v);return}catch{}}};
-const readS=()=>{for(const k of[1,0]){try{const x=JSON.parse(store(k).getItem('rollflip_session')||'null');if(x&&x.token&&Date.now()-x.verifiedAt<2592e6)return x}catch{}}return null};
-const clearS=()=>{for(const k of[1,0]){try{store(k).removeItem('rollflip_session')}catch{}}};
-const avatar=(n,s=32)=>S.img?`<img src="${esc(S.img)}" width="${s}" height="${s}" alt="" style="border-radius:50%;object-fit:cover">`:`<span style="display:grid;place-items:center;width:${s}px;height:${s}px;border-radius:50%;background:var(--o2);color:#1a0b05;font-weight:800">${esc((n||'?')[0].toUpperCase())}</span>`;
-/* ---- login ---- */
-let code='';const err=m=>{const e=$('#er');e.textContent=m;e.classList.toggle('hid',!m)};
-const busy=(b,t)=>{b.dataset.o=b.textContent;b.disabled=true;b.textContent=t},free=b=>{b.disabled=false;b.textContent=b.dataset.o||b.textContent};
-$('#go').onclick=async()=>{const n=$('#ru').value.trim();err('');if(!/^[A-Za-z0-9_]{3,20}$/.test(n))return err('Enter a valid Roblox username (3-20 letters, numbers or underscores).');const b=$('#go');busy(b,'Looking up...');
- try{const u=await rb('/api/lookup',{username:n});free(b);if(!u||!u.id||!u.name)return err('Roblox user "'+n+'" was not found.');S.user=u.name;S.id=String(u.id);code='RF-'+[...crypto.getRandomValues(new Uint8Array(3))].map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();
- $('#cd').textContent=code;$('#who').innerHTML=`<span id="wa">${avatar(u.name,52)}</span><b>@${esc(u.name)}</b>`;$('#l1').classList.add('hid');$('#l2').classList.remove('hid');rb('/api/avatar?userId='+u.id).then(d=>{if(d.imageUrl){S.img=d.imageUrl;$('#wa').innerHTML=avatar(u.name,52)}}).catch(()=>{})}catch(e){free(b);err(e.message)}};
-$('#ru').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};
-$('#bk').onclick=()=>{$('#l2').classList.add('hid');$('#l1').classList.remove('hid');err('')};
-$('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(code);$('#cp').textContent='Copied'}catch{err('Clipboard blocked. Copy the code manually.')}};
-$('#vf').onclick=async()=>{const b=$('#vf');err('');busy(b,'Checking bio...');try{const r=await rb('/api/verify',{userId:S.id,code});if(!r.verified){free(b);return err(r.filtered?'Roblox filtered the text in your About section. Remove the old code, save, and verify again.':'Code not found in your About section yet. Make sure it is visible, save your profile, wait a few seconds and retry.')}
- b.textContent='Creating account...';const a=await call('/api/register',{method:'POST',body:JSON.stringify({username:S.user,userId:S.id,code})});if(a.banned)throw Error('This account is banned.'+(a.banReason?' Reason: '+a.banReason:''));S.token=a.token;S.bal=Number(a.balance)||0;S.inv=a.inventory||[];saveS();enter()}catch(e){free(b);err(e.message)}};
-/* ---- shell ---- */
-const NAV=[['home','home','Home'],['coin','coin','Coinflip'],['dice','dice','Color Dice'],['up','up','Upgrader']];
-async function enter(){$('#login').classList.add('hid');$('#app').classList.remove('hid');
- try{const a=await call('/api/me');S.bal=Number(a.balance)||0;S.inv=a.inventory||[]}catch{}
- $('#gem').innerHTML=`<span style="color:#7cc4ff">${ic('gem',20)}</span><span id="bal">${fmt(S.bal)}</span>`;$('#up').innerHTML=avatar(S.user,28)+'<span>'+esc(S.user)+'</span>';
- $('#sb').innerHTML=NAV.map(n=>`<button class="nb" data-t="${n[0]}" title="${n[2]}" aria-label="${n[2]}">${ic(n[1])}</button>`).join('');
- $('#sb').onclick=e=>{const b=e.target.closest('[data-t]');if(b)go(b.dataset.t)};
- $('#wal').onclick=wallet;$('#up').onclick=e=>{e.stopPropagation();const o=$('.menu');if(o)return o.remove();const m=document.createElement('div');m.className='menu';m.innerHTML='<button data-a="i">Inventory</button><button data-a="l">Log out</button>';document.body.appendChild(m);m.onclick=async ev=>{const a=ev.target.dataset.a;m.remove();if(a==='l'){try{await call('/api/me/logout',{method:'POST'})}catch{}clearS();location.reload()}else if(a)wallet()};setTimeout(()=>document.addEventListener('click',()=>m.remove(),{once:true}),0)};
- chatInit();go('home');loadPets()}
-async function loadPets(){if(pets.length)return pets;try{const d=await call('/api/pets');pets=d.pets||[]}catch{}return pets}
-function go(t){document.querySelectorAll('#sb .nb').forEach(b=>b.classList.toggle('on',b.dataset.t===t));clearInterval(carT);({home,coin,dice,up}[t])()}
-const histHtml=()=>`<section class="panel"><h3>Recent practice</h3>${hist.slice(0,8).map(h=>`<div class="row" style="padding:9px 0;border-bottom:1px solid var(--line)"><b>${esc(h[0])}</b><span class="mut">${esc(h[1])}</span><small class="mut">${esc(h[2])}</small></div>`).join('')||'<p class="mut">Play a round to see your history.</p>'}</section>`;
-const log=(g,r,d)=>hist.unshift([g,r,d]);
-/* ---- home ---- */
-const SL=[['Play your <span>PS99</span> games.','Color Dice, Coinflip and the Upgrader. Practice play with zero stakes.'],['Toss the <span>3D dice</span>.','Pick two colours, toss four cubes and out-hit your rival.'],['Browse every <span>Huge, Titanic and Gargantuan</span>.','The full live PS99 catalogue inside your collection wallet.']];
-const clover='<svg class="art" viewBox="0 0 220 220"><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe8b9"/><stop offset=".5" stop-color="#fc6f29"/><stop offset="1" stop-color="#a72d12"/></linearGradient></defs><path d="M110 190C72 161 33 142 42 103c7-30 41-34 68-6 27-28 61-24 68 6 9 39-30 58-68 87z" fill="url(#pg)" stroke="#ffd08a" stroke-width="4"/><ellipse cx="72" cy="73" rx="19" ry="26" fill="url(#pg)" transform="rotate(-25 72 73)"/><ellipse cx="109" cy="54" rx="19" ry="27" fill="url(#pg)"/><ellipse cx="147" cy="73" rx="19" ry="26" fill="url(#pg)" transform="rotate(25 147 73)"/></svg>';
-const tile=(art,h,p,t)=>`<article class="gc"><div class="art">${art}</div><h3>${h}</h3><p>${p}</p><button class="btn" data-g="${t}">Open game</button></article>`;
-function home(){$('#main').innerHTML=`<section class="hero"><div style="position:relative;z-index:2"><div style="color:#ff956e;font-size:11px;letter-spacing:2px;font-weight:700;margin-bottom:12px">${BRAND} / PET SIMULATOR 99</div><h1 id="h1"></h1><p id="hp"></p><div class="row"><button class="btn" data-g="dice">Explore games</button><button class="chip" id="hw">View collection</button></div><div class="dots" id="dots">${SL.map((_,i)=>'<i data-k="'+i+'"></i>').join('')}</div></div>${clover}</section>
- <h2 style="margin:26px 0 12px">Practice games</h2><div class="gg">${tile('<svg width="120" height="100" viewBox="0 0 120 100"><g transform="rotate(-13 60 50)"><rect x="20" y="10" width="80" height="80" rx="18" fill="#fc6f29" stroke="#ffd89b" stroke-width="3"/><g fill="#fff5df"><circle cx="40" cy="30" r="6"/><circle cx="80" cy="30" r="6"/><circle cx="60" cy="50" r="6"/><circle cx="40" cy="70" r="6"/><circle cx="80" cy="70" r="6"/></g></g></svg>','Color Dice','FOUR CUBES / PICK YOUR COLORS','dice')}${tile('<svg width="120" height="100" viewBox="0 0 120 100"><circle cx="60" cy="50" r="40" fill="#fc6f29" stroke="#ffe1a6" stroke-width="5"/><circle cx="60" cy="50" r="30" fill="none" stroke="#fff4d4" stroke-width="2" opacity=".7"/><path d="M60 26l6 15 16 1-12 10 4 16-14-9-14 9 4-16-12-10 16-1z" fill="#fff0c9"/></svg>','Coinflip','HEADS OR TAILS / 3D FLIP','coin')}${tile('<svg width="120" height="100" viewBox="0 0 120 100"><circle cx="60" cy="50" r="40" fill="#171b27" stroke="#ffbd79" stroke-width="9"/><path d="M60 10A40 40 0 0 1 98 62" fill="none" stroke="#fb4c1e" stroke-width="9" stroke-linecap="round"/><path d="M60 50l22-19" stroke="#ffe7c2" stroke-width="5" stroke-linecap="round"/></svg>','PS99 Upgrader','PET CATALOGUE / CHANCE DIAL','up')}</div>`;
- document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>go(b.dataset.g));$('#hw').onclick=wallet;
- let i=0;const h=$('#h1'),p=$('#hp'),dots=document.querySelectorAll('#dots i');const set=(k,fast)=>{i=k;const d=()=>{h.innerHTML=SL[k][0];p.innerHTML=SL[k][1];h.classList.remove('fo');p.classList.remove('fo');dots.forEach((x,j)=>x.classList.toggle('on',j===k))};if(fast)return d();h.classList.add('fo');p.classList.add('fo');setTimeout(d,320)};set(0,1);
- $('#dots').onclick=e=>{const d=e.target.closest('i');if(d)set(+d.dataset.k)};carT=setInterval(()=>set((i+1)%SL.length),5200)}
-/* ---- coinflip ---- */
-function coin(){let pick='H',lock=false,rot=0;$('#main').innerHTML=`<section class="panel"><div class="mut" style="font-size:10px;letter-spacing:1px">PRACTICE / NO STAKES</div><h2>Coinflip</h2><p class="mut">Call a side, then watch the coin flip.</p><div class="row"><button class="chip on" data-s="H">Heads</button><button class="chip" data-s="T">Tails</button></div>
- <div class="stage"><div class="scene" style="padding-top:40px"><div class="coin" id="cn"><div class="cf ch"><svg width="80" height="80" viewBox="0 0 100 100"><path d="m50 12 10 26 28 2-21 18 7 28-24-15-24 15 7-28-21-18 28-2z" fill="#fff0c9"/></svg></div><div class="cf ct"><svg width="80" height="80" viewBox="0 0 100 100"><path d="M65 29H44c-17 0-17 23 0 23h12c17 0 17 23 0 23H34" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/></svg></div></div></div><div class="cs"></div><div style="margin-top:22px"><button class="btn" id="fb">Flip coin</button></div><div id="fr"></div></div></section>${histHtml()}`;
- document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{pick=b.dataset.s;document.querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',x===b))});
- $('#fb').onclick=async()=>{if(lock)return;lock=true;$('#fb').disabled=true;const r=rnd(2)?'H':'T',cn=$('#cn');rot+=1800+(r==='H'?0:180)-((rot%360)===180?180:0);cn.classList.add('fl');cn.style.transform=`translateY(-10px) rotateX(${rot}deg)`;await sl(3700);const w=r===pick;$('#fr').innerHTML=`<div class="res"><b>${r==='H'?'Heads':'Tails'}</b><div class="mut">${w?'Correct call.':'The other face landed.'} Practice result only.</div></div>`;log('Coinflip',r==='H'?'Heads':'Tails','Picked '+(pick==='H'?'Heads':'Tails'));if(w)toast('Correct call');$('#fb').disabled=false;lock=false}}
-/* ---- color dice ---- */
-const COL=[['Red','#e44d55'],['Orange','#fb762d'],['Yellow','#eabf48'],['Green','#40aa7a'],['Blue','#4c8bdc'],['Purple','#9b70d4']],ROT=[[0,0],[0,180],[0,-90],[0,90],[-90,0],[90,0]];
-function dice(){let mode=2,goal=2,round=1,lock=false,hl=[];const sp=[0,1,2,3].map(()=>[0,0]);let pl=[{n:'Player 1',c:[0,4],s:0},{n:'Player 2',c:[3,5],s:0}];
- const cube=k=>`<div><div class="cube" id="cb${k}" style="transform:rotateX(${sp[k][0]}deg) rotateY(${sp[k][1]}deg)">${COL.map((c,j)=>`<i class="f${j}" style="background:linear-gradient(140deg,${c[1]},${c[1]}aa)"></i>`).join('')}</div><div class="sh"></div></div>`;
- const draw=()=>{$('#main').innerHTML=`<section class="panel"><div class="mut" style="font-size:10px;letter-spacing:1px">LOCAL PASS-AND-PLAY / NO STAKES</div><h2>Color Dice</h2><p class="mut">Every cube has six colour faces. Most hits wins the roll; ties score nobody.</p><div class="row" style="margin:12px 0">${[2,3].map(m=>`<button class="chip ${mode===m?'on':''}" data-m="${m}">${m===2?'1v1':'1v1v1'}</button>`).join('')}${[1,2,3].map(g=>`<button class="chip ${goal===g?'on':''}" data-gl="${g}">First to ${g}</button>`).join('')}<button class="chip" id="rs">New match</button></div>
- <div class="gg">${pl.map((p,i)=>`<div class="panel" style="margin:0"><h3>${p.n}</h3><div style="font-size:26px;font-weight:800" class="sc">${p.s} <small class="mut" style="font-size:12px">wins</small></div><div class="row" style="gap:5px;margin-top:8px">${COL.map((c,j)=>`<button class="chip ${p.c.includes(j)?'on':''}" data-p="${i}" data-c="${j}" style="padding:5px 9px;font-size:12px">${c[0]}</button>`).join('')}</div></div>`).join('')}</div>
- <div class="stage"><div class="scene">${[0,1,2,3].map(cube).join('')}</div><button class="btn" id="tb" style="margin-top:14px">Toss four dice</button><div class="mut" id="tr" style="margin-top:10px">Pick exactly two colours each, then toss.</div></div>
- <section class="panel"><h3>Roll history</h3><div class="hr mut"><span>#</span><span>Dice</span><span>Hits</span><span>Result</span></div><div id="hl">${hl.join('')||'<p class="mut">No rolls yet.</p>'}</div></section></section>${histHtml()}`;
- document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=+b.dataset.m;pl=Array.from({length:mode},(_,i)=>pl[i]||{n:'Player '+(i+1),c:[1,2],s:0});pl.forEach(p=>p.s=0);round=1;hl=[];draw()});
- document.querySelectorAll('[data-gl]').forEach(b=>b.onclick=()=>{goal=+b.dataset.gl;draw()});$('#rs').onclick=()=>{pl.forEach(p=>p.s=0);round=1;hl=[];draw()};
- document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=pl[+b.dataset.p],c=+b.dataset.c;p.c=p.c.includes(c)?p.c.filter(x=>x!==c):p.c.length<2?[...p.c,c]:p.c;draw()});$('#tb').onclick=toss};
- const toss=async()=>{if(lock)return;if(pl.some(p=>p.c.length!==2))return toast('Each player needs exactly two colours');lock=true;$('#tb').disabled=true;
-  const r=[0,1,2,3].map(()=>rnd(6));r.forEach((f,k)=>{const cb=$('#cb'+k);sp[k]=[ROT[f][0]-(1440+rnd(2)*360),ROT[f][1]+1080+rnd(3)*360];cb.classList.remove('toss');void cb.offsetWidth;cb.classList.add('toss');cb.style.transitionDelay=k*90+'ms';cb.style.transform=`rotateX(${sp[k][0]}deg) rotateY(${sp[k][1]}deg)`});await sl(2300);
-  const hits=pl.map(p=>r.filter(f=>p.c.includes(f)).length),best=Math.max(...hits),w=hits.map((h,i)=>h===best?i:-1).filter(i=>i>=0),one=w.length===1&&best>0;if(one)pl[w[0]].s++;
-  hl.unshift(`<div class="hr ${one?'w':''}"><b>${round}</b><span>${r.map(f=>`<i class="sw" style="background:${COL[f][1]}"></i>`).join('')}</span><span>${hits.join(' - ')}</span><span>${one?pl[w[0]].n+' wins':'Tie'}</span></div>`);
-  const fin=pl.find(p=>p.s>=goal);log('Color Dice',one?pl[w[0]].n+' won roll':'Tie','Round '+round+' / '+hits.join('-')+' hits');round++;$('#hl').innerHTML=hl.join('');document.querySelectorAll('.sc').forEach((s,i)=>s.firstChild.textContent=pl[i].s+' ');
-  $('#tr').textContent=(fin?fin.n+' wins the match!':one?pl[w[0]].n+' takes the roll':'Tie, no point')+' ('+hits.join(' - ')+' hits)';if(fin){toast('Match over: '+fin.n);$('#tb').textContent='New match';$('#tb').onclick=()=>{pl.forEach(p=>p.s=0);round=1;hl=[];draw()}}$('#tb').disabled=false;lock=false};draw()}
-/* ---- upgrader ---- */
-async function up(){let a=null,b=null,m=2,lock=false,ang=0;await loadPets();const ch=()=>50/m;
- $('#main').innerHTML=`<section class="panel"><div class="mut" style="font-size:10px;letter-spacing:1px">PS99 CATALOGUE / VISUAL PRACTICE ONLY</div><h2>PS99 Upgrader</h2><p class="mut">Pick a pet pair and a multiplier, then spin. No pets or gems are used.</p>
- <div class="gg" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))"><div><h3>Starting pet</h3><div class="pg" id="ga"></div></div><div><h3>Target pet</h3><div class="pg" id="gb"></div></div></div>
- <div class="stage"><div class="row" style="justify-content:center" id="mp">${[2,3,4,5,10].map(n=>`<button class="chip ${n===2?'on':''}" data-m="${n}">${n}x</button>`).join('')}</div>
- <svg id="dial" viewBox="0 0 300 300"><defs><linearGradient id="dg"><stop stop-color="#fb4c1e"/><stop offset="1" stop-color="#ffc15a"/></linearGradient></defs><circle cx="150" cy="150" r="116" fill="none" stroke="#30394c" stroke-width="13"/><circle id="arc" cx="150" cy="150" r="116" fill="none" stroke="url(#dg)" stroke-width="13" stroke-linecap="round" transform="rotate(-90 150 150)"/><g id="ptr"><path d="M150 14l-10 24h20z" fill="#ffe8bd"/></g><circle cx="150" cy="150" r="86" fill="#171b27" stroke="#2a3143" stroke-width="2"/><text id="dp" x="150" y="148" fill="#fff" font-size="32" font-weight="800" text-anchor="middle"></text><text id="dm" x="150" y="174" fill="#aab4c7" font-size="14" text-anchor="middle"></text></svg>
- <div class="mut" id="us">Select two pets to begin.</div><button class="btn" id="ub" style="margin-top:12px">Spin the dial</button><div id="ur"></div></div></section>${histHtml()}`;
- const paint=()=>{$('#arc').style.strokeDasharray=(ch()/100*729)+' 729';$('#dp').textContent=ch().toFixed(1)+'%';$('#dm').textContent=m+'x'};paint();
- const grid=(id,k)=>{const el=$(id);el.innerHTML=pets.slice(0,120).map((p,i)=>`<button class="pc" data-i="${i}"><img src="${esc(p.imageUrl||'')}" alt="" loading="lazy"><b>${esc(p.name)}</b></button>`).join('')||'<p class="mut">Catalogue unavailable. Refresh to retry.</p>';el.onclick=e=>{const c=e.target.closest('.pc');if(!c)return;el.querySelectorAll('.pc').forEach(x=>x.classList.toggle('on',x===c));const p=pets[+c.dataset.i];if(k)b=p;else a=p;$('#us').textContent=(a?a.name:'Choose a start pet')+' to '+(b?b.name:'choose a target pet')}};grid('#ga',0);grid('#gb',1);
- $('#mp').onclick=e=>{const c=e.target.closest('[data-m]');if(!c)return;m=+c.dataset.m;document.querySelectorAll('#mp .chip').forEach(x=>x.classList.toggle('on',x===c));paint()};
- $('#ub').onclick=async()=>{if(lock)return;if(!a||!b)return toast('Pick a starting and a target pet');lock=true;$('#ub').disabled=true;const win=Math.random()*100<ch(),w=ch()*3.6,t=win?4+Math.random()*(w-8):w+6+Math.random()*(350-w-6),g=$('#ptr');g.style.transition='none';g.style.transform='rotate(0)';void g.getBoundingClientRect();g.style.transition='transform 4.6s cubic-bezier(.08,.78,.13,1)';g.style.transform=`rotate(${1800+t}deg)`;$('#us').textContent='Dial spinning';await sl(4750);
-  $('#us').textContent=win?'Practice success':'Practice miss';$('#ur').innerHTML=`<div class="res"><b>${win?'Success':'Not this time'}</b><div class="mut">${esc(a.name)} to ${esc(b.name)} / ${m}x demo</div></div>`;log('Upgrader',win?'Success':'Miss',m+'x');$('#dial').style.filter=win?'drop-shadow(0 0 22px #fc6f29)':'none';$('#ub').disabled=false;lock=false}}
-/* ---- wallet ---- */
-async function wallet(){await loadPets();const o=document.createElement('div');o.className='ov';let type='All';const own=S.inv.map(p=>({...p,type:p.type||(pets.find(x=>x.name===p.name)||{}).type||'Huge'}));
- o.innerHTML=`<section class="md" role="dialog" aria-label="Wallet"><div class="row" style="justify-content:space-between"><div class="row">${avatar(S.user,40)}<div><b>${esc(S.user)}</b><div class="mut" style="font-size:12px">Practice wallet and PS99 collection</div></div></div><button class="chip" id="wc">Close</button></div>
- <div class="st"><div><small>Gem balance</small><b>${fmt(S.bal)}</b></div><div><small>Pets owned</small><b>${own.length}</b></div><div><small>Catalogue size</small><b>${pets.length}</b></div></div>
- <div class="row" style="margin-bottom:12px"><input id="ws" placeholder="Search pets" style="flex:1;min-width:160px">${['All','Huge','Titanic','Gargantuan'].map(t=>`<button class="chip ${t==='All'?'on':''}" data-t="${t}">${t}</button>`).join('')}</div><div class="pg" id="wg" style="max-height:48vh;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))"></div></section>`;
- document.body.appendChild(o);o.onclick=e=>{if(e.target===o)o.remove()};$('#wc').onclick=()=>o.remove();
- const d=()=>{const q=$('#ws').value.toLowerCase(),r=pets.filter(p=>(type==='All'||p.type===type)&&p.name.toLowerCase().includes(q)).slice(0,150);$('#wg').innerHTML=r.map(p=>`<div class="pc"><img src="${esc(p.imageUrl||'')}" alt="" loading="lazy"><b>${esc(p.name)}</b><small class="mut">${esc(p.type)}</small></div>`).join('')||'<p class="mut">No matching pets.</p>'};
- $('#ws').oninput=d;o.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{type=b.dataset.t;o.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x===b));d()});d()}
-/* ---- chat (real server chat) ---- */
-async function chatLoad(){try{const d=await call('/api/chat');for(const m of d.messages||[]){if(m.id<=chatCur)continue;chatCur=m.id;const l=document.createElement('div');l.className='cm';l.innerHTML=`<b>${esc(m.username)}</b><br><span>${esc(m.text)}</span>`;$('#cl').appendChild(l)}$('#cl').scrollTop=$('#cl').scrollHeight}catch{}}
-function chatInit(){chatCur=0;chatLoad();clearInterval(chatT);chatT=setInterval(chatLoad,2500);const s=async()=>{const i=$('#ci'),t=i.value.trim();if(!t)return;$('#cs').disabled=true;try{await call('/api/chat',{method:'POST',body:JSON.stringify({text:t})});i.value='';await chatLoad()}catch(e){toast(e.message)}$('#cs').disabled=false};$('#cs').onclick=s;$('#ci').onkeydown=e=>{if(e.key==='Enter')s()}}
-/* ---- boot: restore a saved session ---- */
-(async()=>{const s=readS();if(!s)return;Object.assign(S,{user:s.user,id:s.id,img:s.img,token:s.token});$('#go').disabled=true;$('#go').textContent='Restoring...';try{const a=await call('/api/me');if(a.banned)throw Error('banned');enter()}catch{clearS();S.token=null;$('#go').disabled=false;$('#go').textContent='Continue'}})();
-</script></body></html>
+'use strict';
+const $=s=>document.querySelector(s);
+let adminToken='',users=[],audit=[];
+const escapeHtml=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function showMessage(target,message,error=false){const el=$(target);el.className=error?'error':'message';el.textContent=message}
+function toast(message){const el=document.createElement('div');el.className='toast';el.textContent=message;document.body.appendChild(el);setTimeout(()=>el.remove(),2600)}
+function readRobloxSession(){
+ for(const storage of [localStorage,sessionStorage]){
+  try{const data=JSON.parse(storage.getItem('rollflip_session')||'null');if(data&&data.token)return data}catch(_){}
+ }
+ return null;
+}
+async function request(url,options={}){
+ const response=await fetch(url,{...options,headers:{'Content-Type':'application/json',...(adminToken?{Authorization:'Bearer '+adminToken}:{}),...(options.headers||{})}});
+ let data={};try{data=await response.json()}catch(_){}
+ if(!response.ok)throw new Error(data.error||('Request failed ('+response.status+')'));
+ return data;
+}
+async function login(){
+ const password=$('#owner-password').value;
+ const session=readRobloxSession();
+ $('#owner-login').disabled=true;$('#use-roblox').disabled=true;
+ try{
+  const data=await fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accountToken:session?.token||'',password})});
+  let result={};try{result=await data.json()}catch(_){}
+  if(!data.ok)throw new Error(result.error||'Owner access denied');
+  adminToken=result.token;
+  sessionStorage.setItem('rollflip_admin_token',adminToken);
+  $('#owner-label').textContent=session?.user?'@'+session.user:'Owner authenticated';
+  $('#login').classList.add('hid');$('#dashboard').classList.remove('hid');
+  await refreshAll();
+ }catch(e){showMessage('#login-message',e.message,true)}
+ finally{$('#owner-login').disabled=false;$('#use-roblox').disabled=false}
+}
+async function refreshStock(){
+ const data=await request('/api/admin/upgrader/stock'),stock=data.stock||{};
+ $('#stock-quantity').textContent=(Number(stock.quantity)||0).toLocaleString();
+ $('#stock-updated').textContent=stock.updated_at?'Updated '+new Date(stock.updated_at).toLocaleString():'Not restocked yet';
+ $('#metric-stock').textContent=(Number(stock.quantity)||0).toLocaleString();
+}
+async function restock(){
+ const amount=Number($('#restock-amount').value);
+ if(!Number.isInteger(amount)||amount<1||amount>1000000){showMessage('#app-message','Enter a whole number between 1 and 1,000,000.',true);return}
+ const button=$('#restock-button');button.disabled=true;
+ try{const data=await request('/api/admin/upgrader/stock',{method:'POST',body:JSON.stringify({amount})});$('#stock-quantity').textContent=(Number(data.stock?.quantity)||0).toLocaleString();$('#metric-stock').textContent=$('#stock-quantity').textContent;$('#stock-updated').textContent='Restocked just now';showMessage('#app-message','Added '+amount.toLocaleString()+' Upgrader items.');await refreshStock();await loadAudit()}
+ catch(e){showMessage('#app-message',e.message,true)}
+ finally{button.disabled=false}
+}
+function renderPlayers(){
+ const q=$('#player-search').value.trim().toLowerCase();
+ const filtered=users.filter(u=>String(u.username||'').toLowerCase().includes(q)||String(u.id||'').includes(q));
+ $('#player-count').textContent=filtered.length+' players';
+ $('#players-body').innerHTML=filtered.map(u=>{
+  const inventory=Array.isArray(u.inventory)?u.inventory.length:0;
+  const status=u.banned?'<span class="status warn">BANNED</span>':u.muted?'<span class="status neutral">MUTED</span>':'<span class="status good">ACTIVE</span>';
+  return '<tr><td><div class="user-cell"><div class="avatar">'+escapeHtml((u.username||'?').slice(0,1).toUpperCase())+'</div><div><div class="username">'+escapeHtml(u.username)+'</div><div class="subid">Registered player</div></div></div></td><td>'+escapeHtml(u.id)+'</td><td>'+Math.round(Number(u.balance)||0).toLocaleString()+'</td><td><b>'+inventory+'</b></td><td>'+status+'</td><td><div class="action-row">'+(inventory?'<button class="action-small" data-clear="'+escapeHtml(u.id)+'">Empty inventory</button>':'<span class="muted">Empty</span>')+'</div></td></tr>';
+ }).join('')||'<tr><td colspan="6" class="empty">No players matched that search.</td></tr>';
+ $('#metric-users').textContent=users.length.toLocaleString();
+ $('#metric-inventory').textContent=users.reduce((n,u)=>n+(Array.isArray(u.inventory)?u.inventory.length:0),0).toLocaleString();
+ document.querySelectorAll('[data-clear]').forEach(b=>b.onclick=()=>clearOne(b.dataset.clear));
+}
+async function loadPlayers(){
+ const data=await request('/api/admin/users');users=data.users||[];audit=data.audit||[];renderPlayers();renderAudit();
+}
+async function clearOne(id){
+ const user=users.find(u=>String(u.id)===String(id));if(!user)return;
+ if(!confirm('Remove every inventory item from @'+user.username+'? This cannot be undone.'))return;
+ try{await request('/api/admin/users/'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify({inventory:[]})});user.inventory=[];renderPlayers();showMessage('#app-message','Inventory emptied for @'+user.username+'.')}
+ catch(e){showMessage('#app-message',e.message,true)}
+}
+async function clearAll(){
+ if(!users.length)return;
+ if(!confirm('Clear inventory for ALL '+users.length+' registered accounts? Existing saved inventory entries will be permanently removed. Gem balances and login accounts will not change.'))return;
+ const button=$('#clear-all');button.disabled=true;
+ try{
+  const data=await request('/api/admin/inventory/clear-all',{method:'POST',body:'{}'});
+  users.forEach(u=>u.inventory=[]);renderPlayers();
+  showMessage('#app-message','Cleared inventories for '+Number(data.cleared||0)+' accounts. Gem balances and accounts were preserved.');
+ }catch(e){showMessage('#app-message',e.message,true)}
+ finally{button.disabled=false}
+}
+async function loadAudit(){
+ const data=await request('/api/admin/users');audit=data.audit||[];renderAudit();
+}
+function renderAudit(){
+ $('#audit-body').innerHTML=audit.map(x=>'<tr><td>'+new Date(x.at).toLocaleString()+'</td><td>'+escapeHtml(x.action)+'</td><td>'+escapeHtml(x.target)+'</td><td>'+escapeHtml(JSON.stringify(x.details||{}))+'</td></tr>').join('')||'<tr><td colspan="4" class="empty">No audit activity yet.</td></tr>';
+}
+async function refreshAll(){
+ try{await Promise.all([refreshStock(),loadPlayers()])}
+ catch(e){showMessage('#app-message',e.message,true)}
+}
+function setTab(tab){
+ document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+ ['stock','players','activity'].forEach(name=>$('#section-'+name).classList.toggle('hid',name!==tab));
+}
+$('#owner-login').onclick=login;$('#use-roblox').onclick=login;
+$('#owner-password').onkeydown=e=>{if(e.key==='Enter')login()};
+$('#restock-button').onclick=restock;
+$('#player-search').oninput=renderPlayers;
+$('#clear-all').onclick=clearAll;
+$('#refresh-all').onclick=refreshAll;
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+$('#logout').onclick=()=>{sessionStorage.removeItem('rollflip_admin_token');adminToken='';$('#dashboard').classList.add('hid');$('#login').classList.remove('hid')};
+(async()=>{
+ const token=sessionStorage.getItem('rollflip_admin_token');
+ if(token){
+  adminToken=token;
+  try{$('#login').classList.add('hid');$('#dashboard').classList.remove('hid');await refreshAll();return}
+  catch(e){adminToken='';sessionStorage.removeItem('rollflip_admin_token');$('#dashboard').classList.add('hid');$('#login').classList.remove('hid');showMessage('#login-message','Your owner session expired. Sign in again.',true)}
+ }
+ const s=readRobloxSession();if(s)$('#owner-label').textContent='Detected @'+s.user;
+})();
+</script>
+</body>
+</html>
