@@ -4,6 +4,7 @@ const PORT=Number.parseInt(process.env.PORT,10)||3000,HOST='0.0.0.0',ROOT=path.j
 const userStore=require('./users.js');
 const WORKER=(process.env.ROBLOX_WORKER_URL||'https://rollflip-roblox-api.yougotproblem29.workers.dev').replace(/\/$/,'');
 const OWNER_PASSWORD=process.env.OWNER_PASSWORD||'';
+const SITE_OWNER_ID='12068706175';
 const SUPABASE_URL=(process.env.SUPABASE_URL||'').replace(/\/$/,'');
 const SUPABASE_KEY=process.env.SUPABASE_SECRET_KEY||process.env.SUPABASE_SERVICE_ROLE_KEY||'';
 const sessions=new Map(),adminSessions=new Map();
@@ -55,9 +56,12 @@ async function loadPs99Pets(){
  if(!response.ok)throw new Error('PS99 pet database returned HTTP '+response.status);
  const payload=await response.json(),all=Array.isArray(payload.data)?payload.data:[];
  const pets=all.map(x=>{
-  const raw=String(x.configData?.thumbnail||x.configData?.icon||x.thumbnail||'');
-  const asset=raw.match(/(?:rbxassetid:\/\/|assetId=)(\d+)/i)?.[1]||null;
-  const direct=/^https?:\/\//i.test(raw)?raw:null;
+  const candidates=[x.configData?.thumbnail,x.configData?.icon,x.configData?.goldenThumbnail,x.configData?.goldenIcon,x.thumbnail,x.icon]
+   .map(v=>String(v||'').trim()).filter(Boolean);
+  const raw=candidates[0]||'';
+  const direct=candidates.find(v=>/^https:\/\//i.test(v)&&/^https:\/\/ps99\.biggamesapi\.io\//i.test(v))||null;
+  const asset=(raw.match(/(?:rbxassetid:\/\/|assetId[=\/])(\d+)/i)||raw.match(/\/(?:image|asset)\/(\d+)/i)||[])[1]
+   ||(/^\d+$/.test(raw)?raw:null);
   return {name:String(x.configName||x.configData?.name||''),type:String(x.category||''),asset,direct};
  })
   .filter(x=>x.name&&/huge|titanic|gargantuan/i.test(x.type+' '+x.name))
@@ -336,10 +340,38 @@ const diceRoomPath=url.pathname.match(/^\/api\/dice\/rooms\/([A-F0-9]{8})(?:\/(j
   u.username=username;u.lastLogin=new Date().toISOString();try{await persistUser(u)}catch(e){console.error('[supabase] User save failed:',e.message);return send(res,503,{error:'Could not save your account. Please try again.'})}console.log('[register] user saved', {userId,elapsedMs:Date.now()-startedAt});if(u.banned)return send(res,403,{banned:true,banReason:u.banReason,error:'This account is banned'});
   const token=crypto.randomBytes(32).toString('hex');sessions.set(token,userId);return send(res,200,{token,balance:u.balance,inventory:u.inventory});
  }
+ if(req.method==='POST'&&url.pathname==='/api/tip'){
+  const sender=userFor(req);if(!sender)return send(res,401,{error:'Sign in before sending a tip'});
+  const b=await body(req),recipientId=String(b.recipientId||SITE_OWNER_ID),amount=Number(b.amount);
+  if(recipientId!==SITE_OWNER_ID)return send(res,403,{error:'Tips are currently enabled for the site owner only'});
+  if(String(sender.id)===recipientId)return send(res,400,{error:'You cannot tip your own account'});
+  if(!Number.isSafeInteger(amount)||amount<1||amount>1000000)return send(res,400,{error:'Tip amount must be a whole number from 1 to 1,000,000 gems'});
+  const recipient=db.users[recipientId];if(!recipient)return send(res,409,{error:'The site owner must register a RollFlip account before receiving tips'});
+  try{
+   const result=await supabase('rpc/rollflip_tip_gems',{method:'POST',body:JSON.stringify({p_sender_id:String(sender.id),p_recipient_id:recipientId,p_amount:amount})});
+   const row=Array.isArray(result)?result[0]:result;
+   if(!row||row.sender_balance===undefined||row.recipient_balance===undefined)throw new Error('Tip transaction returned no balances');
+   sender.balance=Number(row.sender_balance);recipient.balance=Number(row.recipient_balance);
+   audit('gem_tip',String(sender.id),recipientId,{amount});
+   return send(res,200,{ok:true,balance:sender.balance,recipientBalance:recipient.balance,amount});
+  }catch(e){
+   console.error('[tips] Gem tip failed:',e.message);
+   if(/rollflip_tip_gems|schema cache|function.*not found|does not exist/i.test(e.message))return send(res,503,{error:'Gem tips need the latest SUPABASE-SETUP.sql migration. Run it in Supabase SQL Editor, then try again.'});
+   if(/Insufficient gems/i.test(e.message))return send(res,400,{error:'You do not have enough gems for that tip'});
+   return send(res,503,{error:'Could not send the tip. Please try again.'});
+  }
+ }
  const profileMatch=url.pathname.match(new RegExp('^/api/profile/([0-9]{1,20})$'));
  if(profileMatch&&req.method==='GET'){
   const viewer=userFor(req);if(!viewer)return send(res,401,{error:'Sign in to view player profiles'});
-  const targetId=profileMatch[1],target=db.users[targetId];if(!target)return send(res,404,{error:'Player not found'});
+  const targetId=profileMatch[1];let target=db.users[targetId];
+  if(!target&&targetId===SITE_OWNER_ID){
+   try{
+    const response=await fetch('https://users.roblox.com/v1/users/'+encodeURIComponent(targetId),{headers:{Accept:'application/json'},signal:AbortSignal.timeout(5000)});
+    if(response.ok){const publicProfile=await response.json();target={id:targetId,username:String(publicProfile.name||publicProfile.displayName||'RollFlip owner'),createdAt:publicProfile.created||null};}
+   }catch(e){console.warn('[profile] Roblox owner lookup unavailable:',e.message)}
+  }
+  if(!target)return send(res,404,{error:'Player not found'});
   let rows=[],persistent=true;
   try{
    rows=await supabase('game_history?select=id,game,result,score,replay,created_at&roblox_id=eq.'+encodeURIComponent(targetId)+'&order=created_at.desc&limit=500')||[];
@@ -347,10 +379,18 @@ const diceRoomPath=url.pathname.match(/^\/api\/dice\/rooms\/([A-F0-9]{8})(?:\/(j
    persistent=false;rows=gameRecords.filter(x=>String(x.robloxId)===targetId).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)).slice(0,60);
    console.warn('[profile] game_history unavailable; using live-process history:',e.message);
   }
+  let robloxStatus='Status unavailable';
+  try{
+   const presenceResponse=await fetch('https://presence.roblox.com/v1/presence/users',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({userIds:[Number(targetId)]}),signal:AbortSignal.timeout(5000)});
+   if(presenceResponse.ok){
+    const presence=(await presenceResponse.json())?.userPresences?.[0],kind=Number(presence?.userPresenceType);
+    robloxStatus=kind===0?'Offline':kind===1?'Online':kind===2?'In a game':kind===3?'In Roblox Studio':'Status unavailable';
+   }
+  }catch(e){console.warn('[profile] Roblox presence unavailable:',e.message)}
   const games=rows.map(x=>({id:x.id,game:x.game,result:x.result,score:Number(x.score)||0,replay:x.replay||{},at:x.created_at||x.createdAt}));
   const wins=games.filter(x=>x.result==='win').length,losses=games.filter(x=>x.result==='loss').length;
   let run=0,bestStreak=0;for(const g of games.slice().reverse()){if(g.result==='win'){run++;bestStreak=Math.max(bestStreak,run)}else run=0}
-  return send(res,200,{profile:{robloxId:targetId,username:target.username,createdAt:target.createdAt||null},stats:{played:wins+losses,wins,losses,winRate:wins+losses?Math.round(wins/(wins+losses)*100):0,bestStreak},games,persistent});
+  return send(res,200,{profile:{robloxId:targetId,username:target.username,createdAt:target.createdAt||null,robloxStatus,robloxUrl:'https://www.roblox.com/users/'+targetId+'/profile',isOwner:targetId===SITE_OWNER_ID,canTip:!!db.users[targetId]&&targetId===SITE_OWNER_ID},stats:{played:wins+losses,wins,losses,winRate:wins+losses?Math.round(wins/(wins+losses)*100):0,bestStreak},games,persistent});
  }
  if(req.method==='POST'&&url.pathname==='/api/games/result'){
   const u=userFor(req);if(!u)return send(res,401,{error:'Sign in to save game results'});
@@ -383,7 +423,7 @@ const diceRoomPath=url.pathname.match(/^\/api\/dice\/rooms\/([A-F0-9]{8})(?:\/(j
   }
   if(req.method==='POST'){
    if(u.muted)return send(res,403,{error:u.muteReason||'You are muted'});
-   const now=Date.now(),last=chatRate.get(String(u.id))||0;if(now-last<1500)return send(res,429,{error:'Please wait before sending another message'});
+   const now=Date.now(),last=chatRate.get(String(u.id))||0;if(now-last<3000)return send(res,429,{error:'Please wait before sending another message',retryAfterMs:3000-(now-last)});
    const b=await body(req),text=String(b.text||'').trim();if(!text||text.length>240)return send(res,400,{error:'Message must be 1–240 characters'});
    if(containsBlockedChatWord(text))return send(res,400,{error:'That message contains language blocked by chat moderation.'});
    chatRate.set(String(u.id),now);

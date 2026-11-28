@@ -32,9 +32,10 @@ header .brand{font-size:20px;margin:0 auto 0 0}.pill{display:flex;align-items:ce
 .nb:after{content:attr(title);position:absolute;left:56px;background:var(--raised);border:1px solid var(--line);padding:6px 10px;border-radius:8px;font-size:11px;white-space:nowrap;opacity:0;pointer-events:none;z-index:30;transition:opacity .15s}.nb:hover:after{opacity:1}
 main{overflow:auto;padding:24px clamp(14px,3vw,34px)}
 #chat{background:#12151b;border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
-#chat>b{padding:16px;border-bottom:1px solid var(--line)}#cl{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
-.cm{font-size:13px;line-height:1.4;animation:in .3s}.cm b{color:var(--cream)}.cm span{color:#aeb8ca;word-break:break-word}
-.cin{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}.cin input{flex:1}
+#chat>b{padding:16px;border-bottom:1px solid var(--line)}#owner-feature{padding:12px;border-bottom:1px solid var(--line)}#cl{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.owner-card{background:linear-gradient(135deg,#2b1b18,#171b27);border:1px solid #75402f;border-radius:13px;padding:11px}.owner-row{display:flex;align-items:center;gap:10px}.owner-avatar{width:38px;height:38px;border-radius:50%;object-fit:cover;background:var(--raised);border:1px solid #fb4c1e88}.owner-meta{min-width:0;flex:1}.owner-meta b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.owner-meta small{display:block;color:var(--mut);font-size:11px;margin-top:2px}.owner-actions{display:flex;gap:7px;margin-top:10px}.owner-actions button{flex:1;padding:7px 8px;font-size:11px}
+.cm{display:flex;gap:8px;font-size:13px;line-height:1.4;animation:in .3s;align-items:flex-start}.chat-avatar{width:30px;height:30px;border-radius:50%;object-fit:cover;background:var(--raised);flex:none}.chat-body{min-width:0;flex:1}.chat-author{padding:0;border:0;background:none;color:var(--cream);font-size:12px;font-weight:800;text-align:left}.chat-author:hover{text-decoration:underline}.chat-author.owner:after{content:"OWNER";font-size:9px;color:#ffb18e;background:#fb4c1e22;border:1px solid #fb4c1e55;border-radius:4px;padding:1px 4px;margin-left:5px}.cm span{display:block;color:#aeb8ca;word-break:break-word;margin-top:2px}
+.cin{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}.cin input{flex:1}.cin button{min-width:66px}
 @media(max-width:1000px){#app{grid-template-columns:62px minmax(0,1fr)}#chat{display:none}header{grid-column:1/3}}
 /* home */
 .hero{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:18px;padding:42px clamp(20px,4vw,46px);min-height:280px;background:radial-gradient(ellipse at 85% 45%,#fb4c1e33,transparent 45%),linear-gradient(120deg,#171b27,#10141d 70%)}
@@ -92,9 +93,9 @@ main{overflow:auto;padding:24px clamp(14px,3vw,34px)}
 <div id="app" class="hid">
 <header><div class="brand" id="hb"></div><div class="pill" id="gem"></div><button class="btn" id="wal" style="height:40px;padding:0 18px;border-radius:999px">Wallet</button><div class="pill" id="up" style="cursor:pointer"></div></header>
 <aside id="sb"></aside><main id="main"></main>
-<aside id="chat"><b>Community chat</b><div id="cl"></div><div class="cin"><input id="ci" maxlength="240" placeholder="Write a message"><button class="btn" id="cs">Send</button></div></aside></div>
+<aside id="chat"><b>Community chat</b><div id="owner-feature"></div><div id="cl"></div><div class="cin"><input id="ci" maxlength="240" placeholder="Write a message · 3s cooldown"><button class="btn" id="cs">Send</button></div></aside></div>
 <script>
-const BRAND='ROLLFLIP',RB='https://rollflip-roblox-api.yougotproblem29.workers.dev',$=s=>document.querySelector(s),sl=ms=>new Promise(r=>setTimeout(r,ms));
+const BRAND='ROLLFLIP',OWNER_ID='12068706175',RB='https://rollflip-roblox-api.yougotproblem29.workers.dev',$=s=>document.querySelector(s),sl=ms=>new Promise(r=>setTimeout(r,ms));
 const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n},fmt=n=>Math.round(n).toLocaleString(),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const P={home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',coin:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5c-.8-.8-1.8-1.2-3.2-1.2-1.6 0-2.8.8-2.8 2s1.1 1.8 2.8 2.2 2.8 1 2.8 2.3-1.2 2.2-3 2.2c-1.3 0-2.5-.5-3.4-1.4M12 5v14"/>',dice:'<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.6 8-4.6M12 12v9"/>',up:'<circle cx="12" cy="12" r="9"/><path d="M12 17V7m-4 4 4-4 4 4"/>',gem:'<path d="m12 2 9 7-9 13L3 9z"/><path d="M3 9h18M8 9l4 13 4-13M8 9l4-7 4 7"/>',paw:'<ellipse cx="7" cy="9" rx="2" ry="2.6"/><ellipse cx="12" cy="6.5" rx="2" ry="2.6"/><ellipse cx="17" cy="9" rx="2" ry="2.6"/><path d="M12 12c-3 0-6 2-6 5 0 2 2 3 4 2l2-1 2 1c2 1 4 0 4-2 0-3-3-5-6-5z"/>'};
 const ic=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
@@ -102,7 +103,7 @@ const toast=t=>{const n=document.createElement('div');n.className='toast';n.text
 const S={user:null,id:null,img:null,token:null,bal:0,inv:[]};let pets=[],hist=[],carT=null,chatCur=0,chatT=null;
 $('#lb').innerHTML=`<img src="/img/logo.png" width="46" height="46" alt="" style="object-fit:contain">${BRAND}`;$('#hb').innerHTML=`<img src="/img/logo.png" width="32" height="32" alt="" style="object-fit:contain">${BRAND}`;
 /* ---- api ---- */
-async function call(url,opts={},ms=15000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const h={'Content-Type':'application/json',...(S.token?{Authorization:'Bearer '+S.token}:{}),...(opts.headers||{})};const r=await fetch(url,{...opts,headers:h,signal:c.signal});let d={};try{d=await r.json()}catch{}if(!r.ok)throw Error(d.error||'Server error ('+r.status+')');return d}catch(e){if(e.name==='AbortError')throw Error('The request timed out. Try again.');if(e instanceof TypeError)throw Error('Network error. Check your connection and retry.');throw e}finally{clearTimeout(t)}}
+async function call(url,opts={},ms=15000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const h={'Content-Type':'application/json',...(S.token?{Authorization:'Bearer '+S.token}:{}),...(opts.headers||{})};const r=await fetch(url,{...opts,headers:h,signal:c.signal});let d={};try{d=await r.json()}catch{}if(!r.ok){const e=Error(d.error||'Server error ('+r.status+')');e.status=r.status;e.data=d;throw e}return d}catch(e){if(e.name==='AbortError')throw Error('The request timed out. Try again.');if(e instanceof TypeError)throw Error('Network error. Check your connection and retry.');throw e}finally{clearTimeout(t)}}
 const rb=(p,b)=>call(RB+p,b?{method:'POST',body:JSON.stringify(b)}:{},9000);
 const store=k=>{try{return k?localStorage:sessionStorage}catch{return null}};
 const saveS=()=>{const v=JSON.stringify({user:S.user,id:S.id,img:S.img,token:S.token,verifiedAt:Date.now()});for(const k of[1,0]){try{store(k).setItem('rollflip_session',v);return}catch{}}};
@@ -131,7 +132,7 @@ async function enter(){$('#login').classList.add('hid');$('#app').classList.remo
  $('#sb').innerHTML=NAV.map(n=>`<button class="nb" data-t="${n[0]}" title="${n[2]}" aria-label="${n[2]}">${ic(n[1])}</button>`).join('');
  $('#sb').onclick=e=>{const b=e.target.closest('[data-t]');if(b)go(b.dataset.t)};
  $('#wal').onclick=wallet;$('#up').onclick=()=>profile();
- chatInit();go('home');loadPets()}
+ chatInit();renderOwnerFeature();go('home');loadPets()}
 async function loadPets(){if(pets.length)return pets;try{const d=await call('/api/pets');pets=d.pets||[]}catch{}return pets}
 let VIEW=0,LOB=null;function go(t){VIEW++;LOB=null;document.querySelectorAll('#sb .nb').forEach(b=>b.classList.toggle('on',b.dataset.t===t));clearInterval(carT);const m=$('#main');m.scrollTop=0;Promise.resolve().then(()=>({home,coin,dice,up}[t])()).catch(e=>{console.error(e);toast('Something went wrong. Try again.')})}
 const histHtml=()=>`<section class="panel"><h3>Recent upgrades</h3>${hist.slice(0,8).map(h=>`<div class="row" style="padding:9px 0;border-bottom:1px solid var(--line)"><b>${esc(h[0])}</b><span class="mut">${esc(h[1])}</span><small class="mut">${esc(h[2])}</small></div>`).join('')||'<p class="mut">Play a round to see your history.</p>'}</section>`;
@@ -197,38 +198,114 @@ async function openRoom(g,code){const G=GM[g];let room;try{room=(await call(G.ap
  hdr();initStage();if(g==='coin'&&room.status==='finished'){played=true;flipTo(room.result,false)}else if(g==='dice'){seen=room.rounds.length;if(seen)toss(room.rounds[seen-1].faces,false)}ctl();rsl();
  const t=setInterval(async()=>{if(!mo.isConnected)return clearInterval(t);if(animating||busy)return;try{const r=(await call(G.api+'/'+code)).room;if([r.status,r.players.length,(r.rounds||[]).length,r.updated_at].join('|')!==[room.status,room.players.length,(room.rounds||[]).length,room.updated_at].join('|'))await apply(r)}catch(e){if(/not found/i.test(e.message)){clearInterval(t);toast('This game was cancelled');mo.remove()}}},1500)}
 /* ---- player profile (yours, or click any avatar) ---- */
-async function profile(id){id=id||S.id;let d;try{d=await call('/api/profile/'+id)}catch(e){return toast(e.message)}
- const st=d.stats,gs=d.games.slice().reverse();let c=0;const pts=[0,...gs.map(x=>c+=x.result==='win'?1:-1)],mx=Math.max(1,...pts.map(Math.abs)),W=420,H=110,line=pts.map((v,i)=>`${pts.length>1?i/(pts.length-1)*W:0},${H/2-v/mx*(H/2-8)}`).join(' '),me=String(id)===String(S.id),nm=d.profile.username;
- const mo=modal(`<div class="row" style="gap:14px"><span class="pa" style="width:64px;height:64px">${esc(nm[0].toUpperCase())}<img src="/api/avatar-headshot/${esc(id)}" alt="" onerror="this.remove()"></span><div style="flex:1"><h3>@${esc(nm)}</h3><div class="mut" style="font-size:12px">Roblox ID ${esc(id)}${d.profile.createdAt?' / Member since '+new Date(d.profile.createdAt).toLocaleDateString():''}</div></div><button class="chip" data-x>Close</button></div>
+async function profile(id){
+ id=String(id||S.id);
+ let d;try{d=await call('/api/profile/'+encodeURIComponent(id))}catch(e){return toast(e.message)}
+ const st=d.stats,gs=d.games.slice().reverse();let c=0;
+ const pts=[0,...gs.map(x=>c+=x.result==='win'?1:-1)],mx=Math.max(1,...pts.map(Math.abs)),W=420,H=110;
+ const line=pts.map((v,i)=>`${pts.length>1?i/(pts.length-1)*W:0},${H/2-v/mx*(H/2-8)}`).join(' ');
+ const me=String(id)===String(S.id),nm=d.profile.username||'Roblox player',owner=!!d.profile.isOwner,status=d.profile.robloxStatus||'Status unavailable';
+ const tipMarkup=owner&&!me&&d.profile.canTip?`<section class="panel" style="margin:14px 0 0;padding:14px"><b>Tip the site owner</b><p class="mut" style="font-size:12px;margin:5px 0 10px">Send virtual RollFlip gems from your balance. These are site-only points, not Robux or Roblox items.</p><div class="row"><input id="tip-amount" type="number" min="1" max="1000000" step="1" value="100" style="width:130px"><button class="btn" id="tip-send">Send gems</button></div></section>`:owner&&!me?'<p class="mut" style="margin-top:14px">The owner needs a registered RollFlip account before tips can be received.</p>':'';
+ const mo=modal(`<div class="row" style="gap:14px;align-items:center"><span class="pa" style="width:64px;height:64px"><img src="/api/avatar-headshot/${esc(id)}" alt="" onerror="this.remove()"></span><div style="flex:1;min-width:0"><h3>@${esc(nm)}</h3><div class="mut" style="font-size:12px">Roblox ID ${esc(id)}${d.profile.createdAt?' / Member since '+new Date(d.profile.createdAt).toLocaleDateString():''}</div><div class="mut" style="font-size:12px;margin-top:4px">${owner?'Site owner · ':''}<b style="color:${status==='Offline'?'#9ba5b7':'#7ae0a0'}">${esc(status)}</b></div></div><button class="chip" data-x>Close</button></div>
+ <div class="row" style="margin-top:12px"><a class="chip" href="https://www.roblox.com/users/${encodeURIComponent(id)}/profile" target="_blank" rel="noopener noreferrer">Open Roblox profile</a></div>
  <div class="st"><div><small>Played</small><b>${st.played}</b></div><div><small>Won</small><b style="color:#7ae0a0">${st.wins}</b></div><div><small>Lost</small><b style="color:#ff8a8a">${st.losses}</b></div><div><small>Win rate</small><b>${st.winRate}%</b></div><div><small>Best streak</small><b>${st.bestStreak}</b></div></div>
  <h3 style="margin:10px 0">Wins minus losses</h3><svg viewBox="0 0 ${W} ${H}" width="100%" style="background:var(--card);border:1px solid var(--line);border-radius:12px"><line x1="0" y1="${H/2}" x2="${W}" y2="${H/2}" stroke="#2a3143"/><polyline points="${line}" fill="none" stroke="${c>=0?'#4ade9a':'#ff6a7a'}" stroke-width="2.5" stroke-linejoin="round"/></svg>
  <h3 style="margin:14px 0 6px">Recent games</h3>${d.games.slice(0,8).map(x=>`<div class="hr" style="grid-template-columns:1fr 1fr 1fr 1fr"><b>${esc(x.game)}</b><span style="color:${x.result==='win'?'#7ae0a0':'#ff8a8a'}">${x.result==='win'?'Won':'Lost'}</span><span class="mut">Score ${x.score}</span><span class="mut">${new Date(x.at).toLocaleDateString()}</span></div>`).join('')||'<p class="mut">No games played yet.</p>'}
+ ${tipMarkup}
  ${me?'<div class="row" style="margin-top:16px"><button class="chip" id="pi">Inventory</button><button class="chip" id="pl" style="margin-left:auto;color:#ff8a8a">Log out</button></div>':''}`);
- if(me){mo.querySelector('#pi').onclick=()=>{mo.remove();wallet()};mo.querySelector('#pl').onclick=async()=>{try{await call('/api/me/logout',{method:'POST'})}catch{}clearS();location.reload()}}}
+ if(owner&&!me&&d.profile.canTip){
+  mo.querySelector('#tip-send').onclick=async()=>{
+   const input=mo.querySelector('#tip-amount'),amount=Number(input.value),button=mo.querySelector('#tip-send');
+   if(!Number.isSafeInteger(amount)||amount<1||amount>1000000)return toast('Enter a whole number from 1 to 1,000,000 gems');
+   button.disabled=true;
+   try{const result=await call('/api/tip',{method:'POST',body:JSON.stringify({recipientId:id,amount})});S.bal=Number(result.balance)||0;const balance=$('#bal');if(balance)balance.textContent=fmt(S.bal);toast('Sent '+fmt(amount)+' gems to @'+nm);input.value='';button.textContent='Tip sent'}
+   catch(e){toast(e.message);button.disabled=false}
+  };
+ }
+ if(me){mo.querySelector('#pi').onclick=()=>{mo.remove();wallet()};mo.querySelector('#pl').onclick=async()=>{try{await call('/api/me/logout',{method:'POST'})}catch{}clearS();location.reload()}}
+}
 document.addEventListener('click',e=>{const p=e.target.closest('[data-u]');if(p)profile(p.dataset.u)});
 /* ---- upgrader ---- */
 async function up(){let a=null,b=null,m=2,lock=false,ang=0;const v0=VIEW;await loadPets();if(v0!==VIEW)return;const ch=()=>50/m;
  $('#main').innerHTML=`<section class="hero lob"><div style="position:relative;z-index:2"><div class="mut" style="font-size:10px;letter-spacing:1.5px">TRADE UP</div><h2 style="font-size:34px">PS99 Upgrader</h2><p>Pick a pet pair and a multiplier, then spin the dial. Each spin uses one upgrade attempt.</p></div><img class="art" src="/img/upgrader.png" alt=""></section><section class="panel">
- <div class="gg" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))"><div><h3>Starting pet</h3><div class="pg" id="ga"></div></div><div><h3>Target pet</h3><div class="pg" id="gb"></div></div></div>
+ <div class="gg" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))"><div><h3>Your starting pet</h3><p class="mut" style="font-size:12px;margin:4px 0 8px">Only pets in your RollFlip inventory appear here.</p><div class="pg" id="ga"></div></div><div><h3>Target pet · PS99 catalogue</h3><p class="mut" style="font-size:12px;margin:4px 0 8px">Catalogue entries are references, not pets you own.</p><div class="pg" id="gb"></div></div></div>
  <div class="stage"><div class="row" style="justify-content:center" id="mp">${[2,3,4,5,10].map(n=>`<button class="chip ${n===2?'on':''}" data-m="${n}">${n}x</button>`).join('')}</div>
  <svg id="dial" viewBox="0 0 300 300"><defs><linearGradient id="dg"><stop stop-color="#fb4c1e"/><stop offset="1" stop-color="#ffc15a"/></linearGradient></defs><circle cx="150" cy="150" r="116" fill="none" stroke="#30394c" stroke-width="13"/><circle id="arc" cx="150" cy="150" r="116" fill="none" stroke="url(#dg)" stroke-width="13" stroke-linecap="round" transform="rotate(-90 150 150)"/><g id="ptr"><path d="M150 14l-10 24h20z" fill="#ffe8bd"/></g><circle cx="150" cy="150" r="86" fill="#171b27" stroke="#2a3143" stroke-width="2"/><text id="dp" x="150" y="148" fill="#fff" font-size="32" font-weight="800" text-anchor="middle"></text><text id="dm" x="150" y="174" fill="#aab4c7" font-size="14" text-anchor="middle"></text></svg>
  <div class="mut" id="us">Select two pets to begin.</div><div class="mut" id="stk" style="margin-top:6px"></div><button class="btn" id="ub" style="margin-top:12px">Spin the dial</button><div id="ur"></div></div></section>${histHtml()}`;
  const paint=()=>{$('#arc').style.strokeDasharray=(ch()/100*729)+' 729';$('#dp').textContent=ch().toFixed(1)+'%';$('#dm').textContent=m+'x'};paint();call('/api/upgrader/stock').then(d=>{$('#stk').textContent='Upgrade attempts left: '+d.stock.quantity}).catch(()=>{});
- const grid=(id,k)=>{const el=$(id);el.innerHTML=pets.slice(0,120).map((p,i)=>`<button class="pc" data-i="${i}"><img src="${esc(p.imageUrl||'')}" alt="" loading="lazy"><b>${esc(p.name)}</b></button>`).join('')||'<p class="mut">Catalogue unavailable. Refresh to retry.</p>';el.onclick=e=>{const c=e.target.closest('.pc');if(!c)return;el.querySelectorAll('.pc').forEach(x=>x.classList.toggle('on',x===c));const p=pets[+c.dataset.i];if(k)b=p;else a=p;$('#us').textContent=(a?a.name:'Choose a start pet')+' to '+(b?b.name:'choose a target pet')}};grid('#ga',0);grid('#gb',1);
+ const ownedPets=S.inv.map(p=>{const meta=pets.find(x=>x.name===p.name)||{};return {...meta,...p,imageUrl:p.imageUrl||meta.imageUrl||null}});const grid=(id,k,source,empty)=>{const el=$(id);el.innerHTML=source.slice(0,120).map((p,i)=>`<button class="pc" data-i="${i}"><img src="${esc(p.imageUrl||'/img/gem.png')}" alt="" loading="lazy" onerror="this.onerror=null;this.src='/img/gem.png'"><b>${esc(p.name)}</b></button>`).join('')||(source===ownedPets?'<p class="mut">Your RollFlip inventory is empty. New accounts start with zero pets.</p>':empty);el.onclick=e=>{const c=e.target.closest('.pc');if(!c)return;el.querySelectorAll('.pc').forEach(x=>x.classList.toggle('on',x===c));const p=source[+c.dataset.i];if(k)b=p;else a=p;$('#us').textContent=(a?a.name:'Choose an owned start pet')+' to '+(b?b.name:'choose a catalogue target')}};grid('#ga',0,ownedPets,'No owned pets');grid('#gb',1,pets,'PS99 pet catalogue unavailable. Refresh to retry.');
  $('#mp').onclick=e=>{const c=e.target.closest('[data-m]');if(!c)return;m=+c.dataset.m;document.querySelectorAll('#mp .chip').forEach(x=>x.classList.toggle('on',x===c));paint()};
  $('#ub').onclick=async()=>{if(lock)return;if(!a||!b)return toast('Pick a starting and a target pet');lock=true;$('#ub').disabled=true;try{await call('/api/upgrader/stock/use',{method:'POST'})}catch(e){toast(e.message);lock=false;$('#ub').disabled=false;return}const win=Math.random()*100<ch(),w=ch()*3.6,t=win?4+Math.random()*(w-8):w+6+Math.random()*(350-w-6),g=$('#ptr');g.style.transition='none';g.style.transform='rotate(0)';void g.getBoundingClientRect();g.style.transition='transform 4.6s cubic-bezier(.08,.78,.13,1)';g.style.transform=`rotate(${1800+t}deg)`;$('#us').textContent='Dial spinning';await sl(4750);if(v0!==VIEW)return;
   $('#us').textContent=win?'Upgrade success':'Upgrade failed';$('#ur').innerHTML=`<div class="res"><b>${win?'Success':'Not this time'}</b><div class="mut">${esc(a.name)} to ${esc(b.name)} / ${m}x</div></div>`;log('Upgrader',win?'Success':'Miss',m+'x');call('/api/games/result',{method:'POST',body:JSON.stringify({game:'upgrader',won:win,score:m,replay:{from:a.name,to:b.name,mult:m}})}).catch(()=>{});call('/api/upgrader/stock').then(d=>{$('#stk').textContent='Upgrade attempts left: '+d.stock.quantity}).catch(()=>{});$('#dial').style.filter=win?'drop-shadow(0 0 22px #fc6f29)':'none';$('#ub').disabled=false;lock=false}}
 /* ---- wallet ---- */
-async function wallet(){await loadPets();const o=document.createElement('div');o.className='ov';let type='All';const own=S.inv.map(p=>({...p,type:p.type||(pets.find(x=>x.name===p.name)||{}).type||'Huge'}));
- o.innerHTML=`<section class="md" role="dialog" aria-label="Wallet"><div class="row" style="justify-content:space-between"><div class="row">${avatar(S.user,40)}<div><b>${esc(S.user)}</b><div class="mut" style="font-size:12px">Wallet and PS99 collection</div></div></div><button class="chip" id="wc">Close</button></div>
- <div class="st"><div><small>Gem balance</small><b>${fmt(S.bal)}</b></div><div><small>Pets owned</small><b>${own.length}</b></div><div><small>Catalogue size</small><b>${pets.length}</b></div></div>
- <div class="row" style="margin-bottom:12px"><input id="ws" placeholder="Search pets" style="flex:1;min-width:160px">${['All','Huge','Titanic','Gargantuan'].map(t=>`<button class="chip ${t==='All'?'on':''}" data-t="${t}">${t}</button>`).join('')}</div><div class="pg" id="wg" style="max-height:48vh;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))"></div></section>`;
+async function wallet(){
+ await loadPets();
+ const o=document.createElement('div');o.className='ov';
+ let type='All',view='owned';
+ const own=S.inv.map(p=>{const meta=pets.find(x=>x.name===p.name)||{};return {...p,type:p.type||meta.type||'Huge',imageUrl:p.imageUrl||meta.imageUrl||null}});
+ o.innerHTML=`<section class="md" role="dialog" aria-label="Wallet"><div class="row" style="justify-content:space-between"><div class="row">${avatar(S.user,40)}<div><b>${esc(S.user)}</b><div class="mut" style="font-size:12px">Your RollFlip wallet</div></div></div><button class="chip" id="wc">Close</button></div>
+ <div class="st"><div><small>Gem balance</small><b>${fmt(S.bal)}</b></div><div><small>Owned pets</small><b>${own.length}</b></div><div><small>PS99 catalogue</small><b>${pets.length}</b></div></div>
+ <div class="row" style="margin:10px 0 12px"><button class="chip on" id="owned-tab">Owned inventory</button><button class="chip" id="catalogue-tab">Pet catalogue</button></div>
+ <p class="mut" id="wallet-note" style="font-size:12px;line-height:1.5;margin:0 0 10px">Only items saved in your RollFlip inventory appear here. New accounts start with zero owned pets.</p>
+ <div class="row" style="margin-bottom:12px"><input id="ws" placeholder="Search pets" style="flex:1;min-width:160px">${['All','Huge','Titanic','Gargantuan'].map(t=>`<button class="chip ${t==='All'?'on':''}" data-t="${t}">${t}</button>`).join('')}</div>
+ <div class="pg" id="wg" style="max-height:48vh;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))"></div></section>`;
  document.body.appendChild(o);o.onclick=e=>{if(e.target===o)o.remove()};$('#wc').onclick=()=>o.remove();
- const d=()=>{const q=$('#ws').value.toLowerCase(),r=pets.filter(p=>(type==='All'||p.type===type)&&p.name.toLowerCase().includes(q)).slice(0,150);$('#wg').innerHTML=r.map(p=>`<div class="pc"><img src="${esc(p.imageUrl||'')}" alt="" loading="lazy"><b>${esc(p.name)}</b><small class="mut">${esc(p.type)}</small></div>`).join('')||'<p class="mut">No matching pets.</p>'};
- $('#ws').oninput=d;o.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{type=b.dataset.t;o.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x===b));d()});d()}
-/* ---- chat (real server chat) ---- */
-async function chatLoad(){try{const d=await call('/api/chat');for(const m of d.messages||[]){if(m.id<=chatCur)continue;chatCur=m.id;const l=document.createElement('div');l.className='cm';l.innerHTML=`<b>${esc(m.username)}</b><br><span>${esc(m.text)}</span>`;$('#cl').appendChild(l)}$('#cl').scrollTop=$('#cl').scrollHeight}catch{}}
-function chatInit(){chatCur=0;chatLoad();clearInterval(chatT);chatT=setInterval(chatLoad,2500);const s=async()=>{const i=$('#ci'),t=i.value.trim();if(!t)return;$('#cs').disabled=true;try{await call('/api/chat',{method:'POST',body:JSON.stringify({text:t})});i.value='';await chatLoad()}catch(e){toast(e.message)}$('#cs').disabled=false};$('#cs').onclick=s;$('#ci').onkeydown=e=>{if(e.key==='Enter')s()}}
+ const draw=()=>{
+  const q=$('#ws').value.trim().toLowerCase(),source=view==='owned'?own:pets;
+  const rows=source.filter(p=>(type==='All'||String(p.type||'').toLowerCase()===type.toLowerCase())&&String(p.name||'').toLowerCase().includes(q)).slice(0,180);
+  $('#wallet-note').textContent=view==='owned'?'These are your saved RollFlip items. The public PS99 catalogue does not add pets to your account.':'Reference catalogue only. Seeing a pet here does not mean you own it or have it in your inventory.';
+  $('#wg').innerHTML=rows.map(p=>`<div class="pc"><img src="${esc(p.imageUrl||'/img/gem.png')}" alt="" loading="lazy" onerror="this.onerror=null;this.src='/img/gem.png'"><b>${esc(p.name)}</b><small class="mut">${esc(p.type||'Pet')}</small></div>`).join('')||(view==='owned'?'<p class="mut">Your inventory is empty. New accounts start with zero pets.</p>':'<p class="mut">No matching pets were found in the catalogue.</p>');
+ };
+ $('#owned-tab').onclick=()=>{view='owned';$('#owned-tab').classList.add('on');$('#catalogue-tab').classList.remove('on');type='All';o.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x.dataset.t==='All'));draw()};
+ $('#catalogue-tab').onclick=()=>{view='catalogue';$('#catalogue-tab').classList.add('on');$('#owned-tab').classList.remove('on');type='All';o.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x.dataset.t==='All'));draw()};
+ $('#ws').oninput=draw;
+ o.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{type=b.dataset.t;o.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x===b));draw()});
+ draw();
+}
+/* ---- owner spotlight and real server chat ---- */
+async function renderOwnerFeature(){
+ const box=$('#owner-feature');if(!box)return;
+ box.innerHTML='<div class="owner-card"><div class="owner-row"><img class="owner-avatar" src="/api/avatar-headshot/'+OWNER_ID+'" alt=""><div class="owner-meta"><b>RollFlip owner</b><small>Loading Roblox profile…</small></div></div></div>';
+ try{
+  const d=await call('/api/profile/'+OWNER_ID);if(!box.isConnected)return;const p=d.profile||{};
+  box.innerHTML=`<div class="owner-card"><div class="owner-row"><img class="owner-avatar" src="/api/avatar-headshot/${OWNER_ID}" alt="" onerror="this.remove()"><div class="owner-meta"><b>@${esc(p.username||'RollFlip owner')}</b><small>Site owner · ${esc(p.robloxStatus||'Status unavailable')}</small></div></div><div class="owner-actions"><button class="chip" id="owner-view">View profile</button><button class="btn" id="owner-tip">Tip owner</button></div></div>`;
+  $('#owner-view').onclick=()=>profile(OWNER_ID);$('#owner-tip').onclick=()=>profile(OWNER_ID);
+ }catch{
+  box.innerHTML=`<div class="owner-card"><div class="owner-row"><img class="owner-avatar" src="/api/avatar-headshot/${OWNER_ID}" alt="" onerror="this.remove()"><div class="owner-meta"><b>RollFlip owner</b><small>Roblox profile and stats</small></div></div><div class="owner-actions"><a class="chip" href="https://www.roblox.com/users/${OWNER_ID}/profile" target="_blank" rel="noopener noreferrer">Roblox profile</a></div></div>`;
+ }
+}
+async function chatLoad(){
+ try{
+  const d=await call('/api/chat');
+  for(const m of d.messages||[]){
+   if(Number(m.id)<=chatCur)continue;chatCur=Number(m.id)||chatCur;
+   const l=document.createElement('div');l.className='cm';const id=String(m.robloxId||''),isOwner=id===OWNER_ID;
+   l.innerHTML=`<img class="chat-avatar" src="/api/avatar-headshot/${esc(id)}" alt="" loading="lazy" onerror="this.remove()"><div class="chat-body"><button class="chat-author ${isOwner?'owner':''}" data-u="${esc(id)}" title="View RollFlip profile">@${esc(m.username)}</button><span>${esc(m.text)}</span></div>`;
+   $('#cl').appendChild(l);
+  }
+  while($('#cl').children.length>100)$('#cl').firstChild.remove();
+  $('#cl').scrollTop=$('#cl').scrollHeight;
+ }catch{}
+}
+let chatCooldownUntil=0,chatSending=false,chatCooldownTimer=null;
+function paintChatCooldown(){
+ const button=$('#cs');if(!button)return;const left=Math.max(0,chatCooldownUntil-Date.now());
+ button.disabled=chatSending||left>0;button.textContent=chatSending?'Sending…':left>0?'Wait '+Math.ceil(left/1000)+'s':'Send';
+ if(left<=0&&chatCooldownTimer){clearInterval(chatCooldownTimer);chatCooldownTimer=null}
+}
+function startChatCooldown(ms=3000){chatCooldownUntil=Math.max(chatCooldownUntil,Date.now()+ms);paintChatCooldown();if(!chatCooldownTimer)chatCooldownTimer=setInterval(paintChatCooldown,150)}
+function chatInit(){
+ chatCur=0;chatLoad();clearInterval(chatT);chatT=setInterval(chatLoad,2500);
+ const send=async()=>{
+  const i=$('#ci'),t=i.value.trim();if(!t||chatSending)return;
+  const remaining=chatCooldownUntil-Date.now();if(remaining>0){toast('Chat cooldown: '+Math.ceil(remaining/1000)+'s');return}
+  chatSending=true;paintChatCooldown();
+  try{await call('/api/chat',{method:'POST',body:JSON.stringify({text:t})});i.value='';startChatCooldown(3000);await chatLoad()}
+  catch(e){if(e.status===429)startChatCooldown(Number(e.data?.retryAfterMs)||3000);toast(e.message)}
+  finally{chatSending=false;paintChatCooldown()}
+ };
+ $('#cs').onclick=send;$('#ci').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();send()}};paintChatCooldown();
+}
 /* ---- boot: restore a saved session ---- */
 (async()=>{const s=readS();if(!s)return;Object.assign(S,{user:s.user,id:s.id,img:s.img,token:s.token});$('#go').disabled=true;$('#go').textContent='Restoring...';try{const a=await call('/api/me');if(a.banned)throw Error('banned');enter()}catch{clearS();S.token=null;$('#go').disabled=false;$('#go').textContent='Continue'}})();
 </script></body></html>

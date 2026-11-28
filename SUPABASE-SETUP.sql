@@ -143,4 +143,59 @@ alter default privileges for role postgres in schema public
 grant usage, select, update on sequences to service_role;
 
 -- Refresh the Supabase REST API schema cache after creating the tables.
+
+-- Secure, atomic RollFlip gem tips. This moves only site balance points;
+-- it does not transfer Robux, Roblox items, or PS99 pets.
+create or replace function public.rollflip_tip_gems(
+  p_sender_id text,
+  p_recipient_id text,
+  p_amount numeric
+)
+returns table(sender_balance numeric, recipient_balance numeric)
+language plpgsql
+security definer
+set search_path = public
+as $
+declare
+  v_sender_balance numeric;
+  v_recipient_balance numeric;
+  v_sender_after numeric;
+  v_recipient_after numeric;
+begin
+  if p_sender_id is null or p_recipient_id is null or p_sender_id = p_recipient_id then
+    raise exception using errcode = '22023', message = 'Invalid tip recipient';
+  end if;
+  if p_amount is null or p_amount <> trunc(p_amount) or p_amount < 1 or p_amount > 1000000 then
+    raise exception using errcode = '22023', message = 'Invalid tip amount';
+  end if;
+
+  -- Lock both accounts in a stable order so simultaneous tips cannot double-spend.
+  perform roblox_id
+    from public.users
+    where roblox_id in (p_sender_id, p_recipient_id)
+    order by roblox_id
+    for update;
+
+  select balance into v_sender_balance from public.users where roblox_id = p_sender_id;
+  if not found then raise exception using errcode = 'P0002', message = 'Sender account not found'; end if;
+
+  select balance into v_recipient_balance from public.users where roblox_id = p_recipient_id;
+  if not found then raise exception using errcode = 'P0002', message = 'Recipient account not found'; end if;
+
+  if v_sender_balance < p_amount then
+    raise exception using errcode = '22023', message = 'Insufficient gems';
+  end if;
+
+  update public.users set balance = balance - p_amount
+    where roblox_id = p_sender_id returning balance into v_sender_after;
+  update public.users set balance = balance + p_amount
+    where roblox_id = p_recipient_id returning balance into v_recipient_after;
+
+  return query select v_sender_after, v_recipient_after;
+end;
+$;
+
+revoke all on function public.rollflip_tip_gems(text, text, numeric) from public, anon, authenticated;
+grant execute on function public.rollflip_tip_gems(text, text, numeric) to service_role;
+
 notify pgrst, 'reload schema';
