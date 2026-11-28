@@ -195,14 +195,14 @@ main{overflow:auto;padding:24px clamp(14px,3vw,34px)}
 .cf-room-call>span{text-align:center;color:#78859a;font-size:9px;font-weight:900;letter-spacing:1px}
 .cf-coin-stage{position:relative;overflow:hidden;display:grid;place-items:center;min-height:258px;margin:12px 0 8px;border:1px solid #29364a;border-radius:15px;background:radial-gradient(ellipse at 50% 43%,#fb762d20,transparent 48%),linear-gradient(145deg,#0c121d,#111a28)}
 .cf-coin-stage:before{content:"";position:absolute;width:240px;height:150px;left:50%;top:50%;transform:translate(-50%,-50%);background:#fb692d17;filter:blur(42px);border-radius:50%}
-.cf-coin-flight{position:relative;z-index:1;width:100%;height:230px;display:grid;place-items:center}
-.cf-coin-flight.is-flipping{animation:cf-coin-flight 4.65s cubic-bezier(.15,.72,.18,1) both}
-.cf-coin{position:relative;width:156px;height:156px;transform-style:preserve-3d;filter:drop-shadow(0 12px 17px #0009);transition:transform 4.6s cubic-bezier(.11,.76,.12,1)}
+.cf-coin-flight{position:relative;z-index:1;width:100%;height:258px;display:grid;place-items:center}
+.cf-coin-flight.is-flipping{animation:cf-coin-flight 5.4s cubic-bezier(.12,.72,.1,1) both}
+.cf-coin{position:relative;width:184px;height:184px;transform-style:preserve-3d;filter:drop-shadow(0 19px 27px #000b);transition:transform 5.35s cubic-bezier(.08,.78,.1,1)}
 .cf-edge-stack{position:absolute;inset:0;transform-style:preserve-3d}
-.cf-edge-stack i{position:absolute;inset:0;border-radius:50%;border:9px solid #c17c20;background:repeating-linear-gradient(0deg,#e8b34f 0 2px,#a96518 2px 4px);box-shadow:inset 0 0 0 1px #ffe2a1}
-.cf-face{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;backface-visibility:hidden;border:8px solid #f4c76d;box-shadow:inset 0 0 0 2px #fff8,inset 0 -12px 20px #5b270b44,0 0 0 2px #9b5718}
-.cf-face-front{transform:translateZ(9px);background:radial-gradient(circle at 32% 22%,#ffcf82,#f47b32 48%,#a92e13)}
-.cf-face-back{transform:rotateY(180deg) translateZ(9px);background:radial-gradient(circle at 32% 22%,#b0d8ff,#548bd0 48%,#1b356c)}
+.cf-edge-stack i{position:absolute;inset:0;border-radius:50%;border:10px solid #b66c1d;background:repeating-linear-gradient(0deg,#ffe39b 0 1px,#cb8426 1px 2px,#8d4a17 2px 3px);box-shadow:inset 0 0 0 1px #fff0c2,0 1px 0 #6d3511}
+.cf-face{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;backface-visibility:hidden;border:10px solid #f5d083;box-shadow:inset 0 0 0 2px #fff9,inset 0 -16px 25px #5b270b55,0 0 0 2px #9b5718}
+.cf-face-front{transform:translateZ(10.5px);background:radial-gradient(circle at 28% 20%,#fff0c4 0,#ffc46e 17%,#f27b34 49%,#aa3214 83%,#6c2114 100%)}
+.cf-face-back{transform:rotateY(180deg) translateZ(10.5px);background:radial-gradient(circle at 28% 20%,#e2f4ff 0,#9bcfff 18%,#4d84d0 49%,#1b3e83 84%,#102653 100%)}
 .cf-face-inner{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;border-radius:50%;color:#fff7e9}
 .cf-face-inner:before,.cf-face-inner:after{content:"";position:absolute;inset:9px;border:1px solid #fff8;border-radius:50%;pointer-events:none}
 .cf-face-inner:after{inset:15px;border-color:#fff4}
@@ -212,8 +212,8 @@ main{overflow:auto;padding:24px clamp(14px,3vw,34px)}
 .cf-face-inner i{position:absolute;inset:5px;border-radius:50%;border:1px dashed #fff5}
 .cf-coin-shadow{position:absolute;width:140px;height:15px;left:50%;top:calc(50% + 78px);transform:translateX(-50%);border-radius:50%;background:#0009;filter:blur(9px)}
 .cf-coin-flight.is-flipping .cf-coin-shadow{animation:cf-shadow 4.65s ease-in-out both}
-@keyframes cf-coin-flight{0%{transform:translateY(0) rotateZ(0)}14%{transform:translateY(-38px) rotateZ(-9deg)}29%{transform:translateY(-10px) rotateZ(5deg)}48%{transform:translateY(-48px) rotateZ(-4deg)}68%{transform:translateY(-13px) rotateZ(3deg)}82%{transform:translateY(-22px) rotateZ(-2deg)}100%{transform:translateY(0) rotateZ(0)}}
-@keyframes cf-shadow{0%,100%{transform:translateX(-50%) scale(1);opacity:.7}25%,55%{transform:translateX(-50%) scale(.68);opacity:.35}75%{transform:translateX(-50%) scale(.85);opacity:.5}}
+@keyframes cf-coin-flight{0%{transform:translate3d(0,0,0) rotateZ(0) scale(1)}10%{transform:translate3d(-7px,-46px,0) rotateZ(-12deg) scale(1.03)}24%{transform:translate3d(5px,-15px,0) rotateZ(8deg) scale(1.07)}39%{transform:translate3d(-4px,-62px,0) rotateZ(-7deg) scale(1.1)}56%{transform:translate3d(4px,-21px,0) rotateZ(5deg) scale(1.04)}72%{transform:translate3d(-2px,-38px,0) rotateZ(-3deg) scale(1.06)}88%{transform:translate3d(1px,-8px,0) rotateZ(1deg) scale(.99)}100%{transform:translate3d(0,0,0) rotateZ(0) scale(1)}}
+@keyframes cf-shadow{0%,100%{transform:translateX(-50%) scale(1);opacity:.74}16%,43%{transform:translateX(-50%) scale(.58);opacity:.28}62%{transform:translateX(-50%) scale(.7);opacity:.38}82%{transform:translateX(-50%) scale(.9);opacity:.6}}
 .cf-result-slot{display:flex;flex-direction:column;align-items:center;gap:5px;min-height:48px;padding:8px 0 0;text-align:center}
 .cf-result-slot>span{font-size:12px;font-weight:800;color:#dfe6f1}
 .cf-result-slot>small{font-size:10px;color:var(--mut)}
@@ -357,7 +357,9 @@ main{overflow:auto;padding:24px clamp(14px,3vw,34px)}
 .upgrade-stage{max-width:590px;margin:0 auto}.upgrade-stage #dial{display:block;margin-top:12px}
 @keyframes crystalHover{50%{transform:translateY(-6px) rotate(2deg)}}
 @media(max-width:520px){.upgrade-flow{gap:7px;padding:12px 5px}.upgrade-slot{width:42%;padding:9px 4px}.upgrade-crystal{width:98px;height:94px}.upgrade-connector svg{width:25px}}
-</style></head><body>
+.upgrade-stock-count{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px auto 0;padding:9px 14px;max-width:330px;border:1px solid #3a304d;border-radius:10px;background:#181827;color:#bfc1d3;font-size:10px}.upgrade-stock-count b{font-size:14px;color:#e7ceff}
+.inventory-modal{max-width:680px}.owned-inventory-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:9px;margin-top:14px}.owned-inventory-card{padding:10px;background:#151d2a;border:1px solid #2b3547;border-radius:11px;text-align:center}.owned-inventory-card img{width:100%;height:80px;object-fit:contain}.owned-inventory-card b{display:block;font-size:10px;margin-top:5px}.owned-inventory-placeholder{height:80px;display:grid;place-items:center;color:#8593aa}
+.inventory-zero{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;padding:38px 18px 32px;background:#111925;border:1px dashed #354257;border-radius:14px;margin-top:14px}.inventory-zero-icon{display:grid;place-items:center;width:70px;height:70px;border-radius:20px;background:#202a3a;color:#93a9c7}.inventory-zero b{font-size:15px}.inventory-zero span{max-width:380px;color:var(--mut);font-size:11px;line-height:1.5}</style></head><body>
 <div id="login"><div class="panel"><div class="brand" id="lb"></div><p class="mut" style="text-align:center;margin:0 0 16px">Sign in with Roblox. No password, ever.</p>
 <div id="l1" class="row"><input id="ru" placeholder="Roblox username" maxlength="20" style="flex:1"><button class="btn" id="go">Continue</button></div>
 <div id="l2" class="hid"><div class="who" id="who"></div><p class="mut">Paste this code into your Roblox <b>About</b> section, save, then verify:</p><div class="code" id="cd"></div>
@@ -443,7 +445,7 @@ function coin(){
   '<div class="cf-match-main"><div class="cf-match-player">'+avatarFor(S.id,S.user,42)+'<div class="cf-player-copy"><b>'+esc(S.user)+'</b><small>Room creator</small></div><span class="cf-side-pill '+sideClass(r.side)+'">'+sideName(r.side)+'</span></div>'+
   '<div class="cf-versus"><span>VS</span></div>'+
   '<div class="cf-match-player cf-opponent"><div class="cf-random-avatar">?</div><div class="cf-player-copy"><b>Random flip</b><small>Practice outcome</small></div><span class="cf-side-pill neutral">?</span></div></div>'+
-  '<div class="cf-match-bottom"><span>Free practice room · no pets or gems used</span><div class="cf-match-buttons"><button class="btn cf-open-room" data-cf-open="'+esc(r.id)+'">Open room</button><button class="chip cf-cancel-room" data-cf-cancel="'+esc(r.id)+'">Cancel</button></div></div>'+
+  '<div class="cf-match-bottom"><span>Free room · no pets or gems used</span><div class="cf-match-buttons"><button class="btn cf-open-room" data-cf-open="'+esc(r.id)+'">Open room</button><button class="chip cf-cancel-room" data-cf-cancel="'+esc(r.id)+'">Cancel</button></div></div>'+
   '</article>';
  const renderHistory=h=>'<article class="cf-history-row"><div class="cf-history-outcome '+(h.correct?'correct':'miss')+'">'+'<i></i></div><div class="cf-history-main"><b>'+sideName(h.result)+' landed</b><small>You called '+sideName(h.side)+' · '+new Date(h.at).toLocaleString()+'</small></div><span class="cf-history-side '+sideClass(h.result)+'">'+sideName(h.result)+'</span><span class="cf-history-verdict '+(h.correct?'correct':'miss')+'">'+(h.correct?'Correct call':'Missed')+'</span></article>';
  const draw=()=>{
@@ -457,28 +459,28 @@ function coin(){
   let content='';
   if(tab==='open'){
    content=rooms.length?'<div class="cf-match-list">'+rooms.map(renderRoom).join('')+'</div>':
-    '<div class="cf-empty"><div class="cf-empty-coin"><span>H</span><i></i><span>T</span></div><h3>No open practice rooms</h3><p>Create a room, pick Heads or Tails, then flip a coin. Your rooms stay local to this browser.</p><button class="btn" data-cf-empty-create>Create a practice room</button></div>';
+    '<div class="cf-empty"><div class="cf-empty-coin"><span>H</span><i></i><span>T</span></div><h3>No open rooms</h3><p>Create a room, pick Heads or Tails, then flip a coin. Your rooms stay local to this browser.</p><button class="btn" data-cf-empty-create>Create a room</button></div>';
   }else{
    content=history.length?'<div class="cf-history-list">'+history.map(renderHistory).join('')+'</div>':
-    '<div class="cf-empty"><div class="cf-empty-coin"><span>H</span><i></i><span>T</span></div><h3>No coinflip history yet</h3><p>Your completed practice flips will appear here during this session.</p><button class="btn" data-cf-empty-create>Start a practice flip</button></div>';
+    '<div class="cf-empty"><div class="cf-empty-coin"><span>H</span><i></i><span>T</span></div><h3>No coinflip history yet</h3><p>Your completed flips will appear here during this session.</p><button class="btn" data-cf-empty-create>Start a practice flip</button></div>';
   }
   $('#main').innerHTML=
    '<div class="cf-page">'+
-    '<div class="cf-heading"><div><div class="cf-kicker">ROLLFLIP <span></span> PRACTICE MODE</div><h2>Coinflip</h2><p>Create a free room, choose your side and flip. No gems or pets are at risk.</p></div>'+
+    '<div class="cf-heading"><div><div class="cf-kicker">ROLLFLIP <span></span> HEADS OR TAILS</div><h2>Coinflip</h2><p>Create a free room, choose your side and flip. No gems or pets are at risk.</p></div>'+
      '<div class="cf-heading-actions"><button class="chip cf-history-top" id="cf-history-top">History</button><button class="btn cf-create-top" id="cf-create-top">Create</button></div></div>'+
     '<div class="cf-stats">'+
-     '<div class="cf-stat"><span class="cf-stat-icon orange">O</span><div><small>Open practice rooms</small><b>'+state.rooms.length+'</b></div></div>'+
+     '<div class="cf-stat"><span class="cf-stat-icon orange">O</span><div><small>Open rooms</small><b>'+state.rooms.length+'</b></div></div>'+
      '<div class="cf-stat"><span class="cf-stat-icon blue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.5 9A7.5 7.5 0 0 1 18 6.8L20 12"/><path d="M4 12l2 5.2A7.5 7.5 0 0 0 18.5 15"/></svg></span><div><small>Practice flips</small><b>'+state.history.length+'</b></div></div>'+
      '<div class="cf-stat"><span class="cf-stat-icon gold">H/T</span><div><small>Last result</small><b class="cf-last-result">'+(last?sideName(last.result):'—')+'</b></div></div>'+
     '</div>'+
     '<section class="cf-lobby">'+
-     '<div class="cf-lobby-heading"><div><div class="cf-section-kicker">COINFLIP LOBBY</div><h3>'+(tab==='open'?'Open practice rooms':'Recent history')+'</h3><p>'+(tab==='open'?'Your locally created practice rooms, ready when you are.':'Your completed Heads and Tails practice rounds.')+'</p></div>'+
+     '<div class="cf-lobby-heading"><div><div class="cf-section-kicker">COINFLIP LOBBY</div><h3>'+(tab==='open'?'Open rooms':'Recent history')+'</h3><p>'+(tab==='open'?'Your locally created rooms, ready when you are.':'Your completed Heads and Tails practice rounds.')+'</p></div>'+
       '<div class="cf-tab-switch"><button class="cf-tab '+(tab==='open'?'active':'')+'" data-cf-tab="open">Open rooms <span>'+state.rooms.length+'</span></button><button class="cf-tab '+(tab==='history'?'active':'')+'" data-cf-tab="history">History <span>'+state.history.length+'</span></button></div></div>'+
      '<div class="cf-toolbar"><div class="cf-filter-group"><button class="cf-filter '+(filter==='all'?'active':'')+'" data-cf-filter="all">All</button><button class="cf-filter '+(filter==='H'?'active':'')+'" data-cf-filter="H">Heads</button><button class="cf-filter '+(filter==='T'?'active':'')+'" data-cf-filter="T">Tails</button></div>'+
       '<div class="cf-sort-group"><span>Sort</span><button class="cf-sort '+(sort==='newest'?'active':'')+'" data-cf-sort="newest">Newest</button><button class="cf-sort '+(sort==='oldest'?'active':'')+'" data-cf-sort="oldest">Oldest</button></div></div>'+
      content+
     '</section>'+
-    '<div class="cf-footnote"><span class="cf-footnote-dot"></span> Practice mode only. Rooms and history are stored in this browser session; there is no matchmaking, item transfer or balance wagering.</div>'+
+    '<div class="cf-footnote"><span class="cf-footnote-dot"></span> No-stakes mode. Rooms and history are stored in this browser session; there is no matchmaking, item transfer or balance wagering.</div>'+
    '</div>';
   $('#cf-create-top').onclick=openCreate;
   $('#cf-history-top').onclick=()=>{tab='history';draw()};
@@ -486,7 +488,7 @@ function coin(){
   document.querySelectorAll('[data-cf-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.cfFilter;draw()});
   document.querySelectorAll('[data-cf-sort]').forEach(b=>b.onclick=()=>{sort=b.dataset.cfSort;draw()});
   document.querySelectorAll('[data-cf-open]').forEach(b=>b.onclick=()=>openRoom(b.dataset.cfOpen));
-  document.querySelectorAll('[data-cf-cancel]').forEach(b=>b.onclick=()=>{state.rooms=state.rooms.filter(r=>r.id!==b.dataset.cfCancel);draw();toast('Practice room cancelled')});
+  document.querySelectorAll('[data-cf-cancel]').forEach(b=>b.onclick=()=>{state.rooms=state.rooms.filter(r=>r.id!==b.dataset.cfCancel);draw();toast('Coinflip room cancelled')});
   document.querySelectorAll('[data-cf-empty-create]').forEach(b=>b.onclick=openCreate);
  };
  function openCreate(){
@@ -498,8 +500,8 @@ function coin(){
     '<button class="cf-choice-card selected" data-cf-choice="H"><span class="cf-choice-coin heads">H</span><span class="cf-choice-copy"><b>Heads</b><small>Orange side</small></span><span class="cf-choice-check"><i></i></span></button>'+
     '<button class="cf-choice-card" data-cf-choice="T"><span class="cf-choice-coin tails">T</span><span class="cf-choice-copy"><b>Tails</b><small>Blue side</small></span><span class="cf-choice-check">✓</span></button>'+
    '</div>'+
-   '<div class="cf-practice-note"><span class="cf-note-mark">i</span><span>This is a free practice room. No pets, gems or wallet balance are used.</span></div>'+
-   '<div class="cf-modal-actions"><button class="chip" id="cf-create-cancel">Cancel</button><button class="btn" id="cf-confirm-create">Create practice room</button></div>'+
+   '<div class="cf-practice-note"><span class="cf-note-mark">i</span><span>This is a free room. No pets, gems or wallet balance are used.</span></div>'+
+   '<div class="cf-modal-actions"><button class="chip" id="cf-create-cancel">Cancel</button><button class="btn" id="cf-confirm-create">Create room</button></div>'+
   '</section>';
   document.body.appendChild(overlay);
   let choice='H';
@@ -514,12 +516,12 @@ function coin(){
   overlay.querySelector('#cf-confirm-create').onclick=()=>{
    const id='CF-'+Date.now().toString(36).toUpperCase()+'-'+String(rnd(90)+10);
    state.rooms.unshift({id:id,side:choice,createdAt:Date.now()});
-   tab='open';filter='all';sort='newest';close();draw();toast('Practice room created');
+   tab='open';filter='all';sort='newest';close();draw();toast('Coinflip room created');
   };
  }
  function coinMarkup(){
   let edges='';
-  for(let i=0;i<9;i++)edges+='<i style="transform:translateZ('+(i*2-8)+'px)"></i>';
+  for(let i=0;i<19;i++)edges+='<i style="transform:translateZ('+(i*1.1-9.9)+'px)"></i>';
   return '<div class="cf-coin-flight" id="cf-coin-flight"><div class="cf-coin-shadow"></div><div class="cf-coin" id="cf-coin-spin">'+
    '<div class="cf-edge-stack">'+edges+'</div>'+
    '<div class="cf-face cf-face-front"><div class="cf-face-inner"><span class="cf-coin-word">ROLLFLIP</span><b>H</b><small>HEADS</small><i></i></div></div>'+
@@ -550,22 +552,22 @@ function coin(){
    const landed=rnd(2)===0?'H':'T';
    const isTails=Math.abs(Math.round(rotation/180))%2===1;
    const targetTails=landed==='T';
-   rotation+=360*7+(isTails===targetTails?0:180);
+   rotation+=360*11+(isTails===targetTails?0:180);
    const flight=overlay.querySelector('#cf-coin-flight');
    const spin=overlay.querySelector('#cf-coin-spin');
-   spin.style.transform='rotateY('+(rotation-(360*7+(isTails===targetTails?0:180)))+'deg) rotateX(10deg)';
+   spin.style.transform='rotateY('+(rotation-(360*11+(isTails===targetTails?0:180)))+'deg) rotateX(12deg) rotateZ(-8deg)';
    void spin.offsetWidth;
    flight.classList.add('is-flipping');
-   spin.style.transform='rotateY('+rotation+'deg) rotateX(10deg)';
-   await sl(4650);
+   spin.style.transform='rotateY('+rotation+'deg) rotateX(12deg) rotateZ(-8deg)';
+   await sl(5400);
    flight.classList.remove('is-flipping');
    const correct=landed===room.side;
-   recordGame('coinflip',correct,{call:sideName(room.side),landed:sideName(landed),result:landed,animationMs:4650,rotations:7},correct?1:0);
+   recordGame('coinflip',correct,{call:sideName(room.side),landed:sideName(landed),result:landed,animationMs:5400,rotations:11},correct?1:0);
    state.history.unshift({id:room.id,side:room.side,result:landed,correct:correct,at:Date.now()});
    state.rooms=state.rooms.filter(r=>r.id!==room.id);
    log('Coinflip',sideName(landed),'Picked '+sideName(room.side));
    overlay.querySelector('#cf-room-outcome').textContent=sideName(landed);
-   overlay.querySelector('#cf-flip-result').innerHTML='<strong class="'+(correct?'correct':'miss')+'">'+(correct?'Correct call!':'Not this time')+'</strong><small>'+sideName(landed)+' landed. You called '+sideName(room.side)+'. Practice result only.</small>';
+   overlay.querySelector('#cf-flip-result').innerHTML='<strong class="'+(correct?'correct':'miss')+'">'+(correct?'Correct call!':'Not this time')+'</strong><small>'+sideName(landed)+' landed. You called '+sideName(room.side)+'. No-stakes result.</small>';
    overlay.querySelector('#cf-flip-actions').innerHTML='<button class="chip" id="cf-room-done">Back to Coinflip</button><button class="btn" id="cf-room-another">Create another</button>';
    overlay.querySelector('#cf-room-done').onclick=()=>{overlay.remove();draw()};
    overlay.querySelector('#cf-room-another').onclick=()=>{overlay.remove();draw();openCreate()};
@@ -618,13 +620,15 @@ async function up(){
  };
 }
 /* ---- wallet ---- */
-async function wallet(){await loadPets();const o=document.createElement('div');o.className='ov';let type='All';const own=S.inv.map(p=>({...p,type:p.type||(pets.find(x=>x.name===p.name)||{}).type||'Huge'}));
- o.innerHTML=`<section class="md" role="dialog" aria-label="Wallet"><div class="row" style="justify-content:space-between"><div class="row">${avatar(S.user,40)}<div><b>${esc(S.user)}</b><div class="mut" style="font-size:12px">Practice wallet and PS99 collection</div></div></div><button class="chip" id="wc">Close</button></div>
- <div class="st"><div><small>Gem balance</small><b>${fmt(S.bal)}</b></div><div><small>Pets owned</small><b>${own.length}</b></div><div><small>Catalogue size</small><b>${pets.length}</b></div></div>
- <div class="row" style="margin-bottom:12px"><input id="ws" placeholder="Search pets" style="flex:1;min-width:160px">${['All','Huge','Titanic','Gargantuan'].map(t=>`<button class="chip ${t==='All'?'on':''}" data-t="${t}">${t}</button>`).join('')}</div><div class="pg" id="wg" style="max-height:48vh;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))"></div></section>`;
+function wallet(){
+ const own=Array.isArray(S.inv)?S.inv:[];
+ const o=document.createElement('div');o.className='ov';
+ o.innerHTML='<section class="md inventory-modal" role="dialog" aria-label="Inventory"><div class="row" style="justify-content:space-between"><div class="row">'+avatarFor(S.id,S.user,44)+'<div><b>'+esc(S.user)+'</b><div class="mut" style="font-size:12px">Your account inventory</div></div></div><button class="chip" id="wc">Close</button></div>'+
+ '<div class="st"><div><small>Items in inventory</small><b>'+own.length+'</b></div><div><small>Gem balance</small><b>'+fmt(S.bal)+'</b></div><div><small>Account items</small><b>'+own.length+'</b></div></div>'+
+ (own.length?'<div class="owned-inventory-grid">'+own.map(p=>'<div class="owned-inventory-card">'+(p.imageUrl||p.image?'<img src="'+esc(p.imageUrl||p.image)+'" alt="" loading="lazy">':'<div class="owned-inventory-placeholder"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m12 2 9 7-9 13L3 9z"/><path d="M3 9h18"/></svg></div>')+'<b>'+esc(p.name||'Item')+'</b></div>').join('')+'</div>':'<div class="inventory-zero"><div class="inventory-zero-icon"><svg width="42" height="42" viewBox="0 0 48 48" fill="none"><path d="M24 5 42 15v18L24 43 6 33V15L24 5Z" stroke="currentColor" stroke-width="2"/><path d="m6 15 18 10 18-10M24 25v18" stroke="currentColor" stroke-width="2"/></svg></div><b>Your inventory is empty</b><span>0 items owned. The Upgrader has its own owner-restocked game stock.</span></div>')+
+ '</section>';
  document.body.appendChild(o);o.onclick=e=>{if(e.target===o)o.remove()};$('#wc').onclick=()=>o.remove();
- const d=()=>{const q=$('#ws').value.toLowerCase(),r=pets.filter(p=>(type==='All'||p.type===type)&&p.name.toLowerCase().includes(q)).slice(0,150);$('#wg').innerHTML=r.map(p=>`<div class="pc"><img src="${esc(p.imageUrl||'')}" alt="" loading="lazy"><b>${esc(p.name)}</b><small class="mut">${esc(p.type)}</small></div>`).join('')||'<p class="mut">No matching pets.</p>'};
- $('#ws').oninput=d;o.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{type=b.dataset.t;o.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x===b));d()});d()}
+}
 /* ---- chat, profiles and replay dashboard ---- */
 let chatSignature=null;
 function toggleChat(){
