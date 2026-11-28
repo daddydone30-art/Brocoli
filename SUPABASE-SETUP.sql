@@ -1,8 +1,30 @@
--- Run this in Supabase SQL Editor after the original public.users table exists.
--- The server uses a Supabase Secret key only from Enzonic environment variables.
+-- Complete, idempotent RollFlip Supabase schema.
+-- Run in Supabase SQL Editor. The Node server uses SUPABASE_SECRET_KEY
+-- (or SUPABASE_SERVICE_ROLE_KEY) on the server only; never put it in HTML.
+
+create table if not exists public.users (
+  roblox_id text primary key,
+  username text not null,
+  balance numeric not null default 1000,
+  inventory jsonb not null default '[]'::jsonb,
+  banned boolean not null default false,
+  muted boolean not null default false,
+  ban_reason text not null default '',
+  mute_reason text not null default '',
+  created_at timestamptz not null default now(),
+  last_login timestamptz
+);
+
+-- Also upgrades an older users table created by an earlier RollFlip version.
 alter table public.users
+  add column if not exists username text,
+  add column if not exists balance numeric not null default 1000,
+  add column if not exists inventory jsonb not null default '[]'::jsonb,
+  add column if not exists banned boolean not null default false,
+  add column if not exists muted boolean not null default false,
   add column if not exists ban_reason text not null default '',
   add column if not exists mute_reason text not null default '',
+  add column if not exists created_at timestamptz not null default now(),
   add column if not exists last_login timestamptz;
 
 create table if not exists public.audit (
@@ -14,5 +36,6 @@ create table if not exists public.audit (
   details jsonb not null default '{}'::jsonb
 );
 
+alter table public.users enable row level security;
 alter table public.audit enable row level security;
--- No public policies are created. The server-side secret key bypasses RLS.
+-- No public policies are created. The server-side Supabase secret key bypasses RLS.
