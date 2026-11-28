@@ -565,6 +565,27 @@ const diceRoomPath=url.pathname.match(/^\/api\/dice\/rooms\/([A-F0-9]{8})(?:\/(j
     return send(res,200,{taxPercent:Number(saved?.[0]?.tax_percent??rate),ownerBalance:Number(db.users[SITE_OWNER_ID]?.balance)||0});
    }catch(e){console.error('[owner] Tax settings save failed:',e.message);return send(res,503,{error:'Could not save tax settings. Run the latest SUPABASE-SETUP.sql.'})}
   }
+  if(req.method==='POST'&&url.pathname==='/api/admin/upgrader/sync-rap'){
+   try{
+    const [rows,catalog]=await Promise.all([
+     supabase('upgrader_house_stock?select=item_key,item_name,category,value,value_source&category=in.(Gargantuan,Titanic,Huge)'),
+     loadPs99Pets()
+    ]);
+    let updated=0,skipped=0;const changed=[];
+    for(const row of rows||[]){
+     const pet=catalog.find(x=>x.name.toLowerCase()===String(row.item_name).toLowerCase()&&x.type===row.category);
+     if(!pet||!Number.isSafeInteger(Number(pet.rapValue))||Number(pet.rapValue)<1){skipped++;continue}
+     const rap=Number(pet.rapValue);
+     await supabase('upgrader_house_stock?item_key=eq.'+encodeURIComponent(row.item_key),{
+      method:'PATCH',headers:{Prefer:'return=minimal'},
+      body:JSON.stringify({value:rap,value_source:'BIG Games RAP',updated_at:new Date().toISOString()})
+     });
+     updated++;changed.push({name:row.item_name,value:rap});
+    }
+    audit('upgrader_rap_sync','owner','upgrader_house_stock',{updated,skipped});
+    return send(res,200,{updated,skipped,items:changed,source:'BIG Games RAP'});
+   }catch(e){console.error('[owner] RAP stock sync failed:',e.message);return send(res,503,{error:'Could not sync pet stock to official RAP. Check the BIG Games feed and Supabase migration.'})}
+  }
   if(req.method==='GET'&&url.pathname==='/api/admin/upgrader/house-stock'){
    try{
     const rows=await supabase('upgrader_house_stock?select=item_key,item_name,category,value,quantity,image_url,value_source,updated_at&order=updated_at.desc');
