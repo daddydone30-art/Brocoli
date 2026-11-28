@@ -795,6 +795,7 @@ grant execute on function public.rollflip_create_room(text,jsonb,text,text,numer
 grant execute on function public.rollflip_join_room(text,text,text,jsonb,text,numeric,text) to service_role;
 grant execute on function public.rollflip_exit_room(text,text,text) to service_role;
 grant execute on function public.rollflip_settle_room(text,text,text,text,jsonb,jsonb,jsonb) to service_role;
-grant execute on function public.rollflip_upgrader_roll(text,text,text,numeric,numeric,text,text) to service_role;
+revoke all on function public.rollflip_upgrader_roll(text,text,text,numeric,text,numeric,text) from public,anon,authenticated;
+grant execute on function public.rollflip_upgrader_roll(text,text,text,numeric,text,numeric,text) to service_role;
 
 notify pgrst, 'reload schema';
