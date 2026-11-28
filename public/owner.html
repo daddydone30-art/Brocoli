@@ -178,6 +178,14 @@ tr:hover td{background:#ffffff04}
 </div>
 <script>
 'use strict';
+document.addEventListener('keydown',function(event){
+ if(event.key==='Enter'&&event.target&&event.target.id==='owner-password'){
+  event.preventDefault();
+  event.stopPropagation();
+  const button=document.getElementById('owner-login');
+  if(button&&!button.disabled)button.click();
+ }
+},true);
 const $=s=>document.querySelector(s);
 let adminToken='',users=[],audit=[];
 const escapeHtml=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -452,7 +460,7 @@ function setTab(tab){
  ['stock','players','activity'].forEach(name=>$('#section-'+name).classList.toggle('hid',name!==tab));
 }
 $('#owner-login').onclick=login;$('#use-roblox').onclick=login;
-$('#owner-password').onkeydown=e=>{if(e.key==='Enter')login()};
+$('#owner-password').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#owner-login').click()}};
 $('#house-item').onchange=fillHouseItem;
 $('#house-save').onclick=saveHouseStock;
 $('#house-refresh').onclick=()=>refreshHouseStock().catch(e=>showMessage('#app-message',e.message,true));
