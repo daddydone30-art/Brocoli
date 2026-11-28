@@ -7,7 +7,7 @@ const OWNER_PASSWORD=process.env.OWNER_PASSWORD||'';
 const SUPABASE_URL=(process.env.SUPABASE_URL||'').replace(/\/$/,'');
 const SUPABASE_KEY=process.env.SUPABASE_SECRET_KEY||process.env.SUPABASE_SERVICE_ROLE_KEY||'';
 const sessions=new Map(),adminSessions=new Map();
-let chatMessages=[],chatSequence=0,chatRate=new Map();
+let chatMessages=[],chatSequence=0,chatRate=new Map(),gameRecords=[];
 let db={users:{},audit:[]};
 let dbReady=false, dbInitError='';
 async function supabase(pathname,options={}){
@@ -80,14 +80,65 @@ async function api(req,res,url){
   u.username=username;u.lastLogin=new Date().toISOString();try{await persistUser(u)}catch(e){console.error('[supabase] User save failed:',e.message);return send(res,503,{error:'Could not save your account. Please try again.'})}console.log('[register] user saved', {userId,elapsedMs:Date.now()-startedAt});if(u.banned)return send(res,403,{banned:true,banReason:u.banReason,error:'This account is banned'});
   const token=crypto.randomBytes(32).toString('hex');sessions.set(token,userId);return send(res,200,{token,balance:u.balance,inventory:u.inventory});
  }
+ const profileMatch=url.pathname.match(new RegExp('^/api/profile/([0-9]{1,20})$'));
+ if(profileMatch&&req.method==='GET'){
+  const viewer=userFor(req);if(!viewer)return send(res,401,{error:'Sign in to view player profiles'});
+  const targetId=profileMatch[1],target=db.users[targetId];if(!target)return send(res,404,{error:'Player not found'});
+  let rows=[],persistent=true;
+  try{
+   rows=await supabase('game_history?select=id,game,result,score,replay,created_at&roblox_id=eq.'+encodeURIComponent(targetId)+'&order=created_at.desc&limit=60')||[];
+  }catch(e){
+   persistent=false;rows=gameRecords.filter(x=>String(x.robloxId)===targetId).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)).slice(0,60);
+   console.warn('[profile] game_history unavailable; using live-process history:',e.message);
+  }
+  const games=rows.map(x=>({id:x.id,game:x.game,result:x.result,score:Number(x.score)||0,replay:x.replay||{},at:x.created_at||x.createdAt}));
+  const wins=games.filter(x=>x.result==='win').length,losses=games.filter(x=>x.result==='loss').length;
+  let run=0,bestStreak=0;for(const g of games.slice().reverse()){if(g.result==='win'){run++;bestStreak=Math.max(bestStreak,run)}else run=0}
+  return send(res,200,{profile:{robloxId:targetId,username:target.username,createdAt:target.createdAt||null},stats:{played:wins+losses,wins,losses,winRate:wins+losses?Math.round(wins/(wins+losses)*100):0,bestStreak},games,persistent});
+ }
+ if(req.method==='POST'&&url.pathname==='/api/games/result'){
+  const u=userFor(req);if(!u)return send(res,401,{error:'Sign in to save game results'});
+  const b=await body(req),game=String(b.game||''),result=b.won===true?'win':'loss';
+  if(!['coinflip','dice','upgrader'].includes(game))return send(res,400,{error:'Unsupported game type'});
+  const score=Number(b.score)||0;if(!Number.isFinite(score)||score<0||score>100000)return send(res,400,{error:'Invalid result score'});
+  const replay=b.replay&&typeof b.replay==='object'&&!Array.isArray(b.replay)?b.replay:{};
+  if(JSON.stringify(replay).length>12000)return send(res,413,{error:'Replay data is too large'});
+  const row={robloxId:String(u.id),username:u.username,game,result,score,replay,createdAt:new Date().toISOString()};
+  try{
+   const saved=await supabase('game_history',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({roblox_id:row.robloxId,username:row.username,game:row.game,result:row.result,score:row.score,replay:row.replay})});
+   row.id=saved?.[0]?.id||null;row.createdAt=saved?.[0]?.created_at||row.createdAt;
+   return send(res,201,{saved:true,persistent:true,game:{id:row.id,game:row.game,result:row.result,score:row.score,replay:row.replay,at:row.createdAt}});
+  }catch(e){
+   row.id='session-'+Date.now()+'-'+crypto.randomBytes(3).toString('hex');gameRecords.push(row);if(gameRecords.length>1000)gameRecords=gameRecords.slice(-1000);
+   console.warn('[games] game_history unavailable; keeping this result for current server session:',e.message);
+   return send(res,201,{saved:true,persistent:false,game:{id:row.id,game:row.game,result:row.result,score:row.score,replay:row.replay,at:row.createdAt}});
+  }
+ }
  if(url.pathname==='/api/chat'){
   const u=userFor(req);if(!u)return send(res,401,{error:'Sign in to use chat'});
-  if(req.method==='GET')return send(res,200,{messages:chatMessages.slice(-80)});
+  if(req.method==='GET'){
+   try{
+    const rows=await supabase('chat_messages?select=id,roblox_id,username,message,created_at&order=created_at.desc&limit=80')||[];
+    return send(res,200,{persistent:true,messages:rows.reverse().map(x=>({id:x.id,robloxId:x.roblox_id,username:x.username,text:x.message,at:x.created_at}))});
+   }catch(e){
+    console.warn('[chat] chat_messages table unavailable; showing live-process messages:',e.message);
+    return send(res,200,{persistent:false,messages:chatMessages.slice(-80)});
+   }
+  }
   if(req.method==='POST'){
    if(u.muted)return send(res,403,{error:u.muteReason||'You are muted'});
    const now=Date.now(),last=chatRate.get(String(u.id))||0;if(now-last<1500)return send(res,429,{error:'Please wait before sending another message'});
    const b=await body(req),text=String(b.text||'').trim();if(!text||text.length>240)return send(res,400,{error:'Message must be 1–240 characters'});
-   chatRate.set(String(u.id),now);const msg={id:++chatSequence,username:u.username,text,at:new Date().toISOString()};chatMessages.push(msg);if(chatMessages.length>200)chatMessages=chatMessages.slice(-200);return send(res,201,{message:msg});
+   chatRate.set(String(u.id),now);
+   try{
+    const saved=await supabase('chat_messages',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({roblox_id:String(u.id),username:u.username,message:text})});
+    const row=saved?.[0]||{};const msg={id:row.id||++chatSequence,robloxId:String(u.id),username:u.username,text,at:row.created_at||new Date().toISOString()};
+    return send(res,201,{persistent:true,message:msg});
+   }catch(e){
+    console.warn('[chat] chat_messages table unavailable; retaining message in current process:',e.message);
+    const msg={id:++chatSequence,robloxId:String(u.id),username:u.username,text,at:new Date().toISOString()};chatMessages.push(msg);if(chatMessages.length>200)chatMessages=chatMessages.slice(-200);
+    return send(res,201,{persistent:false,message:msg});
+   }
   }
  }
  if(req.method==='POST'&&url.pathname==='/api/me/logout'){sessions.delete(bearer(req));return send(res,200,{ok:true})}
