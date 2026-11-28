@@ -144,6 +144,19 @@ tr:hover td{background:#ffffff04}
      </div>
     </div>
    </div>
+   <div class="panel" id="upgrader-dial-position-panel">
+    <div class="eyebrow">UPGRADER DISPLAY</div><h2>Win zone position</h2>
+    <p>Move the yellow win segment around the dial. Its size and the actual win odds do not change.</p>
+    <div class="stock-view" style="margin-top:16px">
+     <div>
+      <label for="dial-position">Position around the dial</label>
+      <div class="form-row"><input id="dial-position" type="range" min="0" max="359" step="1" value="0" style="width:100%;padding:0"><strong id="dial-position-value" style="min-width:54px;text-align:right">0°</strong></div>
+      <div class="helper">0° = top · 90° = right · 180° = bottom · 270° = left. Moves clockwise.</div>
+      <div style="margin-top:14px"><button class="btn" id="dial-position-save">Save win-zone position</button></div>
+     </div>
+     <div class="note">This is only the visual landing position. The server still rolls the result, and the 66% maximum win chance stays unchanged.</div>
+    </div>
+   </div>
    <div class="panel">
     <div class="toolbar"><div><div class="eyebrow">TAX HISTORY</div><h2>Recent win splits</h2><p>Recorded in the same database transaction as each successful prize.</p></div><button class="ghost" id="tax-refresh">Refresh tax history</button></div>
     <div class="table-wrap"><table><thead><tr><th>Player</th><th>Prize</th><th>Gross value</th><th>Tax rate</th><th>Owner share</th><th>Player net</th><th>Time</th></tr></thead><tbody id="tax-events-body"><tr><td colspan="7" class="empty">Loading tax history…</td></tr></tbody></table></div>
@@ -256,6 +269,28 @@ async function refreshTaxSettings(){
  $('#tax-owner-balance').textContent=Number(data.ownerBalance||0).toLocaleString();
  $('#tax-owner-status').textContent=data.ownerAccountReady?'Tax recipient ready · Roblox ID '+data.ownerId:'Register the owner Roblox account (ID '+data.ownerId+') on the main site before enabling a tax above 0%.';
  $('#tax-events-body').innerHTML=(data.events||[]).map(x=>'<tr><td>'+escapeHtml(x.player_username)+'<div class="subid">'+escapeHtml(x.player_roblox_id)+'</div></td><td>'+escapeHtml(x.target_category+' · '+x.target_name)+'</td><td>'+Number(x.gross_value).toLocaleString()+'</td><td>'+Number(x.tax_percent).toFixed(2)+'%</td><td>'+Number(x.tax_amount).toLocaleString()+'</td><td>'+Number(x.net_value).toLocaleString()+'</td><td>'+new Date(x.created_at).toLocaleString()+'</td></tr>').join('')||'<tr><td colspan="7" class="empty">No successful Upgrader wins recorded yet.</td></tr>';
+}
+function dialPositionLabel(value){
+ const n=Math.max(0,Math.min(359,Math.round(Number(value)||0)));
+ const direction=n===0?' · top':n===90?' · right':n===180?' · bottom':n===270?' · left':'';
+ $('#dial-position-value').textContent=n+'°'+direction;
+}
+async function refreshDialPosition(){
+ const data=await request('/api/admin/upgrader/dial-position');
+ $('#dial-position').value=Number(data.offsetDegrees)||0;
+ dialPositionLabel($('#dial-position').value);
+}
+async function saveDialPosition(){
+ const offset=Number($('#dial-position').value);
+ if(!Number.isInteger(offset)||offset<0||offset>359){showMessage('#app-message','Choose a position from 0° to 359°.',true);return}
+ const button=$('#dial-position-save');button.disabled=true;
+ try{
+  const data=await request('/api/admin/upgrader/dial-position',{method:'POST',body:JSON.stringify({offsetDegrees:offset})});
+  $('#dial-position').value=Number(data.offsetDegrees)||0;dialPositionLabel($('#dial-position').value);
+  showMessage('#app-message','Saved win-zone position at '+Number(data.offsetDegrees||0)+'°. The segment size and odds are unchanged.');
+  await loadAudit();
+ }catch(e){showMessage('#app-message',e.message,true)}
+ finally{button.disabled=false}
 }
 async function saveTaxSettings(){
  const rate=Number($('#tax-percent').value);
@@ -381,7 +416,7 @@ function renderAudit(){
  $('#audit-body').innerHTML=audit.map(x=>'<tr><td>'+new Date(x.at).toLocaleString()+'</td><td>'+escapeHtml(x.action)+'</td><td>'+escapeHtml(x.target)+'</td><td>'+escapeHtml(JSON.stringify(x.details||{}))+'</td></tr>').join('')||'<tr><td colspan="4" class="empty">No audit activity yet.</td></tr>';
 }
 async function refreshAll(){
- try{await Promise.all([refreshHouseStock(),refreshTaxSettings(),loadPlayers()])}
+ try{await Promise.all([refreshHouseStock(),refreshTaxSettings(),refreshDialPosition(),loadPlayers()])}
  catch(e){showMessage('#app-message',e.message,true)}
 }
 function setTab(tab){
@@ -404,6 +439,8 @@ $('#house-sync-rap').onclick=async()=>{
  finally{button.disabled=false}
 };
 $('#tax-save').onclick=saveTaxSettings;
+$('#dial-position').oninput=()=>dialPositionLabel($('#dial-position').value);
+$('#dial-position-save').onclick=saveDialPosition;
 $('#tax-refresh').onclick=()=>refreshTaxSettings().catch(e=>showMessage('#app-message',e.message,true));
 $('#player-search').oninput=renderPlayers;
 $('#clear-all').onclick=clearAll;
