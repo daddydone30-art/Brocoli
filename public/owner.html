@@ -246,7 +246,7 @@ async function saveTaxSettings(){
  catch(e){showMessage('#app-message',e.message,true)}
  finally{button.disabled=false}
 }
-function renderPlayers(){function renderPlayers(){
+function renderPlayers(){
  const q=$('#player-search').value.trim().toLowerCase();
  const filtered=users.filter(u=>String(u.username||'').toLowerCase().includes(q)||String(u.id||'').includes(q));
  $('#player-count').textContent=filtered.length+' players';
