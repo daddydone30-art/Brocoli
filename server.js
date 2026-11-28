@@ -7,7 +7,7 @@ const OWNER_PASSWORD=process.env.OWNER_PASSWORD||'';
 const SUPABASE_URL=(process.env.SUPABASE_URL||'').replace(/\/$/,'');
 const SUPABASE_KEY=process.env.SUPABASE_SECRET_KEY||process.env.SUPABASE_SERVICE_ROLE_KEY||'';
 const sessions=new Map(),adminSessions=new Map();
-let chatMessages=[],chatSequence=0,chatRate=new Map(),gameRecords=[];
+let chatMessages=[],chatSequence=0,chatRate=new Map(),gameRecords=[],avatarCache=new Map();
 let db={users:{},audit:[]};
 let dbReady=false, dbInitError='';
 async function supabase(pathname,options={}){
@@ -47,6 +47,29 @@ async function loadPs99Pets(){
  return result;
 }
 async function api(req,res,url){
+ const avatarMatch=url.pathname.match(new RegExp('^/api/avatar-headshot/([0-9]{1,20})$'));
+ if(req.method==='GET'&&avatarMatch){
+  const userId=avatarMatch[1],cached=avatarCache.get(userId);
+  if(cached&&Date.now()-cached.at<12*60*60*1000){res.writeHead(200,{'Content-Type':cached.type,'Cache-Control':'public, max-age=43200'});return res.end(cached.bytes)}
+  try{
+   const meta=await fetch('https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds='+encodeURIComponent(userId)+'&size=150x150&format=Png&isCircular=true',{headers:{Accept:'application/json'},signal:AbortSignal.timeout(12000)});
+   if(!meta.ok)throw new Error('Roblox thumbnail service returned HTTP '+meta.status);
+   const data=await meta.json(),imageUrl=data?.data?.[0]?.imageUrl;
+   if(!imageUrl) return send(res,404,{error:'Roblox avatar is not available'});
+   const parsedImageUrl=new URL(imageUrl);
+   if(parsedImageUrl.protocol!=='https:'||!(parsedImageUrl.hostname==='rbxcdn.com'||parsedImageUrl.hostname.endsWith('.rbxcdn.com')))throw new Error('Unexpected Roblox thumbnail host');
+   const imageResponse=await fetch(parsedImageUrl,{signal:AbortSignal.timeout(12000)});
+   if(!imageResponse.ok)throw new Error('Roblox avatar image could not be loaded');
+   const type=imageResponse.headers.get('content-type')||'image/png';
+   if(!type.startsWith('image/'))throw new Error('Roblox thumbnail response was not an image');
+   const bytes=Buffer.from(await imageResponse.arrayBuffer());
+   if(bytes.length>2*1024*1024)throw new Error('Roblox avatar image is too large');
+   avatarCache.set(userId,{at:Date.now(),type,bytes});
+   if(avatarCache.size>300)avatarCache.delete(avatarCache.keys().next().value);
+   res.writeHead(200,{'Content-Type':type,'Cache-Control':'public, max-age=43200','X-Content-Type-Options':'nosniff'});
+   return res.end(bytes);
+  }catch(e){console.warn('[avatar] Thumbnail fetch failed for',userId,e.message);return send(res,502,{error:'Could not load Roblox avatar'})}
+ }
  if(req.method==='GET'&&url.pathname==='/api/pets'){
   try{return send(res,200,{pets:await loadPs99Pets(),source:'BIG Games public PS99 database'})}
   catch(e){console.error('[pets] Catalogue load failed:',e.message);return send(res,502,{error:'Could not load the PS99 pet catalogue right now'})}
