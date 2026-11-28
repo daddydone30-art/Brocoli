@@ -360,7 +360,7 @@ const diceRoomPath=url.pathname.match(/^\/api\/dice\/rooms\/([A-F0-9]{8})(?:\/(j
    const targetValue=Number(target.value),ratio=targetValue/startValue;
    if(!(targetValue>startValue))return send(res,400,{error:'The target must be worth more than the starting item.'});
    if(target.category==='Huge'&&ratio<1.6)return send(res,400,{error:'Huge targets require at least a 1.6× value jump, keeping win odds at 60% or lower.'});
-   const chance=Math.min(95,95/ratio);
+   const chance=Math.min(66,95/ratio);
    const rollId=crypto.randomUUID();
    const raw=await supabase('rpc/rollflip_upgrader_roll',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({
     p_player_id:String(u.id),p_start_kind:startKind,p_start_item_id:startItemId,p_start_gems:startGems,
