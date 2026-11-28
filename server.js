@@ -48,6 +48,24 @@ function body(req){return new Promise((resolve,reject)=>{let raw='';req.on('data
 function bearer(req){return (req.headers.authorization||'').replace(/^Bearer\s+/i,'')}
 function audit(action,by,target,details={}){const entry={at:new Date().toISOString(),action,by,target,details};db.audit.unshift(entry);db.audit=db.audit.slice(0,500);supabase('audit',{method:'POST',body:JSON.stringify(entry)}).catch(e=>console.error('[supabase] Audit write failed:',e.message))}
 function userFor(req){const id=sessions.get(bearer(req));return id&&db.users[id]}
+function syncRpcPayload(payload){
+ const updates=[...(payload?.user?[payload.user]:[]),...(Array.isArray(payload?.user_updates)?payload.user_updates:[])];
+ for(const row of updates){
+  const id=String(row?.roblox_id||row?.id||'');const user=db.users[id];if(!id||!user)continue;
+  if(row.balance!==undefined)user.balance=Number(row.balance)||0;
+  if(Array.isArray(row.inventory))user.inventory=row.inventory;
+ }
+}
+function rpcErrorMessage(error,fallback){
+ const raw=String(error?.message||error||'');
+ const pos=raw.indexOf(': ');
+ if(pos>=0){try{const parsed=JSON.parse(raw.slice(pos+2));if(parsed.message)return String(parsed.message)}catch{}}
+ return fallback;
+}
+function inventoryItemValue(item){
+ const n=Number(item?.val??item?.value);
+ return Number.isFinite(n)&&n>0?n:0;
+}
 function adminFor(req){return adminSessions.has(bearer(req))}
 let petCatalogCache={at:0,pets:null};
 async function loadPs99Pets(){
@@ -119,91 +137,84 @@ async function api(req,res,url){
 
  
   const coinRoomPath=url.pathname.match(/^\/api\/coinflip\/rooms\/([A-F0-9]{8})(?:\/(join|flip|cancel|leave))?$/);
-  if(req.method==='GET'&&url.pathname==='/api/coinflip/rooms'){
-   const u=userFor(req);if(!u)return send(res,401,{error:'Sign in to browse Coinflip rooms'});
+ if(req.method==='GET'&&url.pathname==='/api/coinflip/rooms'){
+  const u=userFor(req);if(!u)return send(res,401,{error:'Sign in to browse Coinflip rooms'});
+  try{
+   const rows=await supabase('coinflip_rooms?select=*&status=in.(waiting,active,finished)&order=created_at.desc&limit=100')||[];
+   const visible=rows.map(x=>({...x,players:x.players||[]}));
+   const own=visible.filter(x=>x.players.some(p=>String(p.robloxId)===String(u.id)));
+   const current=own.find(x=>x.status==='waiting'||x.status==='active')||own.find(x=>x.status==='finished')||null;
+   return send(res,200,{rooms:visible.filter(x=>x.status==='waiting'),active:current});
+  }catch(e){console.error('[coinflip] room list failed:',e.message);return send(res,503,{error:'Coinflip rooms are unavailable: '+coinflipSupabaseHint(e)})}
+ }
+ if(req.method==='POST'&&url.pathname==='/api/coinflip/rooms'){
+  const u=userFor(req);if(!u)return send(res,401,{error:'Sign in to create a Coinflip room'});
+  const b=await body(req),side=String(b.side||''),stakeKind=String(b.stakeKind||''),stakeAmount=Number(b.stakeAmount)||0,stakeItemId=String(b.stakeItemId||'');
+  if(!['H','T'].includes(side))return send(res,400,{error:'Choose Heads or Tails'});
+  if(stakeKind==='gems'&&(!Number.isSafeInteger(stakeAmount)||stakeAmount<1||stakeAmount>u.balance))return send(res,400,{error:'Choose a gem stake you can afford'});
+  if(stakeKind==='pet'&&!u.inventory.some(x=>String(x.id)===stakeItemId))return send(res,400,{error:'Choose a pet from your inventory'});
+  if(!['gems','pet'].includes(stakeKind))return send(res,400,{error:'Choose Gems or Pet as your stake'});
+  let showcase=null;if(stakeKind==='pet'){try{showcase=showcaseFromInventory(u,stakeItemId)}catch(e){return send(res,400,{error:e.message})}}
+  const code=crypto.randomBytes(4).toString('hex').toUpperCase(),now=new Date().toISOString();
+  const row={code,host_roblox_id:String(u.id),host_username:u.username,players:[{robloxId:String(u.id),username:u.username,side,showcase}],status:'waiting',result:null,winner_roblox_id:null,created_at:now,updated_at:now};
+  try{
+   const raw=await supabase('rpc/rollflip_create_room',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({p_game:'coinflip',p_room:row,p_user_id:String(u.id),p_stake_kind:stakeKind,p_stake_amount:stakeAmount,p_stake_item_id:stakeItemId})});
+   const result=Array.isArray(raw)?raw[0]:raw;syncRpcPayload(result);return send(res,201,{room:result.room});
+  }catch(e){return send(res,400,{error:rpcErrorMessage(e,'Could not create room. Check the latest Supabase setup SQL.')})}
+ }
+ if(coinRoomPath){
+  const u=userFor(req);if(!u)return send(res,401,{error:'Sign in to open this Coinflip room'});
+  const code=coinRoomPath[1],action=coinRoomPath[2]||'view';let room;
+  try{const rows=await supabase('coinflip_rooms?select=*&code=eq.'+code+'&limit=1');room=rows?.[0]}
+  catch(e){console.error('[coinflip] room read failed:',e.message);return send(res,503,{error:'Coinflip rooms are unavailable: '+coinflipSupabaseHint(e)})}
+  if(!room)return send(res,404,{error:'Coinflip room not found'});
+  room.players=room.players||[];const myIndex=room.players.findIndex(p=>String(p.robloxId)===String(u.id));
+  if(action==='view'){
+   if(myIndex<0)return send(res,403,{error:'Join this room to view it'});
+   return send(res,200,{room});
+  }
+  if(action==='join'&&req.method==='POST'){
+   const b=await body(req),stakeKind=String(b.stakeKind||''),stakeAmount=Number(b.stakeAmount)||0,stakeItemId=String(b.stakeItemId||'');
+   if(!['gems','pet'].includes(stakeKind))return send(res,400,{error:'Choose Gems or Pet as your stake'});
+   if(stakeKind==='gems'&&(!Number.isSafeInteger(stakeAmount)||stakeAmount<1||stakeAmount>u.balance))return send(res,400,{error:'Choose a gem stake you can afford'});
+   if(stakeKind==='pet'&&!u.inventory.some(x=>String(x.id)===stakeItemId))return send(res,400,{error:'Choose a pet from your inventory'});
+   let showcase=null;if(stakeKind==='pet'){try{showcase=showcaseFromInventory(u,stakeItemId)}catch(e){return send(res,400,{error:e.message})}}
+   const hostSide=room.players[0].side,side=hostSide==='H'?'T':'H';
+   const player={robloxId:String(u.id),username:u.username,side,showcase};
    try{
-    const rows=await supabase('coinflip_rooms?select=*&status=in.(waiting,active,finished)&order=created_at.desc&limit=100')||[];
-    const visible=rows.map(x=>({...x,players:x.players||[]}));
-    const own=visible.filter(x=>x.players.some(p=>String(p.robloxId)===String(u.id)));
-    const current=own.find(x=>x.status==='waiting'||x.status==='active')||own.find(x=>x.status==='finished')||null;
-    return send(res,200,{rooms:visible.filter(x=>x.status==='waiting'),active:current});
-   }catch(e){console.error('[coinflip] room list failed:',e.message);return send(res,503,{error:'Coinflip rooms are unavailable: '+coinflipSupabaseHint(e)})}
+    const raw=await supabase('rpc/rollflip_join_room',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({p_game:'coinflip',p_code:code,p_user_id:String(u.id),p_player:player,p_stake_kind:stakeKind,p_stake_amount:stakeAmount,p_stake_item_id:stakeItemId})});
+    const result=Array.isArray(raw)?raw[0]:raw;syncRpcPayload(result);return send(res,200,{room:result.room});
+   }catch(e){return send(res,409,{error:rpcErrorMessage(e,'Could not join this room')})}
   }
-  if(req.method==='POST'&&url.pathname==='/api/coinflip/rooms'){
-   const u=userFor(req);if(!u)return send(res,401,{error:'Sign in to create a Coinflip room'});
-   const b=await body(req),side=String(b.side||'');
-   if(!['H','T'].includes(side))return send(res,400,{error:'Choose Heads or Tails'});
-   let showcase;try{showcase=showcaseFromInventory(u,b.showcaseId)}catch(e){return send(res,400,{error:e.message})}
-   const code=crypto.randomBytes(4).toString('hex').toUpperCase(),now=new Date().toISOString();
-   const row={code,host_roblox_id:String(u.id),host_username:u.username,players:[{robloxId:String(u.id),username:u.username,side,showcase}],status:'waiting',result:null,winner_roblox_id:null,created_at:now,updated_at:now};
-   try{const saved=await supabase('coinflip_rooms',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(row)});return send(res,201,{room:saved?.[0]||row})}
-   catch(e){console.error('[coinflip] create failed:',e.message);return send(res,503,{error:'Could not create room. Check the Coinflip database setup.'})}
+  if((action==='cancel'||action==='leave')&&req.method==='POST'){
+   try{
+    const raw=await supabase('rpc/rollflip_exit_room',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({p_game:'coinflip',p_code:code,p_user_id:String(u.id)})});
+    const result=Array.isArray(raw)?raw[0]:raw;syncRpcPayload(result);return send(res,200,result.cancelled?{ok:true}:{room:result.room});
+   }catch(e){return send(res,409,{error:rpcErrorMessage(e,'Could not cancel or leave this room')})}
   }
-  if(coinRoomPath){
-   const u=userFor(req);if(!u)return send(res,401,{error:'Sign in to open this Coinflip room'});
-   const code=coinRoomPath[1],action=coinRoomPath[2]||'view';let room;
-   try{const rows=await supabase('coinflip_rooms?select=*&code=eq.'+code+'&limit=1');room=rows?.[0]}
-   catch(e){console.error('[coinflip] room read failed:',e.message);return send(res,503,{error:'Coinflip rooms are unavailable: '+coinflipSupabaseHint(e)})}
-   if(!room)return send(res,404,{error:'Coinflip room not found'});
-   room.players=room.players||[];
-   const myIndex=room.players.findIndex(p=>String(p.robloxId)===String(u.id));
-   if(action==='view'){
-    if(myIndex<0)return send(res,403,{error:'Join this room to view it'});
-    return send(res,200,{room});
-   }
-   if(action==='join'&&req.method==='POST'){
-    if(myIndex>=0)return send(res,200,{room});
-    if(room.status!=='waiting')return send(res,409,{error:'This room is no longer waiting'});
-    if(room.players.length>=2)return send(res,409,{error:'This room is full'});
-    const b=await body(req);let showcase;
-    try{showcase=showcaseFromInventory(u,b.showcaseId)}catch(e){return send(res,400,{error:e.message})}
-    const hostSide=room.players[0].side,side=hostSide==='H'?'T':'H';
-    const players=room.players.concat([{robloxId:String(u.id),username:u.username,side,showcase}]),now=new Date().toISOString();
-    try{
-     const changed=await supabase('coinflip_rooms?code=eq.'+code+'&status=eq.waiting&updated_at=eq.'+encodeURIComponent(room.updated_at),{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({players,status:'active',updated_at:now})});
-     if(!changed?.length)return send(res,409,{error:'Another player joined at the same time. Refresh the lobby.'});
-     return send(res,200,{room:changed[0]});
-    }catch(e){console.error('[coinflip] join failed:',e.message);return send(res,503,{error:'Could not join this room'})}
-   }
-   if(action==='cancel'&&req.method==='POST'){
-    if(String(room.host_roblox_id)!==String(u.id))return send(res,403,{error:'Only the room creator can cancel it'});
-    if(room.status!=='waiting')return send(res,409,{error:'Only waiting rooms can be cancelled'});
-    try{await supabase('coinflip_rooms?code=eq.'+code+'&status=eq.waiting',{method:'DELETE'});return send(res,200,{ok:true})}
-    catch(e){return send(res,503,{error:'Could not cancel this room'})}
-   }
-   if(action==='leave'&&req.method==='POST'){
-    if(myIndex<0)return send(res,404,{error:'You are not in this room'});
-    if(String(room.host_roblox_id)===String(u.id))return send(res,403,{error:'The room creator must cancel the waiting room'});
-    if(room.status!=='waiting')return send(res,409,{error:'You cannot leave after the match starts'});
-    const players=room.players.filter((p,i)=>i!==myIndex),now=new Date().toISOString();
-    try{
-     const changed=await supabase('coinflip_rooms?code=eq.'+code+'&status=eq.waiting&updated_at=eq.'+encodeURIComponent(room.updated_at),{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({players,updated_at:now})});
-     if(!changed?.length)return send(res,409,{error:'Room changed. Refresh and try again'});
-     return send(res,200,{room:changed[0]});
-    }catch(e){return send(res,503,{error:'Could not leave this room'})}
-   }
-   if(action==='flip'&&req.method==='POST'){
-    if(String(room.host_roblox_id)!==String(u.id))return send(res,403,{error:'Only the room creator can flip'});
-    if(room.status!=='active')return send(res,409,{error:'Waiting for another player to join'});
-    const result=crypto.randomInt(0,2)===0?'H':'T';
-    const winner=room.players.find(p=>p.side===result),now=new Date().toISOString();
-    const replay={players:room.players.map(p=>({username:p.username,side:p.side,showcase:p.showcase||null})),result,winner:winner?.username||null};
-    const winIndex=room.players.findIndex(p=>p.robloxId===winner?.robloxId);
-    try{
-     const changed=await supabase('coinflip_rooms?code=eq.'+code+'&status=eq.active&updated_at=eq.'+encodeURIComponent(room.updated_at),{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({status:'finished',result,winner_roblox_id:winner?.robloxId||null,updated_at:now})});
-     if(!changed?.length)return send(res,409,{error:'Room changed. Refresh before flipping again.'});
-     const historyRows=room.players.map((p,i)=>({roblox_id:p.robloxId,username:p.username,game:'coinflip',result:i===winIndex?'win':'loss',score:i===winIndex?1:0,replay}));
-     try{await supabase('game_history',{method:'POST',body:JSON.stringify(historyRows)})}catch(e){console.warn('[coinflip] Could not save game history:',e.message)}
-     return send(res,200,{room:changed[0]});
-    }catch(e){console.error('[coinflip] flip failed:',e.message);return send(res,503,{error:'Could not save this Coinflip result'})}
-   }
-   return send(res,405,{error:'Unsupported Coinflip room action'});
+  if(action==='flip'&&req.method==='POST'){
+   if(String(room.host_roblox_id)!==String(u.id))return send(res,403,{error:'Only the room creator can flip'});
+   if(room.status!=='active')return send(res,409,{error:'Waiting for another player to join'});
+   const result=crypto.randomInt(0,2)===0?'H':'T';
+   const winner=room.players.find(p=>p.side===result);if(!winner)return send(res,503,{error:'The winning player could not be identified'});
+   try{
+    const raw=await supabase('rpc/rollflip_settle_room',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({p_game:'coinflip',p_code:code,p_winner_id:String(winner.robloxId),p_result:result,p_players:null,p_rounds:null,p_scores:null})});
+    const settled=Array.isArray(raw)?raw[0]:raw;syncRpcPayload(settled);
+    const replay={players:room.players.map(p=>({username:p.username,side:p.side,showcase:p.showcase||null})),result,winner:winner.username,settlement:settled.settlement};
+    const winIndex=room.players.findIndex(p=>String(p.robloxId)===String(winner.robloxId));
+    const historyRows=room.players.map((p,i)=>({roblox_id:p.robloxId,username:p.username,game:'coinflip',result:i===winIndex?'win':'loss',score:i===winIndex?1:0,replay}));
+    try{await supabase('game_history',{method:'POST',body:JSON.stringify(historyRows)})}catch(e){console.warn('[coinflip] Could not save game history:',e.message)}
+    return send(res,200,{room:settled.room,settlement:settled.settlement});
+   }catch(e){console.error('[coinflip] settle failed:',e.message);return send(res,409,{error:rpcErrorMessage(e,'Could not settle this Coinflip')})}
   }
+  return send(res,405,{error:'Unsupported Coinflip room action'});
+ }
+
 const diceRoomPath=url.pathname.match(/^\/api\/dice\/rooms\/([A-F0-9]{8})(?:\/(join|roll|cancel|leave))?$/);
  if(req.method==='GET'&&url.pathname==='/api/dice/rooms'){
   const u=userFor(req);if(!u)return send(res,401,{error:'Sign in to browse Dice rooms'});
   try{
-   const rows=await supabase('dice_rooms?select=code,host_roblox_id,host_username,mode,color_count,goal,players,status,rounds,scores,created_at,updated_at&status=in.(waiting,active)&order=created_at.desc&limit=100')||[];
+   const rows=await supabase('dice_rooms?select=code,host_roblox_id,host_username,mode,color_count,goal,players,status,rounds,scores,stake,settlement,created_at,updated_at&status=in.(waiting,active)&order=created_at.desc&limit=100')||[];
    const visible=rows.map(x=>({...x,players:x.players||[],rounds:x.rounds||[],scores:x.scores||[]}));
    return send(res,200,{rooms:visible.filter(x=>x.status==='waiting'),active:visible.find(x=>x.players.some(p=>String(p.robloxId)===String(u.id)))||null});
   }catch(e){console.error('[dice] room list failed:',e.message);return send(res,503,{error:'Dice rooms are not ready yet. Run the updated SUPABASE-SETUP.sql.'})}
@@ -211,14 +222,22 @@ const diceRoomPath=url.pathname.match(/^\/api\/dice\/rooms\/([A-F0-9]{8})(?:\/(j
  if(req.method==='POST'&&url.pathname==='/api/dice/rooms'){
   const u=userFor(req);if(!u)return send(res,401,{error:'Sign in to create a Dice room'});
   const b=await body(req),mode=Number(b.mode),count=Number(b.colorCount),goal=Number(b.goal||2);
+  const stakeKind=String(b.stakeKind||''),stakeAmount=Number(b.stakeAmount)||0,stakeItemId=String(b.stakeItemId||'');
   if(![2,3].includes(mode))return send(res,400,{error:'Choose 1v1 or 1v1v1'});
   if(!Number.isInteger(count)||count<1||count>3||!validDiceColors(b.colors,count))return send(res,400,{error:'Choose 1, 2 or 3 different colours'});
   if(![2,3].includes(goal))return send(res,400,{error:'Choose First to 2 or First to 3'});
+  if(!['gems','pet'].includes(stakeKind))return send(res,400,{error:'Choose Gems or Pet as your stake'});
+  if(stakeKind==='gems'&&(!Number.isSafeInteger(stakeAmount)||stakeAmount<1||stakeAmount>u.balance))return send(res,400,{error:'Choose a gem stake you can afford'});
+  if(stakeKind==='pet'&&!u.inventory.some(x=>String(x.id)===stakeItemId))return send(res,400,{error:'Choose a pet from your inventory'});
+  let showcase=null;if(stakeKind==='pet'){try{showcase=showcaseFromInventory(u,stakeItemId)}catch(e){return send(res,400,{error:e.message})}}
   const code=crypto.randomBytes(4).toString('hex').toUpperCase(),now=new Date().toISOString();
-  let showcase;try{showcase=showcaseFromInventory(u,b.showcaseId)}catch(e){return send(res,400,{error:e.message})}
-  const row={code,host_roblox_id:String(u.id),host_username:u.username,mode,color_count:count,goal,players:[{robloxId:String(u.id),username:u.username,colors:b.colors.map(Number),showcase,score:0}],status:'waiting',rounds:[],scores:[0],created_at:now,updated_at:now};
-  try{const saved=await supabase('dice_rooms',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(row)});return send(res,201,{room:saved?.[0]||row})}
-  catch(e){console.error('[dice] create room failed:',e.message);return send(res,503,{error:'Could not create Dice room. Check the database migration.'})}
+  const row={code,host_roblox_id:String(u.id),host_username:u.username,mode,color_count:count,goal,
+   players:[{robloxId:String(u.id),username:u.username,colors:b.colors.map(Number),showcase,score:0}],
+   status:'waiting',rounds:[],scores:[0],created_at:now,updated_at:now};
+  try{
+   const raw=await supabase('rpc/rollflip_create_room',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({p_game:'dice',p_room:row,p_user_id:String(u.id),p_stake_kind:stakeKind,p_stake_amount:stakeAmount,p_stake_item_id:stakeItemId})});
+   const result=Array.isArray(raw)?raw[0]:raw;syncRpcPayload(result);return send(res,201,{room:result.room});
+  }catch(e){return send(res,400,{error:rpcErrorMessage(e,'Could not create Dice room. Check the latest database migration.')})}
  }
  if(diceRoomPath){
   const u=userFor(req);if(!u)return send(res,401,{error:'Sign in to open this Dice room'});
@@ -229,40 +248,26 @@ const diceRoomPath=url.pathname.match(/^\/api\/dice\/rooms\/([A-F0-9]{8})(?:\/(j
   room.players=room.players||[];room.rounds=room.rounds||[];
   const myIndex=room.players.findIndex(p=>String(p.robloxId)===String(u.id));
   if(action==='view'){
-   if(myIndex<0)return send(res,403,{error:'Join this room to view its match'});
-   return send(res,200,{room});
+   if(myIndex<0)return send(res,403,{error:'Join this room to view its match'});return send(res,200,{room});
   }
   if(action==='join'&&req.method==='POST'){
-   if(myIndex>=0)return send(res,200,{room});
-   if(room.status!=='waiting')return send(res,409,{error:'This room is no longer waiting for players'});
-   if(room.players.length>=Number(room.mode))return send(res,409,{error:'This room is full'});
-   const b=await body(req);
+   const b=await body(req),stakeKind=String(b.stakeKind||''),stakeAmount=Number(b.stakeAmount)||0,stakeItemId=String(b.stakeItemId||'');
    if(!validDiceColors(b.colors,Number(room.color_count)))return send(res,400,{error:'Choose exactly '+room.color_count+' different colours'});
-   let showcase;try{showcase=showcaseFromInventory(u,b.showcaseId)}catch(e){return send(res,400,{error:e.message})}
-   const players=room.players.concat([{robloxId:String(u.id),username:u.username,colors:b.colors.map(Number),showcase,score:0}]);
-   const status=players.length>=Number(room.mode)?'active':'waiting',now=new Date().toISOString();
+   if(!['gems','pet'].includes(stakeKind))return send(res,400,{error:'Choose Gems or Pet as your stake'});
+   if(stakeKind==='gems'&&(!Number.isSafeInteger(stakeAmount)||stakeAmount<1||stakeAmount>u.balance))return send(res,400,{error:'Choose a gem stake you can afford'});
+   if(stakeKind==='pet'&&!u.inventory.some(x=>String(x.id)===stakeItemId))return send(res,400,{error:'Choose a pet from your inventory'});
+   let showcase=null;if(stakeKind==='pet'){try{showcase=showcaseFromInventory(u,stakeItemId)}catch(e){return send(res,400,{error:e.message})}}
+   const player={robloxId:String(u.id),username:u.username,colors:b.colors.map(Number),showcase,score:0};
    try{
-    const changed=await supabase('dice_rooms?code=eq.'+code+'&status=eq.waiting&updated_at=eq.'+encodeURIComponent(room.updated_at),{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({players,status,scores:players.map(()=>0),updated_at:now})});
-    if(!changed?.length)return send(res,409,{error:'Another player joined at the same time. Refresh the lobby.'});
-    return send(res,200,{room:changed[0]});
-   }catch(e){console.error('[dice] join failed:',e.message);return send(res,503,{error:'Could not join this room'})}
+    const raw=await supabase('rpc/rollflip_join_room',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({p_game:'dice',p_code:code,p_user_id:String(u.id),p_player:player,p_stake_kind:stakeKind,p_stake_amount:stakeAmount,p_stake_item_id:stakeItemId})});
+    const result=Array.isArray(raw)?raw[0]:raw;syncRpcPayload(result);return send(res,200,{room:result.room});
+   }catch(e){return send(res,409,{error:rpcErrorMessage(e,'Could not join this Dice room')})}
   }
-  if(action==='cancel'&&req.method==='POST'){
-   if(String(room.host_roblox_id)!==String(u.id))return send(res,403,{error:'Only the room creator can cancel it'});
-   if(room.status!=='waiting')return send(res,409,{error:'Only waiting rooms can be cancelled'});
-   try{await supabase('dice_rooms?code=eq.'+code+'&status=eq.waiting',{method:'DELETE'});return send(res,200,{ok:true})}
-   catch(e){return send(res,503,{error:'Could not cancel this room'})}
-  }
-  if(action==='leave'&&req.method==='POST'){
-   if(myIndex<0)return send(res,404,{error:'You are not in this room'});
-   if(String(room.host_roblox_id)===String(u.id))return send(res,403,{error:'The room creator must cancel the waiting room'});
-   if(room.status!=='waiting')return send(res,409,{error:'You cannot leave after the match starts'});
-   const players=room.players.filter((p,i)=>i!==myIndex),now=new Date().toISOString();
+  if((action==='cancel'||action==='leave')&&req.method==='POST'){
    try{
-    const changed=await supabase('dice_rooms?code=eq.'+code+'&status=eq.waiting&updated_at=eq.'+encodeURIComponent(room.updated_at),{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({players,scores:players.map(p=>p.score||0),updated_at:now})});
-    if(!changed?.length)return send(res,409,{error:'Room changed. Refresh and try again'});
-    return send(res,200,{room:changed[0]});
-   }catch(e){return send(res,503,{error:'Could not leave this room'})}
+    const raw=await supabase('rpc/rollflip_exit_room',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({p_game:'dice',p_code:code,p_user_id:String(u.id)})});
+    const result=Array.isArray(raw)?raw[0]:raw;syncRpcPayload(result);return send(res,200,result.cancelled?{ok:true}:{room:result.room});
+   }catch(e){return send(res,409,{error:rpcErrorMessage(e,'Could not cancel or leave this Dice room')})}
   }
   if(action==='roll'&&req.method==='POST'){
    if(String(room.host_roblox_id)!==String(u.id))return send(res,403,{error:'Only the room creator can roll'});
@@ -276,18 +281,20 @@ const diceRoomPath=url.pathname.match(/^\/api\/dice\/rooms\/([A-F0-9]{8})(?:\/(j
    const rounds=room.rounds.concat([{number:room.rounds.length+1,faces,hits,winner:winner===null?null:players[winner].username,at:new Date().toISOString()}]);
    const finished=players.some(p=>p.score>=Number(room.goal)),now=new Date().toISOString();
    try{
-    const changed=await supabase('dice_rooms?code=eq.'+code+'&status=eq.active&updated_at=eq.'+encodeURIComponent(room.updated_at),{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({players,rounds,scores:players.map(p=>p.score),status:finished?'finished':'active',updated_at:now})});
-    if(!changed?.length)return send(res,409,{error:'Room changed. Refresh before rolling again.'});
-    const updated=changed[0];
+    let updated,settlement=null;
     if(finished){
      const winIndex=players.findIndex(p=>p.score>=Number(room.goal));
-     const replay={mode:room.mode===2?'1v1':'1v1v1',goal:room.goal,colorCount:room.color_count,players:players.map(p=>({username:p.username,colors:p.colors})),rounds};
+     const settledRaw=await supabase('rpc/rollflip_settle_room',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({p_game:'dice',p_code:code,p_winner_id:String(players[winIndex].robloxId),p_result:null,p_players:players,p_rounds:rounds,p_scores:players.map(p=>p.score)})});
+     const settled=Array.isArray(settledRaw)?settledRaw[0]:settledRaw;syncRpcPayload(settled);updated=settled.room;settlement=settled.settlement;
+     const replay={mode:room.mode===2?'1v1':'1v1v1',goal:room.goal,colorCount:room.color_count,players:players.map(p=>({username:p.username,colors:p.colors})),rounds,settlement};
      const historyRows=players.map((p,i)=>({roblox_id:p.robloxId,username:p.username,game:'dice',result:i===winIndex?'win':'loss',score:p.score,replay}));
-     try{await supabase('game_history',{method:'POST',body:JSON.stringify(historyRows)})}
-     catch(e){console.warn('[dice] Could not persist match history:',e.message)}
+     try{await supabase('game_history',{method:'POST',body:JSON.stringify(historyRows)})}catch(e){console.warn('[dice] Could not persist match history:',e.message)}
+    }else{
+     const changed=await supabase('dice_rooms?code=eq.'+code+'&status=eq.active&updated_at=eq.'+encodeURIComponent(room.updated_at),{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({players,rounds,scores:players.map(p=>p.score),updated_at:now})});
+     if(!changed?.length)return send(res,409,{error:'Room changed. Refresh before rolling again.'});updated=changed[0];
     }
-    return send(res,200,{room:updated,roll:rounds[rounds.length-1]});
-   }catch(e){console.error('[dice] roll failed:',e.message);return send(res,503,{error:'Could not save this roll'})}
+    return send(res,200,{room:updated,roll:rounds[rounds.length-1],settlement});
+   }catch(e){console.error('[dice] roll failed:',e.message);return send(res,409,{error:rpcErrorMessage(e,'Could not save this roll')})}
   }
   return send(res,405,{error:'Unsupported Dice room action'});
  }
