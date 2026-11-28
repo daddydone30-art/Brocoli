@@ -7,12 +7,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0c1017;--panel:#121925;--panel2:#171f2d;--line:#2a3548;--muted:#8996aa;--text:#f4f6fa;--orange:#fb5a29;--orange2:#ff8b4c;--green:#6ed69a;--red:#ff8585}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 80% -15%,#fb5a2924,transparent 42%),var(--bg);color:var(--text);font:500 14px Outfit,system-ui,sans-serif}
+:root{color-scheme:dark;--bg:#0c1017;--panel:#121925;--panel2:#171f2d;--line:#2a3548;--muted:#8996aa;--text:#f4f6fa;--orange:#2dd4bf;--orange2:#8178ff;--green:#6ed69a;--red:#ff8585}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 80% -15%,#2dd4bf24,transparent 42%),var(--bg);color:var(--text);font:500 14px Outfit,system-ui,sans-serif}
 button,input{font:inherit}button{cursor:pointer}
 button:disabled{opacity:.45;cursor:not-allowed;transform:none!important}
 .hid{display:none!important}.muted{color:var(--muted)}
-.btn{border:1px solid #ff956a;background:linear-gradient(135deg,var(--orange),var(--orange2));color:#fff;border-radius:11px;padding:10px 16px;font-weight:800;box-shadow:0 8px 24px #fb5a2923;transition:.18s}
+.btn{border:1px solid #9b93ff;background:linear-gradient(135deg,var(--orange),var(--orange2));color:#fff;border-radius:11px;padding:10px 16px;font-weight:800;box-shadow:0 8px 24px #2dd4bf23;transition:.18s}
 .btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
 .ghost{border:1px solid var(--line);background:#1a2332;color:#d5ddec;border-radius:10px;padding:9px 13px;font-weight:700}
 .danger{border:1px solid #804346;background:#3b2026;color:#ffaaa6;border-radius:10px;padding:9px 13px;font-weight:800}
@@ -23,19 +23,19 @@ label{display:block;font-size:11px;font-weight:800;color:#b9c3d3;margin:0 0 7px}
 header{height:70px;border-bottom:1px solid #ffffff12;background:#101722dd;backdrop-filter:blur(12px)}
 .header-inner{height:100%;display:flex;align-items:center;justify-content:space-between;gap:14px}
 .brand{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:900;letter-spacing:1px}
-.brand-mark{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:linear-gradient(145deg,#ff9a5b,#c6381c);box-shadow:0 6px 20px #fa582b40}
+.brand-mark{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:linear-gradient(145deg,#72eadf,#4f46e5);box-shadow:0 6px 20px #fa582b40}
 .owner-chip{display:flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid var(--line);border-radius:999px;background:#171f2d;color:#c9d4e4;font-size:11px}
 .owner-dot{width:7px;height:7px;background:var(--green);border-radius:50%;box-shadow:0 0 10px #6ed69a66}
 main{padding:34px 0 55px}
 .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px}
-.eyebrow{font-size:9px;letter-spacing:1.8px;font-weight:900;color:#ff9b73;margin-bottom:8px}
+.eyebrow{font-size:9px;letter-spacing:1.8px;font-weight:900;color:#a5f3e9;margin-bottom:8px}
 h1{font-size:30px;letter-spacing:-.7px;margin:0;font-weight:900}
 h2{font-size:18px;margin:0;font-weight:850}
 h3{font-size:14px;margin:0;font-weight:800}
 p{margin:6px 0 0;color:var(--mut);line-height:1.5}
 .tabs{display:flex;gap:5px;flex-wrap:wrap;padding:5px;background:#0a111b;border:1px solid var(--line);border-radius:12px;margin-bottom:18px}
 .tab{border:1px solid transparent;background:transparent;color:#98a5b9;padding:9px 14px;border-radius:8px;font-size:11px;font-weight:800}
-.tab.active{background:#30201f;border-color:#70402f;color:#fff}
+.tab.active{background:#1d3040;border-color:#3b6666;color:#fff}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
 .metric{padding:17px 18px;background:linear-gradient(145deg,#182131,#111824);border:1px solid var(--line);border-radius:14px}
 .metric small{display:block;color:var(--muted);font-size:10px;font-weight:700;margin-bottom:7px}
@@ -57,7 +57,7 @@ th{background:#101722;color:#8492a8;font-size:9px;letter-spacing:1px;text-transf
 td{padding:12px 13px;border-top:1px solid #ffffff0d;color:#d7deea;font-size:11px}
 tr:hover td{background:#ffffff04}
 .user-cell{display:flex;align-items:center;gap:9px;min-width:150px}
-.avatar{width:33px;height:33px;border-radius:50%;background:linear-gradient(145deg,#fa9a58,#a63824);display:grid;place-items:center;color:white;font-weight:900;flex:none}
+.avatar{width:33px;height:33px;border-radius:50%;background:linear-gradient(145deg,#72eadf,#4f46e5);display:grid;place-items:center;color:white;font-weight:900;flex:none}
 .username{font-weight:800}.subid{font-size:9px;color:var(--muted);margin-top:3px}
 .status{display:inline-flex;align-items:center;padding:5px 8px;border-radius:7px;font-size:9px;font-weight:900}
 .status.good{background:#173b2d;color:#81d7a3}.status.warn{background:#41252a;color:#ff9e9e}.status.neutral{background:#273144;color:#b5c1d3}
@@ -111,21 +111,21 @@ tr:hover td{background:#ffffff04}
   <section id="section-stock">
    <div class="panel">
     <div class="eyebrow">OWNER-MANAGED TARGETS</div><h2>House stock manager</h2>
-    <p>Add or update the exact targets players can select in the Upgrader. Set a gem value per reward and how many copies or gem bundles are available.</p>
+    <p>Add Upgrader targets. Gems use one exact shared-pool amount; pets use a value per reward and a number of copies.</p>
     <div class="stock-view" style="margin-top:18px">
      <div>
       <label for="house-item">Target item</label><select id="house-item"><option value="">Loading PS99 catalogue…</option></select>
-      <div style="margin-top:14px"><label for="house-value">Value per reward (gems)</label><input id="house-value" type="text" inputmode="decimal" placeholder="Example: 1B" value="1B"><div class="helper" id="house-rap-note">Pet targets auto-fill their normal-variant BIG Games RAP when available. K/M/B/T shorthand is accepted.</div></div>
-      <div style="margin-top:14px"><label for="house-quantity">Available payouts / copies</label><input id="house-quantity" type="number" min="0" max="1000000000" step="1" value="1"></div>
+      <div style="margin-top:14px"><label id="house-value-label" for="house-value">Total shared gem pool</label><input id="house-value" type="text" inputmode="decimal" placeholder="Example: 1B" value="1B"><div class="helper" id="house-rap-note">Pet targets auto-fill their normal-variant BIG Games RAP when available. K/M/B/T shorthand is accepted.</div></div>
+      <div id="house-quantity-field" style="margin-top:14px"><label for="house-quantity">Available pet copies</label><input id="house-quantity" type="number" min="0" max="1000000000" step="1" value="1"></div>
       <div style="margin-top:14px"><button class="btn" id="house-save">Save house stock</button></div>
-      <div class="helper">Gem stock is shared by everyone. The public page shows the total (reward × payouts), e.g. 100 × 1B = 100B. Pets are counted by copies.</div>
+      <div class="helper">For Gems, enter the total shared pool directly: 10B means exactly 10B. For pets, set the gem value per reward and the number of available copies.</div>
      </div>
      <div><div class="panel-head"><div><div class="eyebrow">PUBLIC ORDER</div><h3>How players see the stock</h3><p>Shared stock for every player. Gems show the total amount; pets show available copies.</p></div></div><div class="note">Huge targets require a target value of at least 1.6× the selected starting item. Their win chance cannot exceed 60%.</div><div id="house-stock-summary" style="margin-top:12px" class="muted">Loading house stock…</div></div>
     </div>
    </div>
    <div class="panel">
-    <div class="toolbar"><div><div class="eyebrow">CURRENT INVENTORY</div><h2>Stocked targets</h2><p>Update a target by choosing it above and changing its value or quantity. Sync will refresh stocked pet prices from BIG Games normal-variant RAP.</p></div><div class="action-row"><button class="ghost" id="house-sync-rap">Sync pet prices to RAP</button><button class="ghost" id="house-refresh">Refresh stock</button></div></div>
-    <div class="table-wrap"><table><thead><tr><th>Category</th><th>Target</th><th>Value / reward</th><th>Source</th><th>Available stock</th><th>Last updated</th></tr></thead><tbody id="house-stock-body"><tr><td colspan="6" class="empty">Loading house stock…</td></tr></tbody></table></div>
+    <div class="toolbar"><div><div class="eyebrow">CURRENT INVENTORY</div><h2>Stocked targets</h2><p>Update a target by choosing it above. Gem entries are total pool amounts; pet entries use a value and copy count. Sync refreshes stocked pet prices from BIG Games normal-variant RAP.</p></div><div class="action-row"><button class="ghost" id="house-sync-rap">Sync pet prices to RAP</button><button class="ghost" id="house-refresh">Refresh stock</button></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Category</th><th>Target</th><th>Reward value / total gem pool</th><th>Source</th><th>Available copies / pool</th><th>Last updated</th></tr></thead><tbody id="house-stock-body"><tr><td colspan="6" class="empty">Loading house stock…</td></tr></tbody></table></div>
    </div>
 
 <div class="panel" id="upgrader-tax-panel">
@@ -247,11 +247,24 @@ function fillHouseItem(){
  const value=$('#house-item').value;let name='Gems',category='Gems';
  if(value.startsWith('pet:')){name=decodeURIComponent(value.slice(4));category=houseCatalogue.find(x=>x.name===name)?.type||''}
  const current=houseStockCache.find(x=>x.name===name&&x.category===category),pet=houseCatalogue.find(x=>x.name===name&&x.type===category);
- if(current){$('#house-value').value=shortGems(current.value);$('#house-rap-note').textContent='Saved source: '+(current.value_source||'Manual')+'. Change the amount to override the value.'}
- else if(category==='Gems'){$('#house-value').value='1B';$('#house-rap-note').textContent='Gem bundle target. Default is 1B gems; K/M/B/T shortcuts are accepted.'}
- else if(pet?.rapValue){$('#house-value').value=String(pet.rapValue);$('#house-rap-note').textContent='Auto-filled from BIG Games normal-variant RAP: '+shortGems(pet.rapValue)+' gems'+(houseRAPFetchedAt?' · feed fetched '+new Date(houseRAPFetchedAt).toLocaleString():'')+'. Edit the field to use a manual value.'}
- else{$('#house-value').value='';$('#house-rap-note').textContent='No normal-variant RAP is currently recorded. Enter a manual value; missing RAP does not mean a pet is worth zero.'}
- $('#house-quantity').value=current?current.quantity:0;
+ const isGemPool=category==='Gems';
+ $('#house-quantity-field').classList.toggle('hid',isGemPool);
+ $('#house-value-label').textContent=isGemPool?'Total shared gem pool':'Value per pet reward (gems)';
+ if(current){
+  const savedValue=isGemPool?Number(current.value)*Number(current.quantity):Number(current.value);
+  $('#house-value').value=shortGems(savedValue);
+  $('#house-rap-note').textContent=isGemPool?'This is the exact total gem pool shared by all players. No payout multiplier is applied.':'Saved source: '+(current.value_source||'Manual')+'. Change the amount to override the value.';
+ }else if(isGemPool){
+  $('#house-value').value='1B';
+  $('#house-rap-note').textContent='Enter the exact total amount of gems in the shared pool. 10B stays 10B.';
+ }else if(pet?.rapValue){
+  $('#house-value').value=String(pet.rapValue);
+  $('#house-rap-note').textContent='Auto-filled from BIG Games normal-variant RAP: '+shortGems(pet.rapValue)+' gems'+(houseRAPFetchedAt?' · feed fetched '+new Date(houseRAPFetchedAt).toLocaleString():'')+'. Edit the field to use a manual value.';
+ }else{
+  $('#house-value').value='';
+  $('#house-rap-note').textContent='No normal-variant RAP is currently recorded. Enter a manual value; missing RAP does not mean a pet is worth zero.';
+ }
+ $('#house-quantity').value=isGemPool?1:(current?current.quantity:0);
 }
 async function refreshHouseStock(){
  const [data,petsData]=await Promise.all([request('/api/admin/upgrader/house-stock'),request('/api/pets')]);
@@ -264,7 +277,7 @@ async function refreshHouseStock(){
  }).join('');
  if(current&&[...select.options].some(o=>o.value===current))select.value=current;else select.value='__gems__';
  const rows=houseStockCache;
- $('#house-stock-body').innerHTML=rows.map(x=>'<tr><td>'+escapeHtml(x.category)+'</td><td>'+escapeHtml(x.name)+'</td><td>'+shortGems(x.value)+' gems</td><td>'+escapeHtml(x.value_source||'Manual')+'</td><td>'+(x.category==='Gems'?shortGems(Number(x.value)*Number(x.quantity))+' gems':Number(x.quantity).toLocaleString())+'</td><td>'+new Date(x.updated_at).toLocaleString()+'</td></tr>').join('')||'<tr><td colspan="6" class="empty">No targets stocked yet. Add Gems or choose a pet above.</td></tr>';
+ $('#house-stock-body').innerHTML=rows.map(x=>'<tr><td>'+escapeHtml(x.category)+'</td><td>'+escapeHtml(x.name)+'</td><td>'+(x.category==='Gems'?shortGems(Number(x.value)*Number(x.quantity))+' gems · shared pool':shortGems(x.value)+' gems')+'</td><td>'+escapeHtml(x.value_source||'Manual')+'</td><td>'+(x.category==='Gems'?'One shared pool':Number(x.quantity).toLocaleString())+'</td><td>'+new Date(x.updated_at).toLocaleString()+'</td></tr>').join('')||'<tr><td colspan="6" class="empty">No targets stocked yet. Add Gems or choose a pet above.</td></tr>';
   $('#house-stock-summary').innerHTML=houseOrder.map(cat=>{const items=rows.filter(x=>x.category===cat);const total=cat==='Gems'?shortGems(items.reduce((n,x)=>n+Number(x.value||0)*Number(x.quantity||0),0))+' gems':items.reduce((n,x)=>n+Number(x.quantity||0),0).toLocaleString()+' copies';return '<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #ffffff12"><span>'+cat+'</span><b>'+total+'</b></div>'}).join('');
  $('#metric-stock').textContent=rows.length.toLocaleString();
  fillHouseItem();
@@ -272,9 +285,9 @@ async function refreshHouseStock(){
 async function saveHouseStock(){
  const selected=$('#house-item').value;let name='Gems',category='Gems';
  if(selected.startsWith('pet:')){name=decodeURIComponent(selected.slice(4));category=houseCatalogue.find(x=>x.name===name)?.type||''}
- const gemsValue=parseGemAmount($('#house-value').value),quantity=Number($('#house-quantity').value),pet=houseCatalogue.find(x=>x.name===name&&x.type===category);
+ const gemsValue=parseGemAmount($('#house-value').value),quantity=category==='Gems'?1:Number($('#house-quantity').value),pet=houseCatalogue.find(x=>x.name===name&&x.type===category);
  const valueSource=pet&&Number(pet.rapValue)>0&&gemsValue===Number(pet.rapValue)?'BIG Games RAP':'Manual';
- if(!category||!Number.isSafeInteger(gemsValue)||gemsValue<1||gemsValue>1e12||!Number.isSafeInteger(quantity)||quantity<0||quantity>1e9){showMessage('#app-message','Enter a valid gem value (K/M/B/T supported) and whole stock quantity.',true);return}
+ if(!category||!Number.isSafeInteger(gemsValue)||gemsValue<1||gemsValue>Number.MAX_SAFE_INTEGER||!Number.isSafeInteger(quantity)||quantity<0||quantity>1e9){showMessage('#app-message','Enter a valid gem value (K/M/B/T supported) and whole stock quantity.',true);return}
  const button=$('#house-save');button.disabled=true;
  try{await request('/api/admin/upgrader/house-stock',{method:'POST',body:JSON.stringify({name,category,value:gemsValue,quantity,valueSource})});showMessage('#app-message','Saved '+name+' at '+shortGems(gemsValue)+' gems. Source: '+valueSource+'.');await refreshHouseStock();await loadAudit()}
  catch(e){showMessage('#app-message',e.message,true)}
