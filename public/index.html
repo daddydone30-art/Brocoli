@@ -320,7 +320,7 @@ const petCatalog=[
  {name:'Gargantuan Solar Lion',type:'Gargantuan'},{name:'Gargantuan Starfall Dragon',type:'Gargantuan'},
  {name:'Gargantuan Clown Cat',type:'Gargantuan'}
 ];
-function renderCollection(){
+async function renderCollection(){
  main.innerHTML=`<section class="panel" style="max-width:1100px;margin:18px auto">
  <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
   <div><h1 style="margin:0">PS99 Pet Collection</h1><p class="sub">Track your Huge, Titanic and Gargantuan collection. No betting or real-item transfers.</p></div>
@@ -331,7 +331,7 @@ function renderCollection(){
   <select id="petType" class="chip"><option>All</option><option>Huge</option><option>Titanic</option><option>Gargantuan</option></select>
  </div>
  <div id="petGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px"></div>
- <p class="note">Catalogue seed list only — the complete live PS99 directory and verified individual artwork still need to be imported from a maintained pet database. No placeholder images are presented as real pet art.</p>
+ <p class="note">Live catalogue from the BIG Games PS99 public database. Pet artwork is served from Roblox asset thumbnails.</p>
  <div id="walletPanel" style="display:none;margin-top:18px;padding:16px;border:1px solid var(--ln);border-radius:14px">
   <h2>Wallet</h2><p>Recorded gems: <b>${fmt(S.bal)}</b></p><p>Pets recorded: <b>${INV.length}</b></p>
   <div id="walletPets">${INV.map(x=>'<div>'+esc(x.name||'Pet')+'</div>').join('')||'No pets recorded yet.'}</div>
@@ -341,11 +341,12 @@ function renderCollection(){
   const q=$('#petSearch').value.toLowerCase(),type=$('#petType').value;
   const rows=petCatalog.filter(p=>(type==='All'||p.type===type)&&p.name.toLowerCase().includes(q));
   $('#petGrid').innerHTML=rows.map(p=>`<article style="background:#0e1530;border:1px solid var(--ln);border-radius:12px;padding:14px">
-   <div style="height:92px;display:grid;place-items:center;font-size:34px">🐾</div>
+   <div style="height:112px;display:grid;place-items:center"><img src="${esc(p.imageUrl||'')}" alt="${esc(p.name)}" loading="lazy" style="max-width:108px;max-height:108px;object-fit:contain" onerror="this.style.display='none';this.parentElement.textContent='Image unavailable'"></div>
    <b>${esc(p.name)}</b><div class="note">${esc(p.type)}</div>
   </article>`).join('')||'<p>No matching pets.</p>';
  };
  $('#petSearch').oninput=draw;$('#petType').onchange=draw;draw();
+ try{const response=await fetch('/api/pets');const data=await response.json();if(!response.ok)throw new Error(data.error||'Catalogue unavailable');petCatalog=Array.isArray(data.pets)?data.pets:[];draw()}catch(e){$('#petGrid').innerHTML='<p>Pet catalogue could not load. Please refresh in a moment.</p>';console.error(e)}
  $('#walletBtn').onclick=()=>{const p=$('#walletPanel');p.style.display=p.style.display==='none'?'block':'none'};
 }
 function sidebar(){}
