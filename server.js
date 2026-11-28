@@ -7,6 +7,7 @@ const OWNER_PASSWORD=process.env.OWNER_PASSWORD||'';
 const SUPABASE_URL=(process.env.SUPABASE_URL||'').replace(/\/$/,'');
 const SUPABASE_KEY=process.env.SUPABASE_SECRET_KEY||process.env.SUPABASE_SERVICE_ROLE_KEY||'';
 const sessions=new Map(),adminSessions=new Map();
+let chatMessages=[],chatSequence=0,chatRate=new Map();
 let db={users:{},audit:[]};
 let dbReady=false, dbInitError='';
 async function supabase(pathname,options={}){
@@ -78,6 +79,16 @@ async function api(req,res,url){
   let u=db.users[userId];if(!u)u=db.users[userId]={id:userId,username,balance:0,inventory:[],createdAt:new Date().toISOString(),banned:false,muted:false,banReason:'',muteReason:''};
   u.username=username;u.lastLogin=new Date().toISOString();try{await persistUser(u)}catch(e){console.error('[supabase] User save failed:',e.message);return send(res,503,{error:'Could not save your account. Please try again.'})}console.log('[register] user saved', {userId,elapsedMs:Date.now()-startedAt});if(u.banned)return send(res,403,{banned:true,banReason:u.banReason,error:'This account is banned'});
   const token=crypto.randomBytes(32).toString('hex');sessions.set(token,userId);return send(res,200,{token,balance:u.balance,inventory:u.inventory});
+ }
+ if(url.pathname==='/api/chat'){
+  const u=userFor(req);if(!u)return send(res,401,{error:'Sign in to use chat'});
+  if(req.method==='GET')return send(res,200,{messages:chatMessages.slice(-80)});
+  if(req.method==='POST'){
+   if(u.muted)return send(res,403,{error:u.muteReason||'You are muted'});
+   const now=Date.now(),last=chatRate.get(String(u.id))||0;if(now-last<1500)return send(res,429,{error:'Please wait before sending another message'});
+   const b=await body(req),text=String(b.text||'').trim();if(!text||text.length>240)return send(res,400,{error:'Message must be 1–240 characters'});
+   chatRate.set(String(u.id),now);const msg={id:++chatSequence,username:u.username,text,at:new Date().toISOString()};chatMessages.push(msg);if(chatMessages.length>200)chatMessages=chatMessages.slice(-200);return send(res,201,{message:msg});
+  }
  }
  if(req.method==='POST'&&url.pathname==='/api/me/logout'){sessions.delete(bearer(req));return send(res,200,{ok:true})}
  if(url.pathname.startsWith('/api/me')){
