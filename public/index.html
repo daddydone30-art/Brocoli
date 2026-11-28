@@ -277,7 +277,7 @@ async function up(){
  const ownedPets=S.inv.map(p=>{const meta=pets.find(x=>x.name===p.name)||{};const n=Number(p.val??p.value);return {...meta,...p,value:Number.isFinite(n)&&n>0?n:1,imageUrl:p.imageUrl||meta.imageUrl||null}});
  const chanceInfo=()=>{
   if(startKind==='pet'&&!a)return {valid:false,reason:'Choose a pet from your inventory.'};
-  const startValue=startKind==='gems'?parseGemAmount(startGemsText):(Number(a?.value)||1),startName=startKind==='gems'?'Gems':a?.name||'Pet';
+  const startValue=startKind==='gems'?parseGemAmount(startGemsText):(Number(a?.value)||0),startName=startKind==='gems'?'Gems':a?.name||'Pet';
   if(!Number.isSafeInteger(startValue)||startValue<1)return {valid:false,reason:'Enter a valid whole gem amount or choose a pet.'};
   if(startKind==='gems'&&startValue>S.bal)return {valid:false,reason:'You do not have enough RollFlip gems for this upgrade.'};
   if(!b)return {valid:false,reason:'Select a target from the house stock.'};
@@ -303,7 +303,7 @@ async function up(){
   const el=$('#ga'),gemBox=$('#start-gems-box');
   $('#start-gems-tab').classList.toggle('on',startKind==='gems');$('#start-pet-tab').classList.toggle('on',startKind==='pet');
   gemBox.classList.toggle('hid',startKind!=='gems');el.classList.toggle('hid',startKind!=='pet');$('#start-pet-note').classList.toggle('hid',startKind!=='pet');
-  el.innerHTML=ownedPets.map((p,i)=>`<button class="pc ${a===p?'on':''}" data-i="${i}"><img src="${esc(p.imageUrl||'/img/gem.png')}" alt="" loading="lazy" onerror="this.onerror=null;this.src='/img/gem.png'"><b>${esc(p.name)}</b><small class="mut">${shortGems(p.value)} gems</small></button>`).join('')||'<p class="mut">Your RollFlip inventory is empty. New accounts start with zero items.</p>';
+  el.innerHTML=ownedPets.map((p,i)=>`<button class="pc ${a===p?'on':''}" data-i="${i}"><img src="${esc(p.imageUrl||'/img/gem.png')}" alt="" loading="lazy" onerror="this.onerror=null;this.src='/img/gem.png'"><b>${esc(p.name)}</b><small class="mut">${p.value>0?shortGems(p.value)+' gems':'Value not set'}</small></button>`).join('')||'<p class="mut">Your RollFlip inventory is empty. New accounts start with zero items.</p>';
   el.onclick=e=>{const c=e.target.closest('.pc');if(!c)return;a=ownedPets[+c.dataset.i];el.querySelectorAll('.pc').forEach(x=>x.classList.toggle('on',x===c));paint()};
  };
  const renderTargets=()=>{
