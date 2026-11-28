@@ -482,13 +482,13 @@ function go(t){document.querySelectorAll('#sb .nb').forEach(b=>b.classList.toggl
 const histHtml=()=>`<section class="panel"><h3>Recent games</h3>${hist.slice(0,8).map(h=>`<div class="row" style="padding:9px 0;border-bottom:1px solid var(--line)"><b>${esc(h[0])}</b><span class="mut">${esc(h[1])}</span><small class="mut">${esc(h[2])}</small></div>`).join('')||'<p class="mut">Play a round to see your history.</p>'}</section>`;
 const log=(g,r,d)=>hist.unshift([g,r,d]);
 /* ---- home ---- */
-const SL=[['Play the <span>roll.</span> Keep the collection.','Coinflip, Color Dice and the Crystal Upgrader, all in one clean PS99 hub.'],['Call your <span>side.</span>','Heads or Tails. Make your call and watch the coin land.'],['Take the <span>lead.</span>','Roll four colours, build your streak and review every finished match.']];
+const SL=[['Play the <span>roll.</span> Keep the collection.','Coinflip PvP, Color Dice and a Pet Upgrader featuring Huge, Titanic and Gargantuan pets.'],['Call your <span>side.</span>','Heads or Tails. Make your call and watch the coin land.'],['Take the <span>lead.</span>','Roll four colours, build your streak and review every finished match.']];
 const clover='<svg class="art" width="260" height="230" viewBox="0 0 260 230" fill="none" aria-hidden="true"><defs><linearGradient id="heroCoin" x1="50" y1="25" x2="190" y2="194" gradientUnits="userSpaceOnUse"><stop stop-color="#FFE1A7"/><stop offset=".38" stop-color="#FB8A3D"/><stop offset="1" stop-color="#A72E15"/></linearGradient><linearGradient id="heroEdge" x1="95" y1="40" x2="155" y2="190" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF0C7"/><stop offset="1" stop-color="#9E4B17"/></linearGradient><filter id="heroShadow" x="15" y="2" width="235" height="230" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="8"/></filter></defs><ellipse cx="132" cy="190" rx="83" ry="17" fill="#000" fill-opacity=".52" filter="url(#heroShadow)"/><g transform="rotate(-17 128 112)"><ellipse cx="128" cy="117" rx="78" ry="88" fill="#64220F"/><path d="M50 111v13c0 47 35 85 78 85s78-38 78-85v-13" fill="url(#heroEdge)" stroke="#FFD99B" stroke-width="3"/><ellipse cx="128" cy="111" rx="78" ry="88" fill="url(#heroCoin)" stroke="#FFE7B4" stroke-width="5"/><ellipse cx="128" cy="111" rx="65" ry="74" stroke="#FFF4D8" stroke-opacity=".65" stroke-width="2"/><ellipse cx="128" cy="111" rx="57" ry="66" stroke="#8A3518" stroke-opacity=".38" stroke-width="1.5"/><path d="m128 57 13 34 36 2-28 22 10 36-31-20-31 20 10-36-28-22 36-2 13-34Z" fill="#FFF0CF" fill-opacity=".93"/><path d="m128 57 13 34 36 2-28 22 10 36-31-20V57Z" fill="#F7B75D" fill-opacity=".42"/></g><g transform="translate(184 126) rotate(12)"><rect x="0" y="0" width="54" height="54" rx="11" fill="#385C9E" stroke="#BBD6FF" stroke-width="3"/><circle cx="16" cy="16" r="4" fill="#E7F2FF"/><circle cx="38" cy="16" r="4" fill="#E7F2FF"/><circle cx="27" cy="27" r="4" fill="#E7F2FF"/><circle cx="16" cy="38" r="4" fill="#E7F2FF"/><circle cx="38" cy="38" r="4" fill="#E7F2FF"/></g><path d="m38 51 4-11 4 11 11 4-11 4-4 11-4-11-11-4 11-4Z" fill="#FFE5AA"/><path d="m215 35 3-8 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="#FFB16C"/><circle cx="40" cy="147" r="4" fill="#FF9B65"/><circle cx="225" cy="91" r="3" fill="#FFCE94"/></svg>';const tile=(art,h,p,t)=>`<article class="gc"><div class="art">${art}</div><h3>${h}</h3><p>${p}</p><button class="btn" data-g="${t}">Open game</button></article>`;
 const diceArt='<svg width="136" height="120" viewBox="0 0 136 120" fill="none" aria-hidden="true"><defs><linearGradient id="tileDiceFront" x1="29" y1="16" x2="102" y2="105" gradientUnits="userSpaceOnUse"><stop stop-color="#FFBE7D"/><stop offset=".45" stop-color="#F56B2E"/><stop offset="1" stop-color="#9F2F18"/></linearGradient><linearGradient id="tileDiceSide" x1="90" y1="37" x2="123" y2="96" gradientUnits="userSpaceOnUse"><stop stop-color="#B94724"/><stop offset="1" stop-color="#571B16"/></linearGradient></defs><ellipse cx="69" cy="105" rx="48" ry="8" fill="#000" fill-opacity=".35"/><g transform="translate(3 0) rotate(-12 67 60)"><path d="m82 22 34 18v48L82 70V22Z" fill="url(#tileDiceSide)" stroke="#FFC58F" stroke-width="2"/><path d="m26 40 56-18 34 18-56 19-34-19Z" fill="#FFD09B" stroke="#FFE0B8" stroke-width="2"/><path d="M26 40 60 59v48L26 88V40Z" fill="url(#tileDiceFront)" stroke="#FFD09B" stroke-width="2"/><path d="M60 59 116 40v48l-56 19V59Z" fill="#DB5728" stroke="#FFC58F" stroke-width="2"/><g fill="#FFF5E6"><circle cx="43" cy="55" r="4.2"/><circle cx="67" cy="69" r="4.2"/><circle cx="43" cy="83" r="4.2"/><circle cx="78" cy="42" r="3.6"/><circle cx="98" cy="49" r="3.6"/></g><path d="m34 43 20 11" stroke="#FFF6E6" stroke-opacity=".65" stroke-width="2" stroke-linecap="round"/></g></svg>';
 const coinArt='<svg width="136" height="120" viewBox="0 0 136 120" fill="none" aria-hidden="true"><defs><linearGradient id="tileCoin" x1="25" y1="14" x2="107" y2="103" gradientUnits="userSpaceOnUse"><stop stop-color="#FFE6B3"/><stop offset=".35" stop-color="#F98B40"/><stop offset="1" stop-color="#A83218"/></linearGradient><linearGradient id="tileCoinSide" x1="32" y1="27" x2="106" y2="101" gradientUnits="userSpaceOnUse"><stop stop-color="#FFE4A5"/><stop offset="1" stop-color="#8D4518"/></linearGradient></defs><ellipse cx="68" cy="105" rx="43" ry="8" fill="#000" fill-opacity=".36"/><g transform="rotate(-17 67 58)"><path d="M28 55c0 26 17 47 39 47s39-21 39-47v8c0 26-17 47-39 47S28 89 28 63v-8Z" fill="#8E3C15"/><ellipse cx="67" cy="55" rx="39" ry="47" fill="url(#tileCoinSide)" stroke="#FFE4A8" stroke-width="2"/><ellipse cx="67" cy="49" rx="39" ry="47" fill="url(#tileCoin)" stroke="#FFF0C9" stroke-width="3"/><ellipse cx="67" cy="49" rx="31" ry="38" stroke="#FFF2D7" stroke-opacity=".85" stroke-width="1.5"/><path d="m67 21 7.5 18 19 1.4-14.5 12 4.8 18.6L67 60.8 50.4 71l4.8-18.6-14.5-12 19-1.4L67 21Z" fill="#FFF4DA"/><path d="M50 18c-7 5-12 14-14 23" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/></g></svg>';
-const upgradeArt='<svg width="136" height="120" viewBox="0 0 136 120" fill="none" aria-hidden="true"><defs><linearGradient id="tileCrystal" x1="34" y1="8" x2="107" y2="109" gradientUnits="userSpaceOnUse"><stop stop-color="#F8D8FF"/><stop offset=".38" stop-color="#B278F3"/><stop offset="1" stop-color="#4B2B9A"/></linearGradient><linearGradient id="tileCrystalSide" x1="77" y1="27" x2="106" y2="98" gradientUnits="userSpaceOnUse"><stop stop-color="#E9ADFF"/><stop offset="1" stop-color="#6425B7"/></linearGradient></defs><ellipse cx="67" cy="107" rx="43" ry="7" fill="#000" fill-opacity=".38"/><path d="m67 7 38 23 9 39-47 39-47-39 9-39L67 7Z" fill="url(#tileCrystal)" stroke="#EACBFF" stroke-width="2.7" stroke-linejoin="round"/><path d="M67 7 80 40l-13 68-25-68L67 7Z" fill="#F6E7FF" fill-opacity=".53"/><path d="m67 7 38 23-25 10L67 7Z" fill="#fff" fill-opacity=".65"/><path d="m80 40 34 29-47 39 13-68Z" fill="url(#tileCrystalSide)"/><path d="m43 23 13-8" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".9"/><path d="m18 26 4-10 4 10 10 4-10 4-4 10-4-10-10-4 10-4Z" fill="#FFD89C"/><path d="m111 11 3-7 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z" fill="#D6B7FF"/></svg>';
+const upgradeArt='<svg width="136" height="120" viewBox="0 0 136 120" fill="none" aria-hidden="true"><defs><linearGradient id="petCardGold" x1="23" y1="10" x2="113" y2="108" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF0BD"/><stop offset=".45" stop-color="#F3A84E"/><stop offset="1" stop-color="#A33B20"/></linearGradient></defs><ellipse cx="68" cy="106" rx="43" ry="7" fill="#000" fill-opacity=".36"/><path d="m25 42 10-29 25 20 8-7 8 7 25-20 10 34v36c0 18-17 29-43 29S25 101 25 83V42Z" fill="url(#petCardGold)" stroke="#FFE6AF" stroke-width="3" stroke-linejoin="round"/><path d="m35 15 21 22-25 3 4-25ZM101 15 80 37l25 3-4-25Z" fill="#F6D99C" stroke="#FFF0C0" stroke-width="2"/><path d="M47 61c4-7 12-7 16 0M73 61c4-7 12-7 16 0" stroke="#63341F" stroke-width="4" stroke-linecap="round"/><ellipse cx="54" cy="68" rx="4" ry="6" fill="#202B3A"/><ellipse cx="82" cy="68" rx="4" ry="6" fill="#202B3A"/><path d="M61 83q7 7 14 0" stroke="#71351F" stroke-width="3" stroke-linecap="round"/><path d="m16 24 4-9 4 9 9 4-9 4-4 9-4-9-9-4 9-4Z" fill="#FFF0B8"/><path d="m113 27 3-7 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z" fill="#A9DEFF"/></svg>';
 function home(){$('#main').innerHTML=`<section class="hero"><div style="position:relative;z-index:2"><div style="color:#ff956e;font-size:11px;letter-spacing:2px;font-weight:700;margin-bottom:12px">${BRAND} / PET SIMULATOR 99</div><h1 id="h1"></h1><p id="hp"></p><div class="row"><button class="btn" data-g="dice">Explore games</button><button class="chip" id="hw">View collection</button></div><div class="dots" id="dots">${SL.map((_,i)=>'<i data-k="'+i+'"></i>').join('')}</div></div>${clover}</section>
- <h2 style="margin:26px 0 12px">Games</h2><div class="gg">${tile(diceArt,'Color Dice','FOUR DICE / PICK YOUR COLORS','dice')}${tile(coinArt,'Coinflip','HEADS OR TAILS / 3D FLIP','coin')}${tile(upgradeArt,'PS99 Upgrader','CRYSTAL UPGRADE / CHANCE DIAL','up')}</div>`;
+ <h2 style="margin:26px 0 12px">Games</h2><div class="gg">${tile(diceArt,'Color Dice','FOUR DICE / PICK YOUR COLORS','dice')}${tile(coinArt,'Coinflip','HEADS OR TAILS / 3D FLIP','coin')}${tile(upgradeArt,'Pet Upgrader','HUGE → TITANIC / PET PREVIEW','up')}</div>`;
  document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>go(b.dataset.g));$('#hw').onclick=wallet;
  let i=0;const h=$('#h1'),p=$('#hp'),dots=document.querySelectorAll('#dots i');const set=(k,fast)=>{i=k;const d=()=>{h.innerHTML=SL[k][0];p.innerHTML=SL[k][1];h.classList.remove('fo');p.classList.remove('fo');dots.forEach((x,j)=>x.classList.toggle('on',j===k))};if(fast)return d();h.classList.add('fo');p.classList.add('fo');setTimeout(d,320)};set(0,1);
  $('#dots').onclick=e=>{const d=e.target.closest('i');if(d)set(+d.dataset.k)};carT=setInterval(()=>set((i+1)%SL.length),5200)}
@@ -650,47 +650,85 @@ function dice(){
  refreshLobby();dicePoll=setInterval(function(){if(busy)return;room?refreshRoom():refreshLobby()},2400);
 }/* ---- upgrader ---- */
 function crystalSvg(kind){
- const large=kind==='large';
- return '<svg width="'+(large?116:92)+'" height="'+(large?116:92)+'" viewBox="0 0 120 120" fill="none" aria-hidden="true"><defs><linearGradient id="crystalMain'+kind+'" x1="18" y1="12" x2="98" y2="107" gradientUnits="userSpaceOnUse"><stop stop-color="#F5D4FF"/><stop offset=".35" stop-color="#A66CF0"/><stop offset="1" stop-color="#4C2DAD"/></linearGradient><linearGradient id="crystalSide'+kind+'" x1="72" y1="22" x2="93" y2="98" gradientUnits="userSpaceOnUse"><stop stop-color="#F7B4FF"/><stop offset="1" stop-color="#6127B8"/></linearGradient></defs><path d="M60 8 96 30 105 71 60 111 15 71 24 30 60 8Z" fill="url(#crystalMain'+kind+')" stroke="#E8C8FF" stroke-width="2.5" stroke-linejoin="round"/><path d="m60 8 13 34-13 69-24-69L60 8Z" fill="#F4E3FF" fill-opacity=".45"/><path d="m60 8 36 22-23 12L60 8Z" fill="#fff" fill-opacity=".62"/><path d="m73 42 32 29-45 40 13-69Z" fill="url(#crystalSide'+kind+')"/><path d="m24 30 36-22-11 43-34 20 9-41Z" fill="#fff" fill-opacity=".12"/><path d="m36 19 11-7" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".85"/></svg>';
-}
+ const large=kind=/* ---- PS99 Pet Upgrader ---- */
 async function up(){
- let m=2,lock=false,stockCount=0,stockReady=false;
- const ch=()=>50/m,source=crystalSvg('small'),target=crystalSvg('large');
- $('#main').innerHTML='<section class="panel upgrade-page"><div class="mut upgrade-kicker">ROLLFLIP / UPGRADE</div><h2>Crystal Upgrader</h2><p class="mut">Choose a multiplier and use one available Upgrader item to take your chance.</p>'+
- '<div class="upgrade-flow"><div class="upgrade-slot"><div class="upgrade-crystal">'+source+'</div><b>Arcane Crystal</b><small>Starting tier</small></div><div class="upgrade-connector"><svg width="42" height="24" viewBox="0 0 42 24" fill="none"><path d="M3 12h32m-9-8 9 8-9 8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="upgrade-slot target"><div class="upgrade-crystal">'+target+'</div><b>Celestial Crystal</b><small>Target tier</small></div></div>'+
- '<div class="stage upgrade-stage"><div class="upgrade-label">SELECT MULTIPLIER</div><div class="row" style="justify-content:center" id="mp">'+[2,3,4,5,10].map(n=>'<button class="chip '+(n===2?'on':'')+'" data-m="'+n+'">'+n+'x</button>').join('')+'</div>'+
- '<svg id="dial" width="300" height="300" viewBox="0 0 300 300" role="img" aria-label="Upgrade chance dial"><defs><linearGradient id="dg"><stop stop-color="#fb4c1e"/><stop offset="1" stop-color="#ffc15a"/></linearGradient></defs><circle cx="150" cy="150" r="116" fill="none" stroke="#30394c" stroke-width="13"/><circle id="arc" cx="150" cy="150" r="116" fill="none" stroke="url(#dg)" stroke-width="13" stroke-linecap="round" transform="rotate(-90 150 150)"/><g id="ptr"><path d="M150 14l-10 24h20z" fill="#ffe8bd"/></g><circle cx="150" cy="150" r="86" fill="#171b27" stroke="#2a3143" stroke-width="2"/><text id="dp" x="150" y="148" fill="#fff" font-size="32" font-weight="800" text-anchor="middle"></text><text id="dm" x="150" y="174" fill="#aab4c7" font-size="14" text-anchor="middle"></text></svg>'+
- '<div class="upgrade-stock-count"><span>Available Upgrader items</span><b id="up-stock-count">Loading…</b></div><div class="mut" id="us">Checking available stock.</div><button class="btn" id="ub" style="margin-top:12px" disabled>Upgrade</button><div id="ur"></div></div></section>'+histHtml();
- const paint=()=>{$('#arc').style.strokeDasharray=(ch()/100*729)+' 729';$('#dp').textContent=ch().toFixed(1)+'%';$('#dm').textContent=m+'x'};paint();
+ let multiplier=2,locked=false,stockCount=0,stockReady=false;
+ const catalogue=await loadPets();
+ let sourcePet=catalogue.find(p=>String(p.type).toLowerCase()==='huge')||catalogue[0]||null;
+ let targetPet=catalogue.find(p=>String(p.type).toLowerCase()==='titanic')||catalogue.find(p=>String(p.type).toLowerCase()==='gargantuan')||catalogue[1]||catalogue[0]||null;
+ const chance=()=>50/multiplier;
+ const petImg=p=>{
+  const src=p&&p.imageUrl?safePetShowcaseImage(p):'';
+  return src?'<img src="'+esc(src)+'" alt="'+esc(p.name)+'" loading="lazy">':'<div class="owned-inventory-placeholder" style="width:118px;height:118px;border:1px dashed #64738b;border-radius:18px">PET</div>';
+ };
+ function slot(p,side){
+  const tier=p?String(p.type||'Huge').toUpperCase():'PS99 PET';
+  return '<div class="pet-upgrade-slot '+(side==='target'?'target':'')+'"><div class="pet-tier">'+(side==='source'?'YOUR SOURCE PET':'TARGET PREVIEW')+' · '+esc(tier)+'</div><div class="pet-upgrade-image">'+petImg(p)+'</div><strong>'+(p?esc(p.name):'No pet selected')+'</strong><small>'+(side==='source'?'Visual source selection':'Visual target selection')+'</small><button type="button" data-pet-pick="'+side+'">Choose '+(side==='source'?'source':'target')+' pet</button></div>';
+ }
+ function renderSlots(){
+  $('#pet-upgrade-flow').innerHTML=slot(sourcePet,'source')+'<div class="pet-upgrade-arrow">➜</div>'+slot(targetPet,'target');
+  document.querySelectorAll('[data-pet-pick]').forEach(b=>b.onclick=()=>openPetPicker(b.dataset.petPick));
+ }
+ function openPetPicker(which){
+  const overlay=document.createElement('div');overlay.className='ov';
+  let category='All',query='';
+  overlay.innerHTML='<section class="pet-picker-modal" role="dialog" aria-modal="true"><div class="pet-picker-head"><div><div class="upgrade-kicker">PET SIMULATOR 99 CATALOGUE</div><h3>Choose '+(which==='source'?'source':'target')+' pet</h3><p>Huge, Titanic and Gargantuan pet artwork</p></div><button class="cf-close" data-picker-close aria-label="Close"><i></i></button></div><input class="pet-picker-search" id="pet-search" placeholder="Search pet names…"><div class="pet-picker-tabs">'+['All','Huge','Titanic','Gargantuan'].map(t=>'<button class="chip '+(t==='All'?'on':'')+'" data-pet-category="'+t+'">'+t+'</button>').join('')+'</div><div class="pet-picker-grid" id="pet-picker-grid"></div><div class="pet-picker-foot"><button class="chip" data-picker-close>Cancel</button></div></section>';
+  document.body.appendChild(overlay);
+  const grid=overlay.querySelector('#pet-picker-grid'),search=overlay.querySelector('#pet-search');
+  function render(){
+   const list=catalogue.filter(p=>(category==='All'||String(p.type).toLowerCase()===category.toLowerCase())&&String(p.name).toLowerCase().includes(query.toLowerCase())).slice(0,180);
+   grid.innerHTML=list.length?list.map(p=>{
+    const index=catalogue.indexOf(p),type=String(p.type||'Huge').toLowerCase(),img=p.imageUrl?safePetShowcaseImage(p):'';
+    return '<button class="pet-catalog-card '+(type==='titanic'?'titanic':type==='gargantuan'?'gargantuan':'')+'" data-pet-index="'+index+'">'+(img?'<img src="'+esc(img)+'" alt="" loading="lazy">':'<div class="owned-inventory-placeholder" style="width:76px;height:76px">PET</div>')+'<b>'+esc(p.name)+'</b><small>'+esc(p.type||'Huge')+'</small></button>';
+   }).join(''):'<div class="cf-showcase-empty">No pets match that search.</div>';
+   grid.querySelectorAll('[data-pet-index]').forEach(btn=>btn.onclick=()=>{
+    const p=catalogue[Number(btn.dataset.petIndex)];
+    if(p){if(which==='source')sourcePet=p;else targetPet=p;renderSlots();overlay.remove()}
+   });
+  }
+  search.oninput=()=>{query=search.value;render()};
+  overlay.querySelectorAll('[data-pet-category]').forEach(btn=>btn.onclick=()=>{
+   category=btn.dataset.petCategory;overlay.querySelectorAll('[data-pet-category]').forEach(x=>x.classList.toggle('on',x===btn));render()
+  });
+  overlay.querySelectorAll('[data-picker-close]').forEach(btn=>btn.onclick=()=>overlay.remove());
+  render();
+ }
+ $('#main').innerHTML='<section class="pet-upgrade-page"><div class="pet-upgrade-head"><div class="upgrade-kicker">ROLLFLIP / PET SIMULATOR 99</div><h2>Pet Upgrader</h2><p>Choose Huge, Titanic or Gargantuan pets from the PS99 catalogue. This creates a visual upgrade preview only; your collection is not altered.</p></div><div class="pet-upgrade-flow" id="pet-upgrade-flow"></div><div class="pet-upgrade-controls"><div class="upgrade-label">SELECT MULTIPLIER</div><div class="pet-upgrade-multipliers" id="mp">'+[2,3,4,5,10].map(n=>'<button class="chip '+(n===2?'on':'')+'" data-m="'+n+'">'+n+'x</button>').join('')+'</div>'+
+  '<svg id="dial" width="300" height="300" viewBox="0 0 300 300" role="img" aria-label="Pet upgrade preview chance dial"><defs><linearGradient id="dg"><stop stop-color="#e6bd64"/><stop offset="1" stop-color="#f47d39"/></linearGradient></defs><circle cx="150" cy="150" r="116" fill="none" stroke="#30394c" stroke-width="13"/><circle id="arc" cx="150" cy="150" r="116" fill="none" stroke="url(#dg)" stroke-width="13" stroke-linecap="round" transform="rotate(-90 150 150)"/><g id="ptr"><path d="M150 14l-10 24h20z" fill="#ffe8bd"/></g><circle cx="150" cy="150" r="86" fill="#171b27" stroke="#2a3143" stroke-width="2"/><text id="dp" x="150" y="148" fill="#fff" font-size="32" font-weight="800" text-anchor="middle"></text><text id="dm" x="150" y="174" fill="#aab4c7" font-size="14" text-anchor="middle"></text></svg>'+
+  '<div class="pet-upgrade-stock"><span>Available upgrade attempts</span><b id="up-stock-count">Loading…</b></div><div class="mut" id="us">Checking owner-restocked attempts.</div><button class="btn" id="ub" style="margin-top:12px" disabled>Run upgrade preview</button><div id="ur"></div><div class="mut">PS99 catalogue artwork only. Source and target pets are visual selections, not real account items. No pet is consumed, transferred, traded or lost. One owner-restocked virtual attempt is used per dial spin.</div></div></section>'+histHtml();
+ renderSlots();
+ const paint=()=>{$('#arc').style.strokeDasharray=(chance()/100*729)+' 729';$('#dp').textContent=chance().toFixed(1)+'%';$('#dm').textContent=multiplier+'x'};paint();
  const stockLabel=()=>$('#up-stock-count').textContent=stockReady?stockCount.toLocaleString():'Unavailable';
  const loadStock=async()=>{
-  $('#ub').disabled=true;stockReady=false;$('#us').textContent='Checking available stock.';
-  try{const d=await call('/api/upgrader/stock');stockCount=Math.max(0,Number(d.stock&&d.stock.quantity)||0);stockReady=true;stockLabel();
-   $('#us').textContent=stockCount>0?'Ready to upgrade. One item is used per attempt.':'Out of stock. Ask the owner to restock the Upgrader.';
-   $('#ub').disabled=stockCount<1;
+  $('#ub').disabled=true;stockReady=false;$('#us').textContent='Checking owner-restocked attempts.';
+  try{
+   const d=await call('/api/upgrader/stock');stockCount=Math.max(0,Number(d.stock&&d.stock.quantity)||0);stockReady=true;stockLabel();
+   $('#us').textContent=stockCount>0?'Ready. One virtual attempt is used per preview.':'No attempts remain. Ask the owner to restock.';
+   $('#ub').disabled=stockCount<1||!sourcePet||!targetPet;
   }catch(e){stockLabel();$('#us').textContent=e.message;$('#ub').disabled=true}
  };
  await loadStock();
- $('#mp').onclick=e=>{const c=e.target.closest('[data-m]');if(!c)return;m=+c.dataset.m;document.querySelectorAll('#mp .chip').forEach(x=>x.classList.toggle('on',x===c));paint()};
- $('#ub').onclick=async()=>{
-  if(lock||!stockReady||stockCount<1)return;
-  lock=true;$('#ub').disabled=true;$('#us').textContent='Reserving one Upgrader item…';
-  try{
-   const used=await call('/api/upgrader/stock/use',{method:'POST',body:'{}'});
-   stockCount=Math.max(0,Number(used.quantity)||0);stockLabel();
-  }catch(e){$('#us').textContent=e.message;toast(e.message);await loadStock();lock=false;return}
-  const chance=ch(),win=rnd(10000)<chance*100,w=chance*3.6,t=win?4+rnd(Math.max(1,Math.floor(w-8))):w+6+rnd(Math.max(1,Math.floor(350-w-6))),g=$('#ptr');
-  g.style.transition='none';g.style.transform='rotate(0)';void g.getBoundingClientRect();g.style.transition='transform 4.6s cubic-bezier(.08,.78,.13,1)';g.style.transform='rotate('+(1800+t)+'deg)';
-  $('#us').textContent='Dial spinning';await sl(4750);
-  $('#us').textContent=win?'Upgrade complete':'Upgrade missed';
-  $('#ur').innerHTML='<div class="res"><b>'+(win?'Crystal upgraded':'Upgrade missed')+'</b><div class="mut">Arcane Crystal → Celestial Crystal · '+m+'x</div></div>';
-  $('#dial').style.filter=win?'drop-shadow(0 0 22px #fc6f29)':'none';log('Upgrader',win?'Success':'Miss',m+'x');
-  recordGame('upgrader',win,{multiplier:m,chance:chance,outcome:win?'success':'miss'},win?1:0);
-  $('#ub').disabled=stockCount<1;lock=false;
+ $('#mp').onclick=e=>{
+  const btn=e.target.closest('[data-m]');if(!btn)return;multiplier=Number(btn.dataset.m);
+  document.querySelectorAll('#mp .chip').forEach(x=>x.classList.toggle('on',x===btn));paint();
  };
-}/* ---- wallet ---- */
-function wallet(){
- const own=Array.isArray(S.inv)?S.inv:[];
+ $('#ub').onclick=async()=>{
+  if(locked||!stockReady||stockCount<1||!sourcePet||!targetPet)return;
+  locked=true;$('#ub').disabled=true;$('#us').textContent='Using one owner-restocked attempt…';
+  try{const used=await call('/api/upgrader/stock/use',{method:'POST',body:'{}'});stockCount=Math.max(0,Number(used.quantity)||0);stockLabel()}
+  catch(e){$('#us').textContent=e.message;toast(e.message);await loadStock();locked=false;return}
+  const pct=chance(),win=rnd(10000)<pct*100,arc=pct*3.6,target=win?4+rnd(Math.max(1,Math.floor(arc-8))):arc+6+rnd(Math.max(1,Math.floor(350-arc-6))),ptr=$('#ptr');
+  ptr.style.transition='none';ptr.style.transform='rotate(0)';void ptr.getBoundingClientRect();ptr.style.transition='transform 4.6s cubic-bezier(.08,.78,.13,1)';ptr.style.transform='rotate('+(1800+target)+'deg)';
+  $('#us').textContent='Preview spinning…';await sl(4750);
+  $('#us').textContent=win?'Upgrade preview succeeded':'Upgrade preview missed';
+  $('#ur').innerHTML='<div class="res"><b>'+(win?'Target preview hit':'Preview missed')+'</b><div class="row" style="justify-content:center;gap:12px;margin-top:10px">'+(sourcePet.imageUrl?'<img src="'+esc(sourcePet.imageUrl)+'" style="width:54px;height:54px;object-fit:contain" alt="">':'')+'<span class="mut">→</span>'+(win&&targetPet.imageUrl?'<img src="'+esc(targetPet.imageUrl)+'" style="width:54px;height:54px;object-fit:contain" alt="">':'')+'<span>'+esc(win?targetPet.name:sourcePet.name)+'</span></div><div class="mut" style="text-align:center">Visual-only result · '+multiplier+'x · '+pct.toFixed(1)+'% preview chance</div></div>';
+  $('#dial').style.filter=win?'drop-shadow(0 0 22px #d5ae57)':'none';
+  log('Pet Upgrader',win?'Preview hit':'Preview missed',multiplier+'x');
+  recordGame('upgrader',win,{multiplier:multiplier,chance:pct,outcome:win?'success':'miss',sourcePet:sourcePet.name,targetPet:targetPet.name},win?1:0);
+  $('#ub').disabled=stockCount<1;locked=false;
+ };
+}
+nst own=Array.isArray(S.inv)?S.inv:[];
  const o=document.createElement('div');o.className='ov';
  o.innerHTML='<section class="md inventory-modal" role="dialog" aria-label="Inventory"><div class="row" style="justify-content:space-between"><div class="row">'+avatarFor(S.id,S.user,44)+'<div><b>'+esc(S.user)+'</b><div class="mut" style="font-size:12px">Your account inventory</div></div></div><button class="chip" id="wc">Close</button></div>'+
  '<div class="st"><div><small>Items in inventory</small><b>'+own.length+'</b></div><div><small>Gem balance</small><b>'+fmt(S.bal)+'</b></div><div><small>Account items</small><b>'+own.length+'</b></div></div>'+
