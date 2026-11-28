@@ -681,25 +681,41 @@ function crystalSvg(kind){
  return '<svg width="'+(large?116:92)+'" height="'+(large?116:92)+'" viewBox="0 0 120 120" fill="none" aria-hidden="true"><defs><linearGradient id="crystalMain'+kind+'" x1="18" y1="12" x2="98" y2="107" gradientUnits="userSpaceOnUse"><stop stop-color="#F5D4FF"/><stop offset=".35" stop-color="#A66CF0"/><stop offset="1" stop-color="#4C2DAD"/></linearGradient><linearGradient id="crystalSide'+kind+'" x1="72" y1="22" x2="93" y2="98" gradientUnits="userSpaceOnUse"><stop stop-color="#F7B4FF"/><stop offset="1" stop-color="#6127B8"/></linearGradient></defs><path d="M60 8 96 30 105 71 60 111 15 71 24 30 60 8Z" fill="url(#crystalMain'+kind+')" stroke="#E8C8FF" stroke-width="2.5" stroke-linejoin="round"/><path d="m60 8 13 34-13 69-24-69L60 8Z" fill="#F4E3FF" fill-opacity=".45"/><path d="m60 8 36 22-23 12L60 8Z" fill="#fff" fill-opacity=".62"/><path d="m73 42 32 29-45 40 13-69Z" fill="url(#crystalSide'+kind+')"/><path d="m24 30 36-22-11 43-34 20 9-41Z" fill="#fff" fill-opacity=".12"/><path d="m36 19 11-7" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".85"/></svg>';
 }
 async function up(){
- let m=2,lock=false;const ch=()=>50/m,source=crystalSvg('small'),target=crystalSvg('large');
- $('#main').innerHTML='<section class="panel upgrade-page"><div class="mut upgrade-kicker">ROLLFLIP / UPGRADE</div><h2>Crystal Upgrader</h2><p class="mut">Choose a multiplier and watch the upgrade dial. No pets, gems or wallet items are used.</p>'+
+ let m=2,lock=false,stockCount=0,stockReady=false;
+ const ch=()=>50/m,source=crystalSvg('small'),target=crystalSvg('large');
+ $('#main').innerHTML='<section class="panel upgrade-page"><div class="mut upgrade-kicker">ROLLFLIP / UPGRADE</div><h2>Crystal Upgrader</h2><p class="mut">Choose a multiplier and use one available Upgrader item to take your chance.</p>'+
  '<div class="upgrade-flow"><div class="upgrade-slot"><div class="upgrade-crystal">'+source+'</div><b>Arcane Crystal</b><small>Starting tier</small></div><div class="upgrade-connector"><svg width="42" height="24" viewBox="0 0 42 24" fill="none"><path d="M3 12h32m-9-8 9 8-9 8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="upgrade-slot target"><div class="upgrade-crystal">'+target+'</div><b>Celestial Crystal</b><small>Target tier</small></div></div>'+
  '<div class="stage upgrade-stage"><div class="upgrade-label">SELECT MULTIPLIER</div><div class="row" style="justify-content:center" id="mp">'+[2,3,4,5,10].map(n=>'<button class="chip '+(n===2?'on':'')+'" data-m="'+n+'">'+n+'x</button>').join('')+'</div>'+
  '<svg id="dial" width="300" height="300" viewBox="0 0 300 300" role="img" aria-label="Upgrade chance dial"><defs><linearGradient id="dg"><stop stop-color="#fb4c1e"/><stop offset="1" stop-color="#ffc15a"/></linearGradient></defs><circle cx="150" cy="150" r="116" fill="none" stroke="#30394c" stroke-width="13"/><circle id="arc" cx="150" cy="150" r="116" fill="none" stroke="url(#dg)" stroke-width="13" stroke-linecap="round" transform="rotate(-90 150 150)"/><g id="ptr"><path d="M150 14l-10 24h20z" fill="#ffe8bd"/></g><circle cx="150" cy="150" r="86" fill="#171b27" stroke="#2a3143" stroke-width="2"/><text id="dp" x="150" y="148" fill="#fff" font-size="32" font-weight="800" text-anchor="middle"></text><text id="dm" x="150" y="174" fill="#aab4c7" font-size="14" text-anchor="middle"></text></svg>'+
- '<div class="mut" id="us">Ready to upgrade.</div><button class="btn" id="ub" style="margin-top:12px">Upgrade</button><div id="ur"></div></div></section>'+histHtml();
+ '<div class="upgrade-stock-count"><span>Available Upgrader items</span><b id="up-stock-count">Loading…</b></div><div class="mut" id="us">Checking available stock.</div><button class="btn" id="ub" style="margin-top:12px" disabled>Upgrade</button><div id="ur"></div></div></section>'+histHtml();
  const paint=()=>{$('#arc').style.strokeDasharray=(ch()/100*729)+' 729';$('#dp').textContent=ch().toFixed(1)+'%';$('#dm').textContent=m+'x'};paint();
+ const stockLabel=()=>$('#up-stock-count').textContent=stockReady?stockCount.toLocaleString():'Unavailable';
+ const loadStock=async()=>{
+  $('#ub').disabled=true;stockReady=false;$('#us').textContent='Checking available stock.';
+  try{const d=await call('/api/upgrader/stock');stockCount=Math.max(0,Number(d.stock&&d.stock.quantity)||0);stockReady=true;stockLabel();
+   $('#us').textContent=stockCount>0?'Ready to upgrade. One item is used per attempt.':'Out of stock. Ask the owner to restock the Upgrader.';
+   $('#ub').disabled=stockCount<1;
+  }catch(e){stockLabel();$('#us').textContent=e.message;$('#ub').disabled=true}
+ };
+ await loadStock();
  $('#mp').onclick=e=>{const c=e.target.closest('[data-m]');if(!c)return;m=+c.dataset.m;document.querySelectorAll('#mp .chip').forEach(x=>x.classList.toggle('on',x===c));paint()};
  $('#ub').onclick=async()=>{
-  if(lock)return;lock=true;$('#ub').disabled=true;
+  if(lock||!stockReady||stockCount<1)return;
+  lock=true;$('#ub').disabled=true;$('#us').textContent='Reserving one Upgrader item…';
+  try{
+   const used=await call('/api/upgrader/stock/use',{method:'POST',body:'{}'});
+   stockCount=Math.max(0,Number(used.quantity)||0);stockLabel();
+  }catch(e){$('#us').textContent=e.message;toast(e.message);await loadStock();lock=false;return}
   const chance=ch(),win=rnd(10000)<chance*100,w=chance*3.6,t=win?4+rnd(Math.max(1,Math.floor(w-8))):w+6+rnd(Math.max(1,Math.floor(350-w-6))),g=$('#ptr');
   g.style.transition='none';g.style.transform='rotate(0)';void g.getBoundingClientRect();g.style.transition='transform 4.6s cubic-bezier(.08,.78,.13,1)';g.style.transform='rotate('+(1800+t)+'deg)';
-  $('#us').textContent='Dial spinning';await sl(4750);$('#us').textContent=win?'Upgrade complete':'Upgrade missed';
+  $('#us').textContent='Dial spinning';await sl(4750);
+  $('#us').textContent=win?'Upgrade complete':'Upgrade missed';
   $('#ur').innerHTML='<div class="res"><b>'+(win?'Crystal upgraded':'Upgrade missed')+'</b><div class="mut">Arcane Crystal → Celestial Crystal · '+m+'x</div></div>';
   $('#dial').style.filter=win?'drop-shadow(0 0 22px #fc6f29)':'none';log('Upgrader',win?'Success':'Miss',m+'x');
-  recordGame('upgrader',win,{multiplier:m,chance:chance,outcome:win?'success':'miss'},win?1:0);$('#ub').disabled=false;lock=false;
+  recordGame('upgrader',win,{multiplier:m,chance:chance,outcome:win?'success':'miss'},win?1:0);
+  $('#ub').disabled=stockCount<1;lock=false;
  };
-}
-/* ---- wallet ---- */
+}/* ---- wallet ---- */
 function wallet(){
  const own=Array.isArray(S.inv)?S.inv:[];
  const o=document.createElement('div');o.className='ov';
