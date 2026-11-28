@@ -312,14 +312,7 @@ async function enter(){
  renderCollection();
 }
 let INV=[];
-const petCatalog=[
- {name:'Huge Cat',type:'Huge'},{name:'Huge Dog',type:'Huge'},{name:'Huge Dragon',type:'Huge'},
- {name:'Huge Gargoyle',type:'Huge'},{name:'Huge Phoenix',type:'Huge'},{name:'Huge Angelus',type:'Huge'},
- {name:'Titanic Cat',type:'Titanic'},{name:'Titanic Dragon',type:'Titanic'},{name:'Titanic Corgi',type:'Titanic'},
- {name:'Titanic Hippomelon',type:'Titanic'},{name:'Gargantuan Grim Reaper',type:'Gargantuan'},
- {name:'Gargantuan Solar Lion',type:'Gargantuan'},{name:'Gargantuan Starfall Dragon',type:'Gargantuan'},
- {name:'Gargantuan Clown Cat',type:'Gargantuan'}
-];
+let petCatalog=[];
 async function renderCollection(){
  main.innerHTML=`<section class="panel" style="max-width:1100px;margin:18px auto">
  <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
