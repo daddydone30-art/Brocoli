@@ -350,7 +350,7 @@ const diceRoomPath=url.pathname.match(/^\/api\/dice\/rooms\/([A-F0-9]{8})(?:\/(j
   }else{
    const start=(Array.isArray(u.inventory)?u.inventory:[]).find(x=>String(x.id)===startItemId);
    if(!start)return send(res,400,{error:'That starting pet is no longer in your inventory. Refresh the Upgrader.'});
-   const raw=Number(start.val??start.value);startValue=Number.isFinite(raw)&&raw>0?raw:1;
+   const raw=Number(start.val??start.value);if(!Number.isSafeInteger(raw)||raw<1)return send(res,400,{error:'This pet has no verified gem value. Ask the owner to set its RAP or a manual value before upgrading.'});startValue=raw;
   }
   try{
    const rows=await supabase('upgrader_house_stock?select=item_key,item_name,category,value,quantity&item_key=eq.'+encodeURIComponent(targetKey)+'&quantity=gt.0&limit=1');
