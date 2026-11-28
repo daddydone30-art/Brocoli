@@ -47,7 +47,7 @@ async function api(req,res,url){
   if(!vr||!vr.verified)return send(res,403,{error:vr?.filtered?'Roblox filtered the verification text in your About section. Use the short code and make sure it appears exactly as shown.':(vr?.error||'Roblox bio verification failed. Make sure the exact short code is visible in your About section, then try again.')});
   // Never allow a valid code on one Roblox profile to register under another username.
   if(String(vr.userId||'')!==userId||String(vr.username||'').toLowerCase()!==username.toLowerCase())return send(res,403,{error:'The Roblox username and user ID do not match. Please restart verification with your current Roblox username.'});
-  let u=db.users[userId];if(!u)u=db.users[userId]={id:userId,username,balance:1000,inventory:[],createdAt:new Date().toISOString(),banned:false,muted:false,banReason:'',muteReason:''};
+  let u=db.users[userId];if(!u)u=db.users[userId]={id:userId,username,balance:0,inventory:[],createdAt:new Date().toISOString(),banned:false,muted:false,banReason:'',muteReason:''};
   u.username=username;u.lastLogin=new Date().toISOString();try{await persistUser(u)}catch(e){console.error('[supabase] User save failed:',e.message);return send(res,503,{error:'Could not save your account. Please try again.'})}console.log('[register] user saved', {userId,elapsedMs:Date.now()-startedAt});if(u.banned)return send(res,403,{banned:true,banReason:u.banReason,error:'This account is banned'});
   const token=crypto.randomBytes(32).toString('hex');sessions.set(token,userId);return send(res,200,{token,balance:u.balance,inventory:u.inventory});
  }
@@ -57,9 +57,15 @@ async function api(req,res,url){
   if(req.method==='GET'&&url.pathname==='/api/me')return send(res,200,{username:u.username,balance:u.balance,inventory:u.inventory,muted:u.muted});
  }
  if(req.method==='POST'&&url.pathname==='/api/admin/login'){
-  const b=await body(req);if(!OWNER_PASSWORD)return send(res,503,{error:'Set OWNER_PASSWORD in your hosting environment first'});
-  const supplied=Buffer.from(String(b.password||'')),expected=Buffer.from(OWNER_PASSWORD);if(supplied.length!==expected.length||!crypto.timingSafeEqual(supplied,expected))return send(res,401,{error:'Incorrect owner password'});
-  const token=crypto.randomBytes(32).toString('hex');adminSessions.set(token,true);return send(res,200,{token});
+  const b=await body(req);
+  const accountId=sessions.get(String(b.accountToken||''));
+  const ownerIds=new Set(['12068706175',...(process.env.OWNER_ROBLOX_IDS||'').split(',').map(x=>x.trim()).filter(Boolean)]);
+  const passwordOK=!!OWNER_PASSWORD&&(()=>{const supplied=Buffer.from(String(b.password||'')),expected=Buffer.from(OWNER_PASSWORD);return supplied.length===expected.length&&crypto.timingSafeEqual(supplied,expected)})();
+  if(accountId&&ownerIds.has(String(accountId))||passwordOK){
+   const token=crypto.randomBytes(32).toString('hex');adminSessions.set(token,true);return send(res,200,{token});
+  }
+  if(!OWNER_PASSWORD&&!accountId)return send(res,401,{error:'Sign in with the verified owner Roblox account or configure OWNER_PASSWORD'});
+  return send(res,401,{error:'Owner access denied'});
  }
  if(url.pathname.startsWith('/api/admin/')){
   if(!adminFor(req))return send(res,401,{error:'Owner login required'});
