@@ -169,9 +169,10 @@ async function api(req,res,url){
   try{
    const rows=await supabase('coinflip_rooms?select=*&status=in.(waiting,active,finished)&order=created_at.desc&limit=100')||[];
    const visible=rows.map(x=>({...x,players:x.players||[]}));
-   const own=visible.filter(x=>x.players.some(p=>String(p.robloxId)===String(u.id)));
+   const playable=visible.filter(x=>Number(x.stake?.value)>0);
+   const own=playable.filter(x=>x.players.some(p=>String(p.robloxId)===String(u.id)));
    const current=own.find(x=>x.status==='waiting'||x.status==='active')||own.find(x=>x.status==='finished')||null;
-   return send(res,200,{rooms:visible.filter(x=>x.status==='waiting'),active:current});
+   return send(res,200,{rooms:playable.filter(x=>x.status==='waiting'),active:current});
   }catch(e){console.error('[coinflip] room list failed:',e.message);return send(res,503,{error:'Coinflip rooms are unavailable: '+coinflipSupabaseHint(e)})}
  }
  if(req.method==='POST'&&url.pathname==='/api/coinflip/rooms'){
@@ -243,7 +244,8 @@ const diceRoomPath=url.pathname.match(/^\/api\/dice\/rooms\/([A-F0-9]{8})(?:\/(j
   try{
    const rows=await supabase('dice_rooms?select=code,host_roblox_id,host_username,mode,color_count,goal,players,status,rounds,scores,stake,settlement,created_at,updated_at&status=in.(waiting,active)&order=created_at.desc&limit=100')||[];
    const visible=rows.map(x=>({...x,players:x.players||[],rounds:x.rounds||[],scores:x.scores||[]}));
-   return send(res,200,{rooms:visible.filter(x=>x.status==='waiting'),active:visible.find(x=>x.players.some(p=>String(p.robloxId)===String(u.id)))||null});
+   const playable=visible.filter(x=>Number(x.stake?.value)>0);
+   return send(res,200,{rooms:playable.filter(x=>x.status==='waiting'),active:playable.find(x=>x.players.some(p=>String(p.robloxId)===String(u.id)))||null});
   }catch(e){console.error('[dice] room list failed:',e.message);return send(res,503,{error:'Dice rooms are not ready yet. Run the updated SUPABASE-SETUP.sql.'})}
  }
  if(req.method==='POST'&&url.pathname==='/api/dice/rooms'){
