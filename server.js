@@ -357,14 +357,15 @@ const diceRoomPath=url.pathname.match(/^\/api\/dice\/rooms\/([A-F0-9]{8})(?:\/(j
   try{
    const rows=await supabase('upgrader_house_stock?select=item_key,item_name,category,value,quantity&item_key=eq.'+encodeURIComponent(targetKey)+'&quantity=gt.0&limit=1');
    const target=rows?.[0];if(!target)return send(res,409,{error:'That target is out of stock. Refresh the house stock.'});
-   const targetValue=Number(target.value),ratio=targetValue/startValue;
+   const targetValue=target.category==='Gems'?Number(b.targetGems):Number(target.value),availableTarget=Number(target.value)*Number(target.quantity),ratio=targetValue/startValue;
+   if(target.category==='Gems'&&(!Number.isSafeInteger(targetValue)||targetValue<1||targetValue>availableTarget))return send(res,400,{error:'Choose a whole gem prize within the available house stock.'});
    if(!(targetValue>startValue))return send(res,400,{error:'The target must be worth more than the starting item.'});
    if(target.category==='Huge'&&ratio<1.6)return send(res,400,{error:'Huge targets require at least a 1.6× value jump, keeping win odds at 60% or lower.'});
    const chance=Math.min(66,95/ratio);
    const rollId=crypto.randomUUID();
    const raw=await supabase('rpc/rollflip_upgrader_roll',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({
     p_player_id:String(u.id),p_start_kind:startKind,p_start_item_id:startItemId,p_start_gems:startGems,
-    p_target_key:targetKey,p_chance:chance,p_reward_id:rollId
+    p_target_key:targetKey,p_chance:chance,p_reward_id:rollId,p_target_gems:target.category==='Gems'?targetValue:null
    })});
    const row=Array.isArray(raw)?raw[0]:raw;if(!row)return send(res,503,{error:'The Upgrader did not return a result. Try again.'});
    u.inventory=Array.isArray(row.new_inventory)?row.new_inventory:u.inventory;
