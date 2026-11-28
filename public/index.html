@@ -317,8 +317,7 @@ async function enter(){
  try{if(S.apiToken){const a=await siteApi('/api/me');if(a.banned){clearSession();throw new Error('This account is banned.')}S.bal=Number(a.balance)||0;INV=Array.isArray(a.inventory)?a.inventory:[]}}
  catch(e){console.warn(e)}
  $('#hd').classList.remove('hid');$('#un').textContent=S.user;$('#av').innerHTML=av(S.user,28);$('#av').style.background='none';$('#bal').textContent=fmt(S.bal);
- $('#sb').classList.add('hid');$('#chat').classList.add('hid');
- renderCollection();
+ sidebar();chatInit();home();
 }
 let INV=[];
 let petCatalog=[];
