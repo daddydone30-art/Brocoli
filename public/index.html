@@ -159,6 +159,67 @@ input{background:#120a38;border:3px solid var(--ink);box-shadow:inset 0 3px 0 #0
 .ov{backdrop-filter:blur(5px)}.md{animation:mp .4s cubic-bezier(.2,1.3,.4,1)}@keyframes mp{from{opacity:0;transform:scale(.88) translateY(24px)}}
 #app main{scroll-behavior:smooth}svg.pet{filter:drop-shadow(0 2px 0 #0004)}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* RollFlip premium PS99 dashboard theme */
+:root{--ink:#0e1116;--bg:#0e1116;--pn:#10141d;--ln:#2a3143;--ac:#fb4c1e;--ac2:#fc6f29;--mut:#929bad;--txt:#f7f8fb}
+html{color-scheme:dark}
+body{background:radial-gradient(ellipse at 82% 8%,#fb4c1e12,transparent 32%),#0e1116;color:var(--txt);font-family:Outfit,Inter,system-ui,sans-serif;font-weight:450;overflow:hidden}
+header{height:66px;padding:10px 20px;background:#12151b;border:0;border-bottom:1px solid #252c39;box-shadow:none;gap:12px}
+.logo{font-family:Outfit,Inter,system-ui,sans-serif;font-size:21px;font-weight:800;letter-spacing:1px;color:#fff;-webkit-text-stroke:0;text-shadow:none}
+.logo svg{filter:drop-shadow(0 2px 8px #fb4c1e44)}
+.pill{background:#191e29;border:1px solid #2a3143;box-shadow:none;color:#f6f7fa;padding:8px 13px;border-radius:999px}
+.panel,.md{background:#10141d;border:1px solid #2a3143;border-radius:16px;box-shadow:none}
+.panel{padding:20px}
+.md{background:#171b27;border-radius:18px}
+h1,h2,h3,.msg,.score,.ringc b,.logo{font-family:Outfit,Inter,system-ui,sans-serif;-webkit-text-stroke:0;paint-order:normal;text-shadow:none;letter-spacing:-.35px}
+h2{font-size:25px;font-weight:750}
+.sub,.note{color:#929bad}
+.btn,.wb{background:linear-gradient(135deg,#fb4c1e,#fc6f29);color:white;border:1px solid #ff754b;border-radius:12px;box-shadow:0 5px 18px #fb4c1e22;text-shadow:none;font-family:inherit;font-weight:750}
+.btn::after{display:none}
+.btn:hover,.wb:hover{filter:brightness(1.08);transform:translateY(-1px);box-shadow:0 8px 24px #fb4c1e30}
+.btn:disabled{background:#393e4e;color:#818897;box-shadow:none;opacity:1}
+.b2{background:#1b202f;border:1px solid #30394c;color:#e9edf5;box-shadow:none}
+.b3{background:#34202a;border:1px solid #63313a;color:#ff8a8a;box-shadow:none}
+.chip{background:#1b202f;border:1px solid #30394c;color:#dce1eb;border-radius:11px;box-shadow:none}
+.chip.on{background:#311f24;border:1px solid #fb4c1e;color:#fff;box-shadow:0 0 0 1px #fb4c1e22}
+input,select.chip{background:#121722;border:1px solid #30394c;border-radius:11px;box-shadow:none;color:#f5f6fa}
+input:focus{border-color:#fb4c1e;outline:2px solid #fb4c1e22}
+.stage{background:radial-gradient(ellipse at 50% 30%,#fb4c1e12,transparent 65%),#121722;border:1px solid #2a3143;border-radius:16px;box-shadow:none}
+#app{height:calc(100vh - 66px)}
+#app main{padding:26px clamp(16px,3vw,38px)}
+#sb:not(.hid){width:74px;background:#12151b;border-right:1px solid #2a3143;padding:14px 0}
+.sbb{width:46px;height:46px;border:1px solid transparent;border-radius:13px;color:#9ba5b7;background:transparent}
+.sbb:hover{background:#1b202f;border-color:#2a3143}
+.sbb.on{background:linear-gradient(135deg,#fb4c1e,#fc6f29);color:#fff;border:1px solid #ff815d;box-shadow:0 5px 16px #fb4c1e2b}
+#chat:not(.hid){background:#12151b;border-left:1px solid #2a3143;padding:14px;width:320px}
+.cm,.mr,.sc,.lob{background:#171c27;border:1px solid #2a3143;border-radius:13px;box-shadow:none}
+.cm{padding:10px}
+.cft span{background:#1d342b;color:#8de0ae;border:1px solid #285b40}
+.banner{min-height:270px;border:1px solid #33303a;border-radius:18px;padding:42px clamp(22px,4vw,48px);background:radial-gradient(ellipse at 82% 48%,#fb4c1e55,transparent 43%),linear-gradient(110deg,#11151e,#17151a 72%,#26150f);box-shadow:none}
+.banner h1{font-size:clamp(32px,4.5vw,54px);font-weight:800;line-height:1.06;max-width:620px}
+.banner h1 span{color:#fc6f29}
+.banner p{color:#b5bdca;font-size:16px}
+.wb{padding:12px 20px;font-size:15px}
+.gg{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.gc{height:190px;border:1px solid #49312b;border-radius:16px;background:radial-gradient(circle at 70% 30%,#fb4c1e20,transparent 55%),linear-gradient(145deg,#452118,#17151a 78%);box-shadow:none;padding:17px}
+.gc:hover{transform:translateY(-3px);box-shadow:0 12px 30px #0005}
+.gc h3{font-size:18px;font-weight:800;letter-spacing:.4px}
+.gc p{color:#aab2c0;text-transform:uppercase;letter-spacing:1.1px;font-size:10px;font-weight:750}
+.gc .btn{background:#1b202f;border:1px solid #3a4050;box-shadow:none;padding:8px 16px}
+.sc{background:#101722;border-radius:14px}
+.sc small{color:#929bad}
+.it{background:#151b26;border:1px solid #2a3143;border-radius:13px;box-shadow:none}
+.it.on{background:#311f24;border-color:#fb4c1e;box-shadow:0 0 0 1px #fb4c1e22}
+.mh{background:#171b27;border-bottom:1px solid #2a3143}
+.ov{background:#05070bc9;backdrop-filter:blur(8px)}
+.mr{padding:12px 15px;border-radius:13px}
+.cd{border:1px solid #2a3143;box-shadow:0 5px 14px #0005}
+.coin .h{background:radial-gradient(circle at 30% 25%,#ffd7a0,#fb7a28 60%,#b83b13)}
+.coin .t{background:radial-gradient(circle at 30% 25%,#fff4df,#d9cbb6 65%,#9b8d7b)}
+.coin div{border:5px solid #53321f}
+#bal{font-weight:800}
+@media(max-width:760px){#app main{padding:16px}.banner{padding:28px 22px}.gc{height:160px}}
+@media(prefers-reduced-motion:reduce){.gc,.btn,.chip{transition:none}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="i-coin" viewBox="0 0 24 24"><defs><linearGradient id="gcn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff59a"/><stop offset=".55" stop-color="#ffc21a"/><stop offset="1" stop-color="#e08a00"/></linearGradient></defs><circle cx="12" cy="12" r="10.5" fill="url(#gcn)" stroke="#140b3a" stroke-width="2.2"/><circle cx="12" cy="12" r="7.4" fill="none" stroke="#c77700" stroke-width="1.5"/><path d="M12 6.8l1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#fff6b0" stroke="#c77700" stroke-width=".8" stroke-linejoin="round"/><path d="M5.5 8a8 8 0 013-3" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none"/></symbol>
@@ -173,6 +234,7 @@ input{background:#120a38;border:3px solid var(--ink);box-shadow:inset 0 3px 0 #0
 <div class="logo"><svg width="34" height="34"><use href="#i-coin"/></svg>ROLLFLIP</div>
 <nav id="nav"></nav>
 <div class="pill"><svg width="22" height="22"><use href="#i-gem"/></svg><b id="bal"></b></div>
+<button class="btn" id="headerWallet" style="padding:9px 15px">▣ Wallet</button>
 <div class="pill" style="padding:5px 14px 5px 6px"><span id="av" style="width:28px;height:28px;border-radius:50%;background:var(--y);color:var(--ink);display:grid;place-items:center;font-weight:700"></span><b id="un"></b></div>
 </header>
 <div id="app"><aside id="sb" class="hid"></aside><main id="main">
@@ -316,7 +378,7 @@ function av(username,size=36){
 async function enter(){
  try{if(S.apiToken){const a=await siteApi('/api/me');if(a.banned){clearSession();throw new Error('This account is banned.')}S.bal=Number(a.balance)||0;INV=Array.isArray(a.inventory)?a.inventory:[]}}
  catch(e){console.warn(e)}
- $('#hd').classList.remove('hid');$('#un').textContent=S.user;$('#av').innerHTML=av(S.user,28);$('#av').style.background='none';$('#bal').textContent=fmt(S.bal);
+ $('#hd').classList.remove('hid');$('#headerWallet').onclick=renderCollection;$('#un').textContent=S.user;$('#av').innerHTML=av(S.user,28);$('#av').style.background='none';$('#bal').textContent=fmt(S.bal);
  sidebar();chatInit();home();
 }
 let INV=[];
