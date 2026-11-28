@@ -162,7 +162,7 @@ begin
   if p_player_id is null or p_start_item_id is null or p_start_item_id = ''
      or p_target_key is null or p_target_key = ''
      or p_reward_id is null or p_reward_id = ''
-     or p_chance is null or p_chance <= 0 or p_chance > 95 then
+     or p_chance is null or p_chance <= 0 or p_chance > 66 then
     raise exception using errcode = '22023', message = 'Invalid Upgrader roll';
   end if;
 
@@ -302,7 +302,7 @@ begin
   if p_player_id is null or p_start_item_id is null or p_start_item_id = ''
      or p_target_key is null or p_target_key = ''
      or p_reward_id is null or p_reward_id = ''
-     or p_chance is null or p_chance <= 0 or p_chance > 95 then
+     or p_chance is null or p_chance <= 0 or p_chance > 66 then
     raise exception using errcode = '22023', message = 'Invalid Upgrader roll';
   end if;
 
@@ -745,7 +745,7 @@ declare
  v_owner_balance numeric:=null;v_expected_chance numeric;v_won boolean;
 begin
  if p_player_id is null or p_start_kind not in ('pet','gems') or p_target_key is null or p_target_key='' or p_reward_id is null or p_reward_id=''
-  or p_chance is null or p_chance<=0 or p_chance>95 then raise exception using errcode='22023',message='Invalid Upgrader roll';end if;
+  or p_chance is null or p_chance<=0 or p_chance>66 then raise exception using errcode='22023',message='Invalid Upgrader roll';end if;
  select settings.tax_percent, settings.owner_roblox_id
    into v_tax_percent, v_owner_id
    from public.upgrader_tax_settings as settings
@@ -772,7 +772,7 @@ begin
  select * into v_stock from public.upgrader_house_stock where item_key=p_target_key for update;
  if not found or v_stock.quantity<1 then raise exception using errcode='P0002',message='Target is out of stock';end if;
  if v_stock.value<=v_start_value then raise exception using errcode='22023',message='The target must be worth more than the starting item';end if;
- v_expected_chance:=least(95,95*v_start_value/v_stock.value);
+ v_expected_chance:=least(66,95*v_start_value/v_stock.value);
  if abs(p_chance-v_expected_chance)>0.01 then raise exception using errcode='22023',message='Upgrade odds do not match the item values; refresh and try again';end if;
  if v_stock.category='Huge' and p_chance>60 then raise exception using errcode='22023',message='Huge target odds cannot exceed 60 percent';end if;
  v_net_value:=v_stock.value;v_won:=random()*100<p_chance;
