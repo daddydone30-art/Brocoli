@@ -118,9 +118,9 @@ tr:hover td{background:#ffffff04}
       <div style="margin-top:14px"><label for="house-value">Value per reward (gems)</label><input id="house-value" type="text" inputmode="decimal" placeholder="Example: 1B" value="1B"><div class="helper" id="house-rap-note">Pet targets auto-fill their normal-variant BIG Games RAP when available. K/M/B/T shorthand is accepted.</div></div>
       <div style="margin-top:14px"><label for="house-quantity">Available payouts / copies</label><input id="house-quantity" type="number" min="0" max="1000000000" step="1" value="1"></div>
       <div style="margin-top:14px"><button class="btn" id="house-save">Save house stock</button></div>
-      <div class="helper">For Gems, the stock display shows the total gem amount (reward value × available payouts). For pets, it shows the number of copies. Set to 0 to remove a target from public stock.</div>
+      <div class="helper">Gem stock is shared by everyone. The public page shows the total (reward × payouts), e.g. 100 × 1B = 100B. Pets are counted by copies.</div>
      </div>
-     <div><div class="panel-head"><div><div class="eyebrow">PUBLIC ORDER</div><h3>How players see the stock</h3><p>Gems first, then Gargantuans, Titanics, and Huges. Each category is sorted by value from highest to lowest.</p></div></div><div class="note">Huge targets require a target value of at least 1.6× the selected starting item. Their win chance cannot exceed 60%.</div><div id="house-stock-summary" style="margin-top:12px" class="muted">Loading house stock…</div></div>
+     <div><div class="panel-head"><div><div class="eyebrow">PUBLIC ORDER</div><h3>How players see the stock</h3><p>Shared stock for every player. Gems show the total amount; pets show available copies.</p></div></div><div class="note">Huge targets require a target value of at least 1.6× the selected starting item. Their win chance cannot exceed 60%.</div><div id="house-stock-summary" style="margin-top:12px" class="muted">Loading house stock…</div></div>
     </div>
    </div>
    <div class="panel">
