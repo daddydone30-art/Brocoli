@@ -16,7 +16,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none!important}
 .btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
 .ghost{border:1px solid var(--line);background:#1a2332;color:#d5ddec;border-radius:10px;padding:9px 13px;font-weight:700}
 .danger{border:1px solid #804346;background:#3b2026;color:#ffaaa6;border-radius:10px;padding:9px 13px;font-weight:800}
-input{width:100%;min-width:0;background:#0d141f;border:1px solid #303d52;border-radius:10px;color:#fff;padding:12px 13px;outline:none}
+input,select{width:100%;min-width:0;background:#0d141f;border:1px solid #303d52;border-radius:10px;color:#fff;padding:12px 13px;outline:none}
 input:focus{border-color:var(--orange)}
 label{display:block;font-size:11px;font-weight:800;color:#b9c3d3;margin:0 0 7px}
 .wrap{width:min(1200px,calc(100% - 36px));margin:0 auto}
@@ -100,25 +100,32 @@ tr:hover td{background:#ffffff04}
 <div id="dashboard" class="hid">
  <header><div class="wrap header-inner"><div class="brand"><span class="brand-mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 2 9 7-9 13L3 9z"/><path d="M3 9h18M8 9l4 13 4-13"/></svg></span>ROLLFLIP <span class="muted" style="font-size:10px;letter-spacing:0">OWNER</span></div><div class="owner-chip"><i class="owner-dot"></i><span id="owner-label">Owner authenticated</span></div><button class="ghost" id="logout">Log out</button></div></header>
  <main class="wrap">
-  <div class="page-head"><div><div class="eyebrow">CONTROL ROOM / LIVE DATA</div><h1>Owner dashboard</h1><p>Manage shared visual-upgrade attempts and player inventories.</p></div><button class="ghost" id="refresh-all">Refresh data</button></div>
+  <div class="page-head"><div><div class="eyebrow">CONTROL ROOM / LIVE DATA</div><h1>Owner dashboard</h1><p>Manage house-stock targets, their values, and player inventories.</p></div><button class="ghost" id="refresh-all">Refresh data</button></div>
   <div id="app-message"></div>
   <section class="cards">
    <div class="metric"><small>REGISTERED PLAYERS</small><b id="metric-users">—</b></div>
-   <div class="metric"><small>UPGRADE ATTEMPTS AVAILABLE</small><b id="metric-stock">—</b></div>
+   <div class="metric"><small>HOUSE STOCK UNITS</small><b id="metric-stock">—</b></div>
    <div class="metric"><small>PLAYER INVENTORY ITEMS</small><b id="metric-inventory">—</b></div>
   </section>
-  <nav class="tabs" aria-label="Owner sections"><button class="tab active" data-tab="stock">Upgrade attempt stock</button><button class="tab" data-tab="players">Player inventories</button><button class="tab" data-tab="activity">Audit activity</button></nav>
+  <nav class="tabs" aria-label="Owner sections"><button class="tab active" data-tab="stock">House stock</button><button class="tab" data-tab="players">Player inventories</button><button class="tab" data-tab="activity">Audit activity</button></nav>
   <section id="section-stock">
-   <div class="stock-view">
-    <div class="panel">
-     <div class="panel-head"><div><div class="eyebrow">GLOBAL STOCK</div><h2>Upgrade attempt stock</h2><p>These are virtual upgrade attempts, not player-owned pets or tradable PS99 items.</p></div></div>
-     <div class="stock-number"><div class="stock-gem"><svg width="38" height="38" viewBox="0 0 32 32" fill="none"><path d="M8 4.5h16l6 8.2L16 29 2 12.7 8 4.5Z" fill="#9c6de2" stroke="#eedcff" stroke-width="1.4"/><path d="M8 4.5 11.1 12.7 16 29 2 12.7 8 4.5Z" fill="#fff" fill-opacity=".3"/><path d="M2 12.7h28" stroke="#f5e8ff" stroke-opacity=".8"/></svg></div><div><small>AVAILABLE ATTEMPTS</small><strong id="stock-quantity">—</strong><p id="stock-updated">Loading stock…</p></div></div>
-     <div class="note">Restocking adds to the shared Upgrader attempt count. Each completed attempt consumes one. It does not add pets to a user's inventory.</div>
+   <div class="panel">
+    <div class="eyebrow">OWNER-MANAGED TARGETS</div><h2>House stock manager</h2>
+    <p>Add or update the exact targets players can select in the Upgrader. Set a gem value per reward and how many copies or gem bundles are available.</p>
+    <div class="stock-view" style="margin-top:18px">
+     <div>
+      <label for="house-item">Target item</label><select id="house-item"><option value="">Loading PS99 catalogue…</option></select>
+      <div style="margin-top:14px"><label for="house-value">Value per reward (gems)</label><input id="house-value" type="number" min="1" max="1000000000000" step="1" value="10000"></div>
+      <div style="margin-top:14px"><label for="house-quantity">Available quantity</label><input id="house-quantity" type="number" min="0" max="1000000000" step="1" value="1"></div>
+      <div style="margin-top:14px"><button class="btn" id="house-save">Save house stock</button></div>
+      <div class="helper">Gems are paid into the winner's RollFlip gem balance. Pet targets are added to the winner's RollFlip inventory. Setting quantity to 0 removes that target from the public stock list.</div>
+     </div>
+     <div><div class="panel-head"><div><div class="eyebrow">PUBLIC ORDER</div><h3>How players see the stock</h3><p>Gems first, then Gargantuans, Titanics, and Huges. Each category is sorted by value from highest to lowest.</p></div></div><div class="note">Huge targets require a target value of at least 1.6× the selected starting item. Their win chance cannot exceed 60%.</div><div id="house-stock-summary" style="margin-top:12px" class="muted">Loading house stock…</div></div>
     </div>
-    <div class="panel">
-     <div class="eyebrow">RESTOCK</div><h2>Restock upgrade attempts</h2><p>Choose how many virtual attempts to add to the global stock.</p>
-     <div style="margin-top:18px"><label for="restock-amount">Amount to add</label><div class="form-row"><input id="restock-amount" type="number" min="1" max="1000000" step="1" value="100"><button class="btn" id="restock-button">Restock attempts</button></div><div class="helper">Whole numbers only · Maximum 1,000,000 per restock.</div></div>
-    </div>
+   </div>
+   <div class="panel">
+    <div class="toolbar"><div><div class="eyebrow">CURRENT INVENTORY</div><h2>Stocked targets</h2><p>Update a target by choosing it above and changing its value or quantity.</p></div><button class="ghost" id="house-refresh">Refresh stock</button></div>
+    <div class="table-wrap"><table><thead><tr><th>Category</th><th>Target</th><th>Value / reward</th><th>Available</th><th>Last updated</th></tr></thead><tbody id="house-stock-body"><tr><td colspan="5" class="empty">Loading house stock…</td></tr></tbody></table></div>
    </div>
   </section>
   <section id="section-players" class="hid">
@@ -168,17 +175,52 @@ async function login(){
  }catch(e){showMessage('#login-message',e.message,true)}
  finally{$('#owner-login').disabled=false;$('#use-roblox').disabled=false}
 }
-async function refreshStock(){
- const data=await request('/api/admin/upgrader/stock'),stock=data.stock||{};
- $('#stock-quantity').textContent=(Number(stock.quantity)||0).toLocaleString();
- $('#stock-updated').textContent=stock.updated_at?'Updated '+new Date(stock.updated_at).toLocaleString():'Not restocked yet';
- $('#metric-stock').textContent=(Number(stock.quantity)||0).toLocaleString();
+let houseCatalogue=[];
+const houseOrder=['Gems','Gargantuan','Titanic','Huge'];
+const houseSort=list=>[...list].sort((a,b)=>houseOrder.indexOf(a.category)-houseOrder.indexOf(b.category)||Number(b.value)-Number(a.value)||a.name.localeCompare(b.name));
+async function refreshHouseStock(){
+ const [data,petsData]=await Promise.all([request('/api/admin/upgrader/house-stock'),request('/api/pets')]);
+ houseCatalogue=petsData.pets||[];
+ const rows=houseSort(data.stock||[]);
+ const select=$('#house-item'),current=select.value;
+ select.innerHTML='<option value="__gems__">Gems</option>'+houseSort(houseCatalogue.map(p=>({...p,category:p.type}))).map(p=>'<option value="pet:'+encodeURIComponent(p.name)+'">'+escapeHtml(p.type+' · '+p.name)+'</option>').join('');
+ if(current&&select.querySelector('option[value="'+CSS.escape(current)+'"]'))select.value=current;
+ const existing=rows.find(x=>x.item_key===selectedHouseKey());
+ $('#house-stock-body').innerHTML=rows.map(x=>'<tr><td>'+escapeHtml(x.category)+'</td><td>'+escapeHtml(x.name)+'</td><td>'+Number(x.value).toLocaleString()+' gems</td><td>'+Number(x.quantity).toLocaleString()+'</td><td>'+new Date(x.updated_at).toLocaleString()+'</td></tr>').join('')||'<tr><td colspan="5" class="empty">No targets stocked yet. Add Gems or choose a pet above.</td></tr>';
+ $('#house-stock-summary').innerHTML=houseOrder.map(cat=>{const items=rows.filter(x=>x.category===cat);return '<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #ffffff12"><span>'+cat+'</span><b>'+items.reduce((n,x)=>n+Number(x.quantity||0),0).toLocaleString()+' units</b></div>'}).join('');
+ $('#metric-stock').textContent=rows.reduce((n,x)=>n+Number(x.quantity||0),0).toLocaleString();
+ $('#house-stock-body').dataset.count=rows.length;
+ if(!existing&&select.value==='')select.value='__gems__';
 }
-async function restock(){
- const amount=Number($('#restock-amount').value);
- if(!Number.isInteger(amount)||amount<1||amount>1000000){showMessage('#app-message','Enter a whole number between 1 and 1,000,000.',true);return}
- const button=$('#restock-button');button.disabled=true;
- try{const data=await request('/api/admin/upgrader/stock',{method:'POST',body:JSON.stringify({amount})});$('#stock-quantity').textContent=(Number(data.stock?.quantity)||0).toLocaleString();$('#metric-stock').textContent=$('#stock-quantity').textContent;$('#stock-updated').textContent='Restocked just now';showMessage('#app-message','Added '+amount.toLocaleString()+' upgrade attempts.');await refreshStock();await loadAudit()}
+function selectedHouseKey(){const value=$('#house-item').value;return value==='__gems__'?'gems':null}
+function fillHouseItem(){
+ const value=$('#house-item').value;
+ let name='Gems',category='Gems';
+ if(value.startsWith('pet:')){name=decodeURIComponent(value.slice(4));const pet=houseCatalogue.find(x=>x.name===name);category=pet?.type||''}
+ const current=houseStockCache.find(x=>x.name===name&&x.category===category);
+ $('#house-value').value=current?current.value:(category==='Gems'?10000:1000);
+ $('#house-quantity').value=current?current.quantity:0;
+}
+let houseStockCache=[];
+async function refreshHouseStock(){
+ const [data,petsData]=await Promise.all([request('/api/admin/upgrader/house-stock'),request('/api/pets')]);
+ houseCatalogue=petsData.pets||[];houseStockCache=houseSort(data.stock||[]);
+ const select=$('#house-item'),current=select.value;
+ select.innerHTML='<option value="__gems__">Gems</option>'+houseSort(houseCatalogue.map(p=>({...p,category:p.type}))).map(p=>'<option value="pet:'+encodeURIComponent(p.name)+'">'+escapeHtml(p.type+' · '+p.name)+'</option>').join('');
+ if(current&&[...select.options].some(o=>o.value===current))select.value=current;else select.value='__gems__';
+ const rows=houseStockCache;
+ $('#house-stock-body').innerHTML=rows.map(x=>'<tr><td>'+escapeHtml(x.category)+'</td><td>'+escapeHtml(x.name)+'</td><td>'+Number(x.value).toLocaleString()+' gems</td><td>'+Number(x.quantity).toLocaleString()+'</td><td>'+new Date(x.updated_at).toLocaleString()+'</td></tr>').join('')||'<tr><td colspan="5" class="empty">No targets stocked yet. Add Gems or choose a pet above.</td></tr>';
+ $('#house-stock-summary').innerHTML=houseOrder.map(cat=>{const items=rows.filter(x=>x.category===cat);return '<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #ffffff12"><span>'+cat+'</span><b>'+items.reduce((n,x)=>n+Number(x.quantity||0),0).toLocaleString()+' units</b></div>'}).join('');
+ $('#metric-stock').textContent=rows.reduce((n,x)=>n+Number(x.quantity||0),0).toLocaleString();
+ fillHouseItem();
+}
+async function saveHouseStock(){
+ const value=$('#house-item').value;let name='Gems',category='Gems';
+ if(value.startsWith('pet:')){name=decodeURIComponent(value.slice(4));category=houseCatalogue.find(x=>x.name===name)?.type||''}
+ const gemsValue=Number($('#house-value').value),quantity=Number($('#house-quantity').value);
+ if(!category||!Number.isSafeInteger(gemsValue)||gemsValue<1||gemsValue>1e12||!Number.isSafeInteger(quantity)||quantity<0||quantity>1e9){showMessage('#app-message','Enter a valid gem value and whole stock quantity.',true);return}
+ const button=$('#house-save');button.disabled=true;
+ try{await request('/api/admin/upgrader/house-stock',{method:'POST',body:JSON.stringify({name,category,value:gemsValue,quantity})});showMessage('#app-message','Saved '+name+' house stock.');await refreshHouseStock();await loadAudit()}
  catch(e){showMessage('#app-message',e.message,true)}
  finally{button.disabled=false}
 }
@@ -222,7 +264,7 @@ function renderAudit(){
  $('#audit-body').innerHTML=audit.map(x=>'<tr><td>'+new Date(x.at).toLocaleString()+'</td><td>'+escapeHtml(x.action)+'</td><td>'+escapeHtml(x.target)+'</td><td>'+escapeHtml(JSON.stringify(x.details||{}))+'</td></tr>').join('')||'<tr><td colspan="4" class="empty">No audit activity yet.</td></tr>';
 }
 async function refreshAll(){
- try{await Promise.all([refreshStock(),loadPlayers()])}
+ try{await Promise.all([refreshHouseStock(),loadPlayers()])}
  catch(e){showMessage('#app-message',e.message,true)}
 }
 function setTab(tab){
@@ -231,7 +273,9 @@ function setTab(tab){
 }
 $('#owner-login').onclick=login;$('#use-roblox').onclick=login;
 $('#owner-password').onkeydown=e=>{if(e.key==='Enter')login()};
-$('#restock-button').onclick=restock;
+$('#house-item').onchange=fillHouseItem;
+$('#house-save').onclick=saveHouseStock;
+$('#house-refresh').onclick=()=>refreshHouseStock().catch(e=>showMessage('#app-message',e.message,true));
 $('#player-search').oninput=renderPlayers;
 $('#clear-all').onclick=clearAll;
 $('#refresh-all').onclick=refreshAll;

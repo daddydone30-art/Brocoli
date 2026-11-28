@@ -109,6 +109,111 @@ alter table public.upgrader_stock enable row level security;
 
 -- No public policies are created. The server-side Supabase secret key bypasses RLS.
 
+-- Owner-managed Upgrader targets. Quantity is the number of pet copies or gem bundles;
+-- value is the value of one reward, measured in RollFlip gems.
+create table if not exists public.upgrader_house_stock (
+  item_key text primary key,
+  item_name text not null,
+  category text not null check (category in ('Gems', 'Gargantuan', 'Titanic', 'Huge')),
+  value numeric not null check (value > 0),
+  quantity bigint not null default 0 check (quantity >= 0),
+  image_url text not null default '',
+  updated_by text not null default 'owner',
+  updated_at timestamptz not null default now()
+);
+alter table public.upgrader_house_stock enable row level security;
+grant select, insert, update, delete on public.upgrader_house_stock to service_role;
+
+-- The server calculates odds from the starting and target gem values, then this
+-- RPC rolls on the database and atomically consumes the start item / awards the target.
+create or replace function public.rollflip_upgrader_roll(
+  p_player_id text,
+  p_start_item_id text,
+  p_target_key text,
+  p_chance numeric,
+  p_reward_id text
+)
+returns table(won boolean, remaining_stock bigint, new_balance numeric, new_inventory jsonb)
+language plpgsql
+security definer
+set search_path = public
+as $rollflip_upgrader_roll$
+declare
+  v_user public.users%rowtype;
+  v_stock public.upgrader_house_stock%rowtype;
+  v_inventory jsonb;
+  v_balance numeric;
+  v_won boolean;
+begin
+  if p_player_id is null or p_start_item_id is null or p_start_item_id = ''
+     or p_target_key is null or p_target_key = ''
+     or p_reward_id is null or p_reward_id = ''
+     or p_chance is null or p_chance <= 0 or p_chance > 95 then
+    raise exception using errcode = '22023', message = 'Invalid Upgrader roll';
+  end if;
+
+  select * into v_user from public.users
+    where roblox_id = p_player_id for update;
+  if not found then
+    raise exception using errcode = 'P0002', message = 'Player account not found';
+  end if;
+
+  select * into v_stock from public.upgrader_house_stock
+    where item_key = p_target_key for update;
+  if not found or v_stock.quantity < 1 then
+    raise exception using errcode = 'P0002', message = 'Target is out of stock';
+  end if;
+
+  if v_stock.category = 'Huge' and p_chance > 60 then
+    raise exception using errcode = '22023', message = 'Huge target odds cannot exceed 60 percent';
+  end if;
+
+  perform 1 from jsonb_array_elements(coalesce(v_user.inventory, '[]'::jsonb)) as inv(item)
+    where inv.item->>'id' = p_start_item_id;
+  if not found then
+    raise exception using errcode = 'P0002', message = 'Starting item is no longer in the inventory';
+  end if;
+
+  select coalesce(jsonb_agg(inv.item), '[]'::jsonb) into v_inventory
+    from jsonb_array_elements(coalesce(v_user.inventory, '[]'::jsonb)) as inv(item)
+    where inv.item->>'id' <> p_start_item_id;
+
+  v_balance := v_user.balance;
+  v_won := random() * 100 < p_chance;
+
+  if v_won then
+    if v_stock.category = 'Gems' then
+      v_balance := v_balance + v_stock.value;
+    else
+      v_inventory := v_inventory || jsonb_build_array(jsonb_build_object(
+        'id', p_reward_id,
+        'name', v_stock.item_name,
+        'type', v_stock.category,
+        'val', v_stock.value,
+        'imageUrl', v_stock.image_url
+      ));
+    end if;
+    update public.upgrader_house_stock
+      set quantity = quantity - 1, updated_at = now()
+      where item_key = p_target_key
+      returning quantity into remaining_stock;
+  else
+    remaining_stock := v_stock.quantity;
+  end if;
+
+  update public.users
+    set inventory = v_inventory, balance = v_balance
+    where roblox_id = p_player_id;
+
+  return query select v_won, remaining_stock, v_balance, v_inventory;
+end;
+$rollflip_upgrader_roll$;
+
+revoke all on function public.rollflip_upgrader_roll(text, text, text, numeric, text) from public, anon, authenticated;
+grant execute on function public.rollflip_upgrader_roll(text, text, text, numeric, text) to service_role;
+
+
+
 -- Persistent multiplayer Coinflip rooms. Pet selections are cosmetic showcase only.
 -- No inventory, balance, stake, transfer or payout columns exist.
 create table if not exists public.coinflip_rooms (

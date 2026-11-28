@@ -290,6 +290,38 @@ const diceRoomPath=url.pathname.match(/^\/api\/dice\/rooms\/([A-F0-9]{8})(?:\/(j
   }
   return send(res,405,{error:'Unsupported Dice room action'});
  }
+ if(req.method==='GET'&&url.pathname==='/api/upgrader/house-stock'){
+  const u=userFor(req);if(!u)return send(res,401,{error:'Sign in to view house stock'});
+  try{
+   const rows=await supabase('upgrader_house_stock?select=item_key,item_name,category,value,quantity,image_url,updated_at&quantity=gt.0');
+   const order={Gems:0,Gargantuan:1,Titanic:2,Huge:3};
+   rows.sort((a,b)=>(order[a.category]??9)-(order[b.category]??9)||Number(b.value)-Number(a.value)||a.item_name.localeCompare(b.item_name));
+   return send(res,200,{stock:rows.map(x=>({item_key:x.item_key,name:x.item_name,category:x.category,value:Number(x.value),quantity:Number(x.quantity),image_url:x.image_url,updated_at:x.updated_at}))});
+  }catch(e){console.error('[upgrader] House stock load failed:',e.message);return send(res,503,{error:'House stock is not set up yet. Run the latest SUPABASE-SETUP.sql.'})}
+ }
+ if(req.method==='POST'&&url.pathname==='/api/upgrader/roll'){
+  const u=userFor(req);if(!u)return send(res,401,{error:'Sign in to use the Upgrader'});
+  const b=await body(req),startItemId=String(b.startItemId||''),targetKey=String(b.targetKey||'');
+  if(!startItemId||startItemId.length>80||!targetKey||targetKey.length>80)return send(res,400,{error:'Select a valid starting item and target'});
+  const start=(Array.isArray(u.inventory)?u.inventory:[]).find(x=>String(x.id)===startItemId);
+  if(!start)return send(res,400,{error:'That starting item is no longer in your inventory. Refresh the Upgrader.'});
+  const startValue=Number(start.val??start.value);
+  if(!Number.isFinite(startValue)||startValue<=0)return send(res,400,{error:'Your starting item needs a gem value above 0. Ask the owner to set its value.'});
+  try{
+   const rows=await supabase('upgrader_house_stock?select=item_key,item_name,category,value,quantity&item_key=eq.'+encodeURIComponent(targetKey)+'&quantity=gt.0&limit=1');
+   const target=rows?.[0];if(!target)return send(res,409,{error:'That target is out of stock. Refresh the house stock.'});
+   const targetValue=Number(target.value),ratio=targetValue/startValue;
+   if(!(targetValue>startValue))return send(res,400,{error:'The target must be worth more than your starting item.'});
+   if(target.category==='Huge'&&ratio<1.6)return send(res,400,{error:'Huge targets require at least a 1.6× value jump, keeping win odds at 60% or lower.'});
+   const chance=Math.min(95,95/ratio);
+   if(target.category==='Huge'&&chance>60)return send(res,400,{error:'Huge targets cannot have win odds above 60%.'});
+   const result=await supabase('rpc/rollflip_upgrader_roll',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({p_player_id:String(u.id),p_start_item_id:startItemId,p_target_key:targetKey,p_chance:chance,p_reward_id:crypto.randomUUID()})});
+   const row=Array.isArray(result)?result[0]:result;if(!row)return send(res,503,{error:'The Upgrader did not return a result. Try again.'});
+   u.inventory=Array.isArray(row.new_inventory)?row.new_inventory:u.inventory;
+   u.balance=Number(row.new_balance??u.balance)||0;
+   return send(res,200,{won:!!row.won,chance,multiplier:ratio,balance:u.balance,inventory:u.inventory,stockQuantity:Number(row.remaining_stock)||0,target:target.item_name});
+  }catch(e){console.error('[upgrader] roll failed:',e.message);return send(res,503,{error:'The Upgrader could not complete this roll. Check the database migration and Railway logs.'})}
+ }
  if(req.method==='GET'&&url.pathname==='/api/upgrader/stock'){
   const u=userFor(req);if(!u)return send(res,401,{error:'Sign in to view upgrade stock'});
   try{const rows=await supabase("upgrader_stock?select=item_key,label,quantity,updated_at&item_key=eq.upgrade-item&limit=1");return send(res,200,{stock:rows?.[0]||{item_key:'upgrade-item',label:'Upgrade Attempts',quantity:0}})}
@@ -456,6 +488,35 @@ const diceRoomPath=url.pathname.match(/^\/api\/dice\/rooms\/([A-F0-9]{8})(?:\/(j
  }
  if(url.pathname.startsWith('/api/admin/')){
   if(!adminFor(req))return send(res,401,{error:'Owner login required'});
+  if(req.method==='GET'&&url.pathname==='/api/admin/upgrader/house-stock'){
+   try{
+    const rows=await supabase('upgrader_house_stock?select=item_key,item_name,category,value,quantity,image_url,updated_at&order=updated_at.desc');
+    const order={Gems:0,Gargantuan:1,Titanic:2,Huge:3};
+    rows.sort((a,b)=>(order[a.category]??9)-(order[b.category]??9)||Number(b.value)-Number(a.value)||a.item_name.localeCompare(b.item_name));
+    return send(res,200,{stock:rows.map(x=>({item_key:x.item_key,name:x.item_name,category:x.category,value:Number(x.value),quantity:Number(x.quantity),image_url:x.image_url,updated_at:x.updated_at}))});
+   }catch(e){console.error('[owner] House stock read failed:',e.message);return send(res,503,{error:'House stock table is missing. Run the latest SUPABASE-SETUP.sql.'})}
+  }
+  if(req.method==='POST'&&url.pathname==='/api/admin/upgrader/house-stock'){
+   const b=await body(req),name=String(b.name||'').trim(),category=String(b.category||''),value=Number(b.value),quantity=Number(b.quantity);
+   if(!name||name.length>120||!['Gems','Gargantuan','Titanic','Huge'].includes(category)||!Number.isSafeInteger(value)||value<1||value>1e12||!Number.isSafeInteger(quantity)||quantity<0||quantity>1e9)return send(res,400,{error:'Invalid target name, category, value or quantity'});
+   let imageUrl='';
+   if(category==='Gems'){
+    if(name!=='Gems')return send(res,400,{error:'The Gems stock entry must be named Gems'});
+    imageUrl='/img/gem.png';
+   }else{
+    let catalog;try{catalog=await loadPs99Pets()}catch(e){return send(res,503,{error:'The PS99 catalogue is unavailable. Retry after it loads.'})}
+    const pet=catalog.find(x=>x.name===name&&x.type===category);
+    if(!pet)return send(res,400,{error:'Choose a valid '+category+' from the PS99 catalogue'});
+    imageUrl=String(pet.imageUrl||'');
+   }
+   const itemKey=crypto.createHash('sha256').update(category+':'+name.toLowerCase()).digest('hex').slice(0,32);
+   try{
+    const saved=await supabase('upgrader_house_stock?on_conflict=item_key',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=representation'},body:JSON.stringify({item_key:itemKey,item_name:name,category,value,quantity,image_url:imageUrl,updated_by:String(sessions.get(bearer(req))||'owner'),updated_at:new Date().toISOString()})});
+    const row=saved?.[0]||{item_key:itemKey,item_name:name,category,value,quantity,image_url:imageUrl};
+    audit('upgrader_house_stock','owner',itemKey,{name,category,value,quantity});
+    return send(res,200,{item:{item_key:row.item_key,name:row.item_name,category:row.category,value:Number(row.value),quantity:Number(row.quantity),image_url:row.image_url,updated_at:row.updated_at}});
+   }catch(e){console.error('[owner] House stock save failed:',e.message);return send(res,503,{error:'Could not save house stock. Run the latest SUPABASE-SETUP.sql.'})}
+  }
   if(req.method==='GET'&&url.pathname==='/api/admin/upgrader/stock'){
    try{const rows=await supabase('upgrader_stock?select=item_key,label,quantity,updated_at&item_key=eq.upgrade-item&limit=1');return send(res,200,{stock:rows?.[0]||{item_key:'upgrade-item',label:'Upgrade Attempts',quantity:0}})}
    catch(e){return send(res,503,{error:'Upgrade stock table is missing. Run SUPABASE-SETUP.sql.'})}
