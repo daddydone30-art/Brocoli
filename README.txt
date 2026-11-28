@@ -1,0 +1,30 @@
+ROLLFLIP - ENZONIC NODE DEPLOYMENT
+
+Upload the contents of this ZIP as the project root (package.json and server.js must be at the root).
+Runtime: Node.js 18+
+Start command: npm start
+
+Required environment variables:
+- OWNER_PASSWORD: set a strong owner-panel password.
+- ROBLOX_WORKER_URL: https://rollflip-roblox-api.yougotproblem29.workers.dev
+- DATA_FILE (optional): persistent database path. Default: ./data/rollflip.json
+
+USER REGISTRY:
+- users.js is the user database module.
+- Every successful registration is saved by Roblox user ID in data/rollflip.json.
+- The owner panel reads the saved users through GET /api/admin/users.
+- Keep the hosting platform's persistent storage enabled for ./data, otherwise users may be lost when the container is rebuilt.
+
+Registration flow:
+1. Browser checks the Roblox bio with the Worker.
+2. Server independently checks the Roblox bio again.
+3. Server saves the user, then issues the login token.
+The server logs [register] request received and [register] user saved to help identify where a registration stops.
+
+IMPORTANT:
+If the button still remains pending, open browser DevTools > Network, select POST /api/register and inspect its Response and Timing. The exact response/error is required to identify an external hosting or Worker connectivity issue. A users.js file cannot make a failed /api/register request succeed by itself.
+
+RAILWAY NOTES:
+- The server starts listening immediately; Supabase initialization happens in the background. This avoids platform cold-start timeouts caused by waiting for the database before opening the HTTP port.
+- GET /healthz reports database=connecting until Supabase is ready. Registration returns HTTP 503 until the database connection succeeds.
+- Use a Railway Node service from this GitHub repository. Do not commit secrets or .env files.

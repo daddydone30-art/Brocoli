@@ -1,0 +1,91 @@
+'use strict';
+const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto');
+const PORT=Number.parseInt(process.env.PORT,10)||3000,HOST='0.0.0.0',ROOT=path.join(__dirname,'public'),DB=process.env.DATA_FILE||path.join(__dirname,'data','rollflip.json');
+const userStore=require('./users.js');
+const WORKER=(process.env.ROBLOX_WORKER_URL||'https://rollflip-roblox-api.yougotproblem29.workers.dev').replace(/\/$/,'');
+const OWNER_PASSWORD=process.env.OWNER_PASSWORD||'';
+const SUPABASE_URL=(process.env.SUPABASE_URL||'').replace(/\/$/,'');
+const SUPABASE_KEY=process.env.SUPABASE_SECRET_KEY||process.env.SUPABASE_SERVICE_ROLE_KEY||'';
+const sessions=new Map(),adminSessions=new Map();
+let db={users:{},audit:[]};
+let dbReady=false, dbInitError='';
+async function supabase(pathname,options={}){
+ const response=await fetch(SUPABASE_URL+'/rest/v1/'+pathname,{...options,headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'application/json',Prefer:'return=minimal',...(options.headers||{})}});
+ const raw=await response.text();if(!response.ok)throw new Error('Supabase HTTP '+response.status+': '+raw.slice(0,500));return raw?JSON.parse(raw):null;
+}
+function rowToUser(r){return {id:r.roblox_id,username:r.username,balance:Number(r.balance)||0,inventory:Array.isArray(r.inventory)?r.inventory:[],createdAt:r.created_at,lastLogin:r.last_login,banned:!!r.banned,muted:!!r.muted,banReason:r.ban_reason||'',muteReason:r.mute_reason||''}}
+async function persistUser(u){await supabase('users?on_conflict=roblox_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({roblox_id:String(u.id),username:u.username,balance:u.balance,inventory:u.inventory,banned:!!u.banned,muted:!!u.muted,ban_reason:u.banReason||'',mute_reason:u.muteReason||'',created_at:u.createdAt,last_login:u.lastLogin||null})})}
+async function initDatabase(){if(!SUPABASE_URL||!SUPABASE_KEY)throw new Error('Missing SUPABASE_URL or SUPABASE_SECRET_KEY environment variable');const rows=await supabase('users?select=roblox_id,username,balance,inventory,banned,muted,ban_reason,mute_reason,created_at,last_login');for(const r of rows||[]){const u=rowToUser(r);db.users[u.id]=u;}try{const logs=await supabase('audit?select=at,action,by,target,details&order=at.desc&limit=100');db.audit=logs||[]}catch(e){console.warn('[supabase] Audit table unavailable:',e.message)}console.log('[supabase] Loaded',Object.keys(db.users).length,'users')}
+function send(res,status,data,headers={}){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store',...headers});res.end(JSON.stringify(data))}
+function body(req){return new Promise((resolve,reject)=>{let raw='';req.on('data',c=>{raw+=c;if(raw.length>1e6)reject(new Error('Body too large'))});req.on('end',()=>{try{resolve(raw?JSON.parse(raw):{})}catch{reject(new Error('Invalid JSON'))}});req.on('error',reject)})}
+function bearer(req){return (req.headers.authorization||'').replace(/^Bearer\s+/i,'')}
+function audit(action,by,target,details={}){const entry={at:new Date().toISOString(),action,by,target,details};db.audit.unshift(entry);db.audit=db.audit.slice(0,500);supabase('audit',{method:'POST',body:JSON.stringify(entry)}).catch(e=>console.error('[supabase] Audit write failed:',e.message))}
+function userFor(req){const id=sessions.get(bearer(req));return id&&db.users[id]}
+function adminFor(req){return adminSessions.has(bearer(req))}
+async function api(req,res,url){
+ if((req.method==='GET'||req.method==='HEAD')&&(url.pathname==='/healthz'||url.pathname==='/api/health'))return send(res,200,{ok:true,service:'rollflip',status:'ready',database:dbReady?'connected':'connecting',databaseError:dbReady?undefined:(dbInitError||undefined)});
+ if(req.method==='POST'&&url.pathname==='/api/register'){
+  if(!dbReady)return send(res,503,{error:'Database is not ready yet. Please retry shortly.'});
+  const startedAt=Date.now();
+  const b=await body(req),username=String(b.username||'').trim(),userId=String(b.userId||''),code=String(b.code||'');
+  console.log('[register] request received', {username,userId,at:new Date().toISOString()});
+  if(!/^[A-Za-z0-9_]{3,20}$/.test(username)||!/^[0-9]{1,20}$/.test(userId)||!/^RF-[A-F0-9]{6}$/i.test(code))return send(res,400,{error:'Invalid registration details'});
+  // Re-check the public Roblox bio server-side before creating an account.
+  // Bound both the network request and response parsing so the browser never waits forever.
+  let vr=null;
+  const verifyController=new AbortController();
+  const verifyTimer=setTimeout(()=>verifyController.abort(),12000);
+  try {
+   const verifyResponse=await fetch(WORKER+'/api/verify',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({userId,code}),signal:verifyController.signal});
+   const verifyText=await verifyResponse.text();
+   try{vr=JSON.parse(verifyText)}catch{vr={error:'Verification service returned an invalid response'}}
+   if(!verifyResponse.ok)console.error('[register] Worker returned HTTP',verifyResponse.status,vr);
+  }catch(e){
+   console.error('[register] Worker verification request failed:',e&&e.message||e);
+   return send(res,502,{error:e&&e.name==='AbortError'?'Roblox verification service timed out. Please try again.':'Could not reach the Roblox verification service. Please try again.'});
+  }finally{clearTimeout(verifyTimer)}
+  if(!vr||!vr.verified)return send(res,403,{error:vr?.filtered?'Roblox filtered the verification text in your About section. Use the short code and make sure it appears exactly as shown.':(vr?.error||'Roblox bio verification failed. Make sure the exact short code is visible in your About section, then try again.')});
+  let u=db.users[userId];if(!u)u=db.users[userId]={id:userId,username,balance:1000,inventory:[],createdAt:new Date().toISOString(),banned:false,muted:false,banReason:'',muteReason:''};
+  u.username=username;u.lastLogin=new Date().toISOString();try{await persistUser(u)}catch(e){console.error('[supabase] User save failed:',e.message);return send(res,503,{error:'Could not save your account. Please try again.'})}console.log('[register] user saved', {userId,elapsedMs:Date.now()-startedAt});if(u.banned)return send(res,403,{banned:true,banReason:u.banReason,error:'This account is banned'});
+  const token=crypto.randomBytes(32).toString('hex');sessions.set(token,userId);return send(res,200,{token,balance:u.balance,inventory:u.inventory});
+ }
+ if(req.method==='POST'&&url.pathname==='/api/me/logout'){sessions.delete(bearer(req));return send(res,200,{ok:true})}
+ if(url.pathname.startsWith('/api/me')){
+  const u=userFor(req);if(!u)return send(res,401,{error:'Please sign in again'});if(u.banned)return send(res,403,{banned:true,error:'Account banned',banReason:u.banReason});
+  if(req.method==='GET'&&url.pathname==='/api/me')return send(res,200,{username:u.username,balance:u.balance,inventory:u.inventory,muted:u.muted});
+ }
+ if(req.method==='POST'&&url.pathname==='/api/admin/login'){
+  const b=await body(req);if(!OWNER_PASSWORD)return send(res,503,{error:'Set OWNER_PASSWORD in your hosting environment first'});
+  const supplied=Buffer.from(String(b.password||'')),expected=Buffer.from(OWNER_PASSWORD);if(supplied.length!==expected.length||!crypto.timingSafeEqual(supplied,expected))return send(res,401,{error:'Incorrect owner password'});
+  const token=crypto.randomBytes(32).toString('hex');adminSessions.set(token,true);return send(res,200,{token});
+ }
+ if(url.pathname.startsWith('/api/admin/')){
+  if(!adminFor(req))return send(res,401,{error:'Owner login required'});
+  if(req.method==='GET'&&url.pathname==='/api/admin/users'){if(!dbReady)return send(res,503,{error:'Database is not ready yet'});return send(res,200,{users:Object.values(db.users).map(u=>({...u})),audit:db.audit.slice(0,100)})}
+  const m=url.pathname.match(/^\/api\/admin\/users\/([0-9]+)$/);if(m&&req.method==='PATCH'){
+   const u=db.users[m[1]];if(!u)return send(res,404,{error:'User not found'});const b=await body(req),changes={};
+   if(b.balance!==undefined){const n=Number(b.balance);if(!Number.isFinite(n)||n<0||n>1e12)return send(res,400,{error:'Invalid balance'});u.balance=n;changes.balance=n}
+   if(b.inventory!==undefined){if(!Array.isArray(b.inventory)||b.inventory.length>500)return send(res,400,{error:'Inventory must be an array (max 500 items)'});for(const item of b.inventory){if(!item||typeof item.name!=='string'||item.name.length>80)return send(res,400,{error:'Each inventory item needs a name'});item.id=String(item.id||crypto.randomUUID());item.val=Math.max(0,Number(item.val)||0)}u.inventory=b.inventory;changes.inventoryCount=u.inventory.length}
+   for(const key of ['banned','muted'])if(b[key]!==undefined){u[key]=!!b[key];changes[key]=u[key]}
+   for(const key of ['banReason','muteReason'])if(b[key]!==undefined)u[key]=String(b[key]).slice(0,300);
+   try{await persistUser(u)}catch(e){console.error('[supabase] Admin update failed:',e.message);return send(res,503,{error:'Could not save user changes'})}audit('user_update','owner',u.id,changes);return send(res,200,{user:u});
+  }
+ }
+ return send(res,404,{error:'API route not found'});
+}
+const TYPES={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'application/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.ico':'image/x-icon','.webp':'image/webp'};
+const server=http.createServer(async(req,res)=>{
+ const url=new URL(req.url,'http://localhost');
+ if((req.method==='GET'||req.method==='HEAD')&&url.pathname==='/healthz')return send(res,200,{ok:true,service:'rollflip',status:'ready'});
+ if(url.pathname.startsWith('/api/')){try{return await api(req,res,url)}catch(e){console.error('[api error]',e);if(!res.headersSent)return send(res,500,{error:'Server error'});res.destroy();return}}
+ let pathname;try{pathname=decodeURIComponent(url.pathname)}catch{return send(res,400,{error:'Bad path'})}
+ if(pathname==='/')pathname='/index.html';if(pathname==='/owner')pathname='/owner.html';
+ const file=path.resolve(ROOT,'.'+pathname);if(!file.startsWith(ROOT+path.sep))return send(res,403,{error:'Forbidden'});
+ fs.stat(file,(err,st)=>{if(err||!st.isFile()){res.writeHead(404);return res.end('Not found')}res.writeHead(200,{'Content-Type':TYPES[path.extname(file)]||'application/octet-stream','Cache-Control':'no-cache'});if(req.method==='HEAD')return res.end();fs.createReadStream(file).on('error',e=>{console.error('[static file error]',e);if(!res.headersSent)res.writeHead(500);res.end()}).pipe(res)})
+});
+server.requestTimeout=30000;server.headersTimeout=35000;server.keepAliveTimeout=5000;
+server.on('error',err=>{console.error('[startup/server error]',err);process.exitCode=1});
+server.listen(PORT,HOST,()=>{
+ console.log(`ROLLFLIP_READY host=${HOST} port=${PORT} node=${process.version}`);
+ initDatabase().then(()=>{dbReady=true;dbInitError='';console.log('[startup] Supabase database ready')}).catch(err=>{dbInitError=err.message;console.error('[startup] Supabase initialization failed:',err.message)});
+});

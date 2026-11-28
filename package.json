@@ -1,0 +1,13 @@
+{
+  "name": "rollflip-site",
+  "version": "2.1.0",
+  "private": true,
+  "description": "RollFlip website with server-backed account and owner management",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
