@@ -130,7 +130,7 @@ $('#vf').onclick=async()=>{const b=$('#vf');err('');busy(b,'Checking bio...');tr
 const NAV=[['home','home','Home'],['coin','coin','Coinflip'],['dice','dice','Color Dice'],['up','up','Upgrader']];
 async function enter(){$('#login').classList.add('hid');$('#app').classList.remove('hid');
  try{const a=await call('/api/me');S.bal=Number(a.balance)||0;S.inv=a.inventory||[]}catch{}
- $('#gem').innerHTML=`<img src="/img/gem.png" width="24" height="22" alt="" style="object-fit:contain"><span id="bal">${fmt(S.bal)}</span>`;$('#up').innerHTML=avatar(S.user,28)+'<span>'+esc(S.user)+'</span>';
+ $('#gem').innerHTML=`<img src="/img/gem.png" width="24" height="22" alt="" style="object-fit:contain"><span id="bal">${shortGems(S.bal)}</span>`;$('#up').innerHTML=avatar(S.user,28)+'<span>'+esc(S.user)+'</span>';
  $('#sb').innerHTML=NAV.map(n=>`<button class="nb" data-t="${n[0]}" title="${n[2]}" aria-label="${n[2]}">${ic(n[1])}</button>`).join('');
  $('#sb').onclick=e=>{const b=e.target.closest('[data-t]');if(b)go(b.dataset.t)};
  $('#wal').onclick=wallet;$('#up').onclick=()=>profile();
@@ -158,7 +158,7 @@ const COINH='<div class="scene" style="padding-top:30px"><div class="coin" id="c
 const cubeH=k=>`<div><div class="cube" id="cb${k}">${COL.map((c,j)=>`<i class="f${j}" style="background:linear-gradient(140deg,${c[1]},${c[1]}aa)"></i>`).join('')}</div><div class="sh"></div></div>`;
 const detail=(g,r)=>(g==='coin'?'Host: '+(r.players[0].side==='H'?'Heads':'Tails'):`${r.mode===2?'1v1':'1v1v1'} / first to ${r.goal} / ${r.color_count} colour${r.color_count>1?'s':''}`)+(Number(r.stake?.value)>0?' · '+fmt(r.stake.value)+' gem stake each':'');
 const stakeValue=p=>{const n=Number(p?.val??p?.value);return Number.isFinite(n)&&n>0?n:0};
-async function syncSelf(){try{const d=await call('/api/me');S.bal=Number(d.balance)||0;S.inv=Array.isArray(d.inventory)?d.inventory:[];const b=$('#bal');if(b)b.textContent=fmt(S.bal);const g=$('#gem');if(g)g.innerHTML=`<img src="/img/gem.png" width="24" height="22" alt="" style="object-fit:contain"><span id="bal">${fmt(S.bal)}</span>`}catch{}}
+async function syncSelf(){try{const d=await call('/api/me');S.bal=Number(d.balance)||0;S.inv=Array.isArray(d.inventory)?d.inventory:[];const b=$('#bal');if(b)b.textContent=shortGems(S.bal);const g=$('#gem');if(g)g.innerHTML=`<img src="/img/gem.png" width="24" height="22" alt="" style="object-fit:contain"><span id="bal">${shortGems(S.bal)}</span>`}catch{}}
 function bindStakePicker(mo,expectedValue=null){
  const q=s=>mo.querySelector(s),kind=q('#stake-kind'),fields=q('#stake-fields');
  const expected=expectedValue===null?null:Number(expectedValue);
@@ -246,7 +246,7 @@ async function profile(id){
    const input=mo.querySelector('#tip-amount'),amount=Number(input.value),button=mo.querySelector('#tip-send');
    if(!Number.isSafeInteger(amount)||amount<1||amount>1000000)return toast('Enter a whole number from 1 to 1,000,000 gems');
    button.disabled=true;
-   try{const result=await call('/api/tip',{method:'POST',body:JSON.stringify({recipientId:id,amount})});S.bal=Number(result.balance)||0;const balance=$('#bal');if(balance)balance.textContent=fmt(S.bal);toast('Sent '+fmt(amount)+' gems to @'+nm);input.value='';button.textContent='Tip sent'}
+   try{const result=await call('/api/tip',{method:'POST',body:JSON.stringify({recipientId:id,amount})});S.bal=Number(result.balance)||0;const balance=$('#bal');if(balance)balance.textContent=shortGems(S.bal);toast('Sent '+fmt(amount)+' gems to @'+nm);input.value='';button.textContent='Tip sent'}
    catch(e){toast(e.message);button.disabled=false}
   };
  }
@@ -278,7 +278,7 @@ async function up(){
  const chanceInfo=()=>{
   if(startKind==='pet'&&!a)return {valid:false,reason:'Choose a pet from your inventory.'};
   const startValue=startKind==='gems'?parseGemAmount(startGemsText):(Number(a?.value)||0),startName=startKind==='gems'?'Gems':a?.name||'Pet';
-  if(!Number.isSafeInteger(startValue)||startValue<1)return {valid:false,reason:'Enter a valid whole gem amount or choose a pet.'};
+  if(!Number.isSafeInteger(startValue)||startValue<1)return {valid:false,reason:startKind==='pet'?'This pet has no verified gem value. Ask the owner to set its RAP or a manual value.':'Enter a valid whole gem amount.'};
   if(startKind==='gems'&&startValue>S.bal)return {valid:false,reason:'You do not have enough RollFlip gems for this upgrade.'};
   if(!b)return {valid:false,reason:'Select a target from the house stock.'};
   const targetValue=Number(b.value)||0,ratio=targetValue/startValue;
@@ -341,7 +341,7 @@ async function up(){
   g.style.transition='none';g.style.transform='rotate(0)';void g.getBoundingClientRect();g.style.transition='transform 4.6s cubic-bezier(.08,.78,.13,1)';g.style.transform=`rotate(${1800+t}deg)`;
   $('#us').textContent='Dial spinning';await sl(4750);if(v0!==VIEW)return;
   S.inv=Array.isArray(result.inventory)?result.inventory:S.inv;S.bal=Number(result.balance??S.bal)||0;
-  const bal=$('#bal');if(bal)bal.textContent=fmt(S.bal);
+  const bal=$('#bal');if(bal)bal.textContent=shortGems(S.bal);
   $('#us').textContent=win?'Upgrade success':'Upgrade failed';
   const taxLine=win&&!isOwner&&Number(result.taxAmount)>0?'<div class="mut">Win split: '+fmt(result.taxAmount)+' gems tax ('+Number(result.taxPercent).toFixed(2)+'%) · '+fmt(result.netValue)+' gems net value</div>':'';
   const rewardLine=win?(b.category==='Gems'?'You received '+shortGems(result.netValue)+' gems after tax.':'You received '+esc(b.name)+' with '+shortGems(result.netValue)+' gem value after tax.'):(startKind==='gems'?'Your starting gems were consumed.':'Your starting pet was consumed.');
@@ -359,7 +359,7 @@ async function wallet(){
  let type='All',view='owned';
  const own=S.inv.map(p=>{const meta=pets.find(x=>x.name===p.name)||{};return {...p,type:p.type||meta.type||'Huge',imageUrl:p.imageUrl||meta.imageUrl||null}});
  o.innerHTML=`<section class="md" role="dialog" aria-label="Wallet"><div class="row" style="justify-content:space-between"><div class="row">${avatar(S.user,40)}<div><b>${esc(S.user)}</b><div class="mut" style="font-size:12px">Your RollFlip wallet</div></div></div><button class="chip" id="wc">Close</button></div>
- <div class="st"><div><small>Gem balance</small><b>${fmt(S.bal)}</b></div><div><small>Owned pets</small><b>${own.length}</b></div><div><small>PS99 catalogue</small><b>${pets.length}</b></div></div>
+ <div class="st"><div><small>Gem balance</small><b>${shortGems(S.bal)}</b></div><div><small>Owned pets</small><b>${own.length}</b></div><div><small>PS99 catalogue</small><b>${pets.length}</b></div></div>
  <div class="row" style="margin:10px 0 12px"><button class="chip on" id="owned-tab">Owned inventory</button><button class="chip" id="catalogue-tab">Pet catalogue</button></div>
  <p class="mut" id="wallet-note" style="font-size:12px;line-height:1.5;margin:0 0 10px">Only items saved in your RollFlip inventory appear here. New accounts start with zero owned pets.</p>
  <div class="row" style="margin-bottom:12px"><input id="ws" placeholder="Search pets" style="flex:1;min-width:160px">${['All','Huge','Titanic','Gargantuan'].map(t=>`<button class="chip ${t==='All'?'on':''}" data-t="${t}">${t}</button>`).join('')}</div>
