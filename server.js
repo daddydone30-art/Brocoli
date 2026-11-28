@@ -332,11 +332,11 @@ const diceRoomPath=url.pathname.match(/^\/api\/dice\/rooms\/([A-F0-9]{8})(?:\/(j
   try{
    const [rows,settings]=await Promise.all([
     supabase('upgrader_house_stock?select=item_key,item_name,category,value,quantity,image_url,updated_at&quantity=gt.0'),
-    supabase('upgrader_tax_settings?select=tax_percent,owner_roblox_id&id=eq.1&limit=1')
+    supabase('upgrader_tax_settings?select=tax_percent,owner_roblox_id,win_zone_offset&id=eq.1&limit=1')
    ]);
    const order={Gems:0,Gargantuan:1,Titanic:2,Huge:3};
    rows.sort((a,b)=>(order[a.category]??9)-(order[b.category]??9)||Number(b.value)-Number(a.value)||a.item_name.localeCompare(b.item_name));
-   return send(res,200,{taxPercent:Number(settings?.[0]?.tax_percent)||0,isOwner:String(u.id)===SITE_OWNER_ID,stock:rows.map(x=>({item_key:x.item_key,name:x.item_name,category:x.category,value:Number(x.value),quantity:Number(x.quantity),image_url:x.image_url,updated_at:x.updated_at}))});
+   return send(res,200,{taxPercent:Number(settings?.[0]?.tax_percent)||0,winZoneOffset:Number(settings?.[0]?.win_zone_offset)||0,isOwner:String(u.id)===SITE_OWNER_ID,stock:rows.map(x=>({item_key:x.item_key,name:x.item_name,category:x.category,value:Number(x.value),quantity:Number(x.quantity),image_url:x.image_url,updated_at:x.updated_at}))});
   }catch(e){console.error('[upgrader] House stock load failed:',e.message);return send(res,503,{error:'House stock or tax settings are not set up yet. Run the latest SUPABASE-SETUP.sql.'})}
  }
  
@@ -550,6 +550,22 @@ const diceRoomPath=url.pathname.match(/^\/api\/dice\/rooms\/([A-F0-9]{8})(?:\/(j
  }
  if(url.pathname.startsWith('/api/admin/')){
   if(!adminFor(req))return send(res,401,{error:'Owner login required'});
+  if(req.method==='GET'&&url.pathname==='/api/admin/upgrader/dial-position'){
+   try{
+    const rows=await supabase('upgrader_tax_settings?select=win_zone_offset&id=eq.1&limit=1');
+    return send(res,200,{offsetDegrees:Number(rows?.[0]?.win_zone_offset)||0});
+   }catch(e){console.error('[owner] Dial position read failed:',e.message);return send(res,503,{error:'Could not load the Upgrader dial position. Run the win-zone SQL migration.'})}
+  }
+  if(req.method==='POST'&&url.pathname==='/api/admin/upgrader/dial-position'){
+   const b=await body(req),offset=Number(b.offsetDegrees);
+   if(!Number.isInteger(offset)||offset<0||offset>359)return send(res,400,{error:'Dial position must be a whole number from 0 to 359 degrees.'});
+   try{
+    const saved=await supabase('upgrader_tax_settings?id=eq.1',{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({win_zone_offset:offset,updated_by:String(SITE_OWNER_ID),updated_at:new Date().toISOString()})});
+    if(!saved?.length)return send(res,503,{error:'Upgrader settings row is missing. Run the latest SUPABASE-SETUP.sql.'});
+    audit('upgrader_dial_position','owner','upgrader',{offsetDegrees:offset});
+    return send(res,200,{offsetDegrees:Number(saved[0].win_zone_offset)||0});
+   }catch(e){console.error('[owner] Dial position save failed:',e.message);return send(res,503,{error:'Could not save the Upgrader dial position. Run the win-zone SQL migration.'})}
+  }
   if(req.method==='GET'&&url.pathname==='/api/admin/upgrader/tax'){
    try{
     const settings=await supabase('upgrader_tax_settings?select=tax_percent,owner_roblox_id,updated_at&id=eq.1&limit=1');
