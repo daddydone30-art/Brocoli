@@ -233,9 +233,14 @@ create table if not exists public.upgrader_tax_settings (
   id smallint primary key default 1 check (id = 1),
   tax_percent numeric not null default 0 check (tax_percent >= 0 and tax_percent <= 50),
   owner_roblox_id text not null default '12068706175',
+  win_zone_offset integer not null default 0 check (win_zone_offset >= 0 and win_zone_offset < 360),
   updated_by text not null default 'owner',
   updated_at timestamptz not null default now()
 );
+-- Existing databases get the same persistent dial-position setting.
+alter table public.upgrader_tax_settings
+  add column if not exists win_zone_offset integer not null default 0
+  check (win_zone_offset >= 0 and win_zone_offset < 360);
 insert into public.upgrader_tax_settings (id, tax_percent, owner_roblox_id)
 values (1, 0, '12068706175')
 on conflict (id) do nothing;
