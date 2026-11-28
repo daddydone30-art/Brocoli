@@ -227,7 +227,7 @@ async function profile(id){
 document.addEventListener('click',e=>{const p=e.target.closest('[data-u]');if(p)profile(p.dataset.u)});
 /* ---- upgrader ---- */
 async function up(){
- let a=null,b=null,lock=false,houseStock=[];const v0=VIEW;
+ let a=null,b=null,lock=false,houseStock=[],taxPercent=0,isOwner=false;const v0=VIEW;
  await loadPets();if(v0!==VIEW)return;
  const categoryOrder=['Gems','Gargantuan','Titanic','Huge'];
  const sortStock=list=>[...list].sort((x,y)=>categoryOrder.indexOf(x.category)-categoryOrder.indexOf(y.category)||Number(y.value)-Number(x.value)||x.name.localeCompare(y.name));
@@ -283,7 +283,7 @@ async function up(){
   }).join('');
  };
  const loadHouseStock=async()=>{
-  const d=await call('/api/upgrader/house-stock');houseStock=sortStock(d.stock||[]);
+  const d=await call('/api/upgrader/house-stock');houseStock=sortStock(d.stock||[]);taxPercent=Number(d.taxPercent)||0;isOwner=!!d.isOwner;
   renderTargets();renderHouseStock();paint();
  };
  renderStart();
@@ -301,7 +301,9 @@ async function up(){
   S.inv=Array.isArray(result.inventory)?result.inventory:S.inv;S.bal=Number(result.balance??S.bal)||0;
   const bal=$('#bal');if(bal)bal.textContent=fmt(S.bal);
   $('#us').textContent=win?'Upgrade success':'Upgrade failed';
-  $('#ur').innerHTML=`<div class="res"><b>${win?'Success':'Not this time'}</b><div class="mut">${esc(a.name)} → ${esc(b.name)} · ${Number(chance).toFixed(1)}% chance (${info.ratio.toFixed(2)}×)</div><div class="mut">${win?(b.category==='Gems'?'You received '+fmt(b.value)+' gems.':'You received '+esc(b.name)+'.'):'Your starting item was consumed.'}</div></div>`;
+  const taxLine=win&&!isOwner&&Number(result.taxAmount)>0?'<div class="mut">Win split: '+fmt(result.taxAmount)+' gems tax ('+Number(result.taxPercent).toFixed(2)+'%) · '+fmt(result.netValue)+' gems net value</div>':'';
+  const rewardLine=win?(b.category==='Gems'?'You received '+fmt(result.netValue)+' gems after tax.':'You received '+esc(b.name)+' with '+fmt(result.netValue)+' gem value after tax.'):'Your starting item was consumed.';
+  $('#ur').innerHTML=`<div class="res"><b>${win?'Success':'Not this time'}</b><div class="mut">${esc(a.name)} → ${esc(b.name)} · ${Number(chance).toFixed(1)}% chance (${info.ratio.toFixed(2)}×)</div><div class="mut">${rewardLine}</div>${taxLine}</div>`;
   log('Upgrader',win?'Success':'Miss',info.ratio.toFixed(2)+'x');
   call('/api/games/result',{method:'POST',body:JSON.stringify({game:'upgrader',won:win,score:info.ratio,replay:{from:a.name,to:b.name,mult:info.ratio,chance}})}).catch(()=>{});
   $('#dial').style.filter=win?'drop-shadow(0 0 22px #fc6f29)':'none';lock=false;a=null;b=null;
