@@ -231,7 +231,7 @@ async function up(){
  await loadPets();if(v0!==VIEW)return;
  const categoryOrder=['Gems','Gargantuan','Titanic','Huge'];
  const sortStock=list=>[...list].sort((x,y)=>categoryOrder.indexOf(x.category)-categoryOrder.indexOf(y.category)||Number(y.value)-Number(x.value)||x.name.localeCompare(y.name));
- $('#main').innerHTML=\`<section class="hero lob"><div style="position:relative;z-index:2"><div class="mut" style="font-size:10px;letter-spacing:1.5px">TRADE UP</div><h2 style="font-size:34px">PS99 Upgrader</h2><p>Choose one of your owned pets and a target from the house stock. The win chance is calculated from their gem values.</p></div><img class="art" src="/img/upgrader.png" alt=""></section>
+ $('#main').innerHTML=`<section class="hero lob"><div style="position:relative;z-index:2"><div class="mut" style="font-size:10px;letter-spacing:1.5px">TRADE UP</div><h2 style="font-size:34px">PS99 Upgrader</h2><p>Choose one of your owned pets and a target from the house stock. The win chance is calculated from their gem values.</p></div><img class="art" src="/img/upgrader.png" alt=""></section>
  <section class="panel">
   <div class="gg" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
    <div><h3>Your starting pet</h3><p class="mut" style="font-size:12px;margin:4px 0 8px">Only items in your RollFlip inventory can be used.</p><div class="pg" id="ga"></div></div>
@@ -245,7 +245,7 @@ async function up(){
   </div>
  </section>
  <section class="panel" id="house-stock-panel"><div class="row" style="justify-content:space-between"><div><h3>House stock</h3><p class="mut" style="font-size:12px">Live owner stock · Gems first, then Gargantuans, Titanics and Huges by value.</p></div><button class="chip" id="hs-refresh">Refresh</button></div><div id="house-stock-list" style="display:grid;gap:9px;margin-top:14px"></div></section>
- \${histHtml()}\`;
+ ${histHtml()}`;
  const ownedPets=S.inv.map(p=>{const meta=pets.find(x=>x.name===p.name)||{};const n=Number(p.val??p.value);return {...meta,...p,value:Number.isFinite(n)&&n>0?n:1,imageUrl:p.imageUrl||meta.imageUrl||null}});
  const chanceInfo=()=>{
   if(!a||!b)return {valid:false,reason:'Select both items to calculate the chance.'};
@@ -265,13 +265,13 @@ async function up(){
  };
  const renderStart=()=>{
   const el=$('#ga');
-  el.innerHTML=ownedPets.map((p,i)=>\`<button class="pc \${a===p?'on':''}" data-i="\${i}"><img src="\${esc(p.imageUrl||'/img/gem.png')}" alt="" loading="lazy" onerror="this.onerror=null;this.src='/img/gem.png'"><b>\${esc(p.name)}</b><small class="mut">\${fmt(p.value)} gems</small></button>\`).join('')||'<p class="mut">Your RollFlip inventory is empty. New accounts start with zero items.</p>';
+  el.innerHTML=ownedPets.map((p,i)=>`<button class="pc ${a===p?'on':''}" data-i="${i}"><img src="${esc(p.imageUrl||'/img/gem.png')}" alt="" loading="lazy" onerror="this.onerror=null;this.src='/img/gem.png'"><b>${esc(p.name)}</b><small class="mut">${fmt(p.value)} gems</small></button>`).join('')||'<p class="mut">Your RollFlip inventory is empty. New accounts start with zero items.</p>';
   el.onclick=e=>{const c=e.target.closest('.pc');if(!c)return;a=ownedPets[+c.dataset.i];el.querySelectorAll('.pc').forEach(x=>x.classList.toggle('on',x===c));paint()};
  };
  const renderTargets=()=>{
   houseStock=sortStock(houseStock);
   const el=$('#gb');
-  el.innerHTML=houseStock.map((p,i)=>\`<button class="pc \${b?.item_key===p.item_key?'on':''}" data-i="\${i}"><img src="\${esc(p.image_url||'/img/gem.png')}" alt="" loading="lazy" onerror="this.onerror=null;this.src='/img/gem.png'"><b>\${esc(p.name)}</b><small class="mut">\${fmt(p.quantity)} in stock</small><small class="mut">\${fmt(p.value)} gems each</small></button>\`).join('')||'<p class="mut">The owner has not stocked any targets yet.</p>';
+  el.innerHTML=houseStock.map((p,i)=>`<button class="pc ${b?.item_key===p.item_key?'on':''}" data-i="${i}"><img src="${esc(p.image_url||'/img/gem.png')}" alt="" loading="lazy" onerror="this.onerror=null;this.src='/img/gem.png'"><b>${esc(p.name)}</b><small class="mut">${fmt(p.quantity)} in stock</small><small class="mut">${fmt(p.value)} gems each</small></button>`).join('')||'<p class="mut">The owner has not stocked any targets yet.</p>';
   el.onclick=e=>{const c=e.target.closest('.pc');if(!c)return;b=houseStock[+c.dataset.i];el.querySelectorAll('.pc').forEach(x=>x.classList.toggle('on',x===c));paint()};
  };
  const renderHouseStock=()=>{
@@ -279,7 +279,7 @@ async function up(){
   if(!list.length){el.innerHTML='<p class="mut">No house stock available yet.</p>';return}
   el.innerHTML=categoryOrder.map(category=>{
    const items=list.filter(x=>x.category===category);if(!items.length)return '';
-   return \`<div style="border:1px solid var(--line);border-radius:12px;padding:12px"><div class="row" style="justify-content:space-between"><b>\${category==='Gems'?'Gems':category+'s'}</b><span class="mut" style="font-size:11px">\${items.reduce((n,x)=>n+Number(x.quantity||0),0).toLocaleString()} available</span></div><div style="display:grid;gap:7px;margin-top:9px">\${items.map(p=>\`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:7px"><span class="row" style="gap:8px;min-width:0"><img src="\${esc(p.image_url||'/img/gem.png')}" width="28" height="28" style="object-fit:contain" alt=""><span>\${esc(p.name)}</span></span><span class="mut" style="font-size:11px;text-align:right">\${fmt(p.quantity)} stock · \${fmt(p.value)} gems each</span></div>\`).join('')}</div></div>\`;
+   return `<div style="border:1px solid var(--line);border-radius:12px;padding:12px"><div class="row" style="justify-content:space-between"><b>${category==='Gems'?'Gems':category+'s'}</b><span class="mut" style="font-size:11px">${items.reduce((n,x)=>n+Number(x.quantity||0),0).toLocaleString()} available</span></div><div style="display:grid;gap:7px;margin-top:9px">${items.map(p=>`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:7px"><span class="row" style="gap:8px;min-width:0"><img src="${esc(p.image_url||'/img/gem.png')}" width="28" height="28" style="object-fit:contain" alt=""><span>${esc(p.name)}</span></span><span class="mut" style="font-size:11px;text-align:right">${fmt(p.quantity)} stock · ${fmt(p.value)} gems each</span></div>`).join('')}</div></div>`;
   }).join('');
  };
  const loadHouseStock=async()=>{
@@ -296,12 +296,12 @@ async function up(){
    result=await call('/api/upgrader/roll',{method:'POST',body:JSON.stringify({startItemId:String(a.id||''),targetKey:b.item_key})});
   }catch(e){lock=false;paint();toast(e.message);return}
   const chance=Number(result.chance)||info.chance,win=!!result.won,w=chance*3.6,t=win?4+Math.random()*Math.max(1,w-8):w+6+Math.random()*(350-w-6),g=$('#ptr');
-  g.style.transition='none';g.style.transform='rotate(0)';void g.getBoundingClientRect();g.style.transition='transform 4.6s cubic-bezier(.08,.78,.13,1)';g.style.transform=\`rotate(\${1800+t}deg)\`;
+  g.style.transition='none';g.style.transform='rotate(0)';void g.getBoundingClientRect();g.style.transition='transform 4.6s cubic-bezier(.08,.78,.13,1)';g.style.transform=`rotate(${1800+t}deg)`;
   $('#us').textContent='Dial spinning';await sl(4750);if(v0!==VIEW)return;
   S.inv=Array.isArray(result.inventory)?result.inventory:S.inv;S.bal=Number(result.balance??S.bal)||0;
   const bal=$('#bal');if(bal)bal.textContent=fmt(S.bal);
   $('#us').textContent=win?'Upgrade success':'Upgrade failed';
-  $('#ur').innerHTML=\`<div class="res"><b>\${win?'Success':'Not this time'}</b><div class="mut">\${esc(a.name)} → \${esc(b.name)} · \${Number(chance).toFixed(1)}% chance (\${info.ratio.toFixed(2)}×)</div><div class="mut">\${win?(b.category==='Gems'?'You received '+fmt(b.value)+' gems.':'You received '+esc(b.name)+'.'):'Your starting item was consumed.'}</div></div>\`;
+  $('#ur').innerHTML=`<div class="res"><b>${win?'Success':'Not this time'}</b><div class="mut">${esc(a.name)} → ${esc(b.name)} · ${Number(chance).toFixed(1)}% chance (${info.ratio.toFixed(2)}×)</div><div class="mut">${win?(b.category==='Gems'?'You received '+fmt(b.value)+' gems.':'You received '+esc(b.name)+'.'):'Your starting item was consumed.'}</div></div>`;
   log('Upgrader',win?'Success':'Miss',info.ratio.toFixed(2)+'x');
   call('/api/games/result',{method:'POST',body:JSON.stringify({game:'upgrader',won:win,score:info.ratio,replay:{from:a.name,to:b.name,mult:info.ratio,chance}})}).catch(()=>{});
   $('#dial').style.filter=win?'drop-shadow(0 0 22px #fc6f29)':'none';lock=false;
@@ -318,6 +318,7 @@ async function up(){
  $('#mp').onclick=e=>{const c=e.target.closest('[data-m]');if(!c)return;m=+c.dataset.m;document.querySelectorAll('#mp .chip').forEach(x=>x.classList.toggle('on',x===c));paint()};
  $('#ub').onclick=async()=>{if(lock)return;if(!a||!b)return toast('Pick a starting and a target pet');lock=true;$('#ub').disabled=true;try{await call('/api/upgrader/stock/use',{method:'POST'})}catch(e){toast(e.message);lock=false;$('#ub').disabled=false;return}const win=Math.random()*100<ch(),w=ch()*3.6,t=win?4+Math.random()*(w-8):w+6+Math.random()*(350-w-6),g=$('#ptr');g.style.transition='none';g.style.transform='rotate(0)';void g.getBoundingClientRect();g.style.transition='transform 4.6s cubic-bezier(.08,.78,.13,1)';g.style.transform=`rotate(${1800+t}deg)`;$('#us').textContent='Dial spinning';await sl(4750);if(v0!==VIEW)return;
   $('#us').textContent=win?'Upgrade success':'Upgrade failed';$('#ur').innerHTML=`<div class="res"><b>${win?'Success':'Not this time'}</b><div class="mut">${esc(a.name)} to ${esc(b.name)} / ${m}x</div></div>`;log('Upgrader',win?'Success':'Miss',m+'x');call('/api/games/result',{method:'POST',body:JSON.stringify({game:'upgrader',won:win,score:m,replay:{from:a.name,to:b.name,mult:m}})}).catch(()=>{});call('/api/upgrader/stock').then(d=>{$('#stk').textContent='Upgrade attempts left: '+d.stock.quantity}).catch(()=>{});$('#dial').style.filter=win?'drop-shadow(0 0 22px #fc6f29)':'none';$('#ub').disabled=false;lock=false}}
+
 /* ---- wallet ---- */
 async function wallet(){
  await loadPets();

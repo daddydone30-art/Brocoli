@@ -62,7 +62,8 @@ async function loadPs99Pets(){
   const direct=candidates.find(v=>/^https:\/\//i.test(v)&&/^https:\/\/ps99\.biggamesapi\.io\//i.test(v))||null;
   const asset=(raw.match(/(?:rbxassetid:\/\/|assetId[=\/])(\d+)/i)||raw.match(/\/(?:image|asset)\/(\d+)/i)||[])[1]
    ||(/^\d+$/.test(raw)?raw:null);
-  return {name:String(x.configName||x.configData?.name||''),type:String(x.category||''),asset,direct};
+  const label=String(x.category||' '+(x.configName||x.configData?.name||'')),match=label.match(/gargantuan|titanic|huge/i),type=match?match[0].toLowerCase().replace(/^./,c=>c.toUpperCase()):'';
+  return {name:String(x.configName||x.configData?.name||''),type,asset,direct};
  })
   .filter(x=>x.name&&/huge|titanic|gargantuan/i.test(x.type+' '+x.name))
   .filter(x=>/^(Huge|Titanic|Gargantuan)$/i.test(x.type)||/^(Huge|Titanic|Gargantuan)\s/i.test(x.name));
@@ -305,8 +306,7 @@ const diceRoomPath=url.pathname.match(/^\/api\/dice\/rooms\/([A-F0-9]{8})(?:\/(j
   if(!startItemId||startItemId.length>80||!targetKey||targetKey.length>80)return send(res,400,{error:'Select a valid starting item and target'});
   const start=(Array.isArray(u.inventory)?u.inventory:[]).find(x=>String(x.id)===startItemId);
   if(!start)return send(res,400,{error:'That starting item is no longer in your inventory. Refresh the Upgrader.'});
-  const startValue=Number(start.val??start.value);
-  if(!Number.isFinite(startValue)||startValue<=0)return send(res,400,{error:'Your starting item needs a gem value above 0. Ask the owner to set its value.'});
+  const rawStartValue=Number(start.val??start.value),startValue=Number.isFinite(rawStartValue)&&rawStartValue>0?rawStartValue:1;
   try{
    const rows=await supabase('upgrader_house_stock?select=item_key,item_name,category,value,quantity&item_key=eq.'+encodeURIComponent(targetKey)+'&quantity=gt.0&limit=1');
    const target=rows?.[0];if(!target)return send(res,409,{error:'That target is out of stock. Refresh the house stock.'});

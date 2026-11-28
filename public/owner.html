@@ -180,33 +180,9 @@ const houseOrder=['Gems','Gargantuan','Titanic','Huge'];
 const houseSort=list=>[...list].sort((a,b)=>houseOrder.indexOf(a.category)-houseOrder.indexOf(b.category)||Number(b.value)-Number(a.value)||a.name.localeCompare(b.name));
 async function refreshHouseStock(){
  const [data,petsData]=await Promise.all([request('/api/admin/upgrader/house-stock'),request('/api/pets')]);
- houseCatalogue=petsData.pets||[];
- const rows=houseSort(data.stock||[]);
- const select=$('#house-item'),current=select.value;
- select.innerHTML='<option value="__gems__">Gems</option>'+houseSort(houseCatalogue.map(p=>({...p,category:p.type}))).map(p=>'<option value="pet:'+encodeURIComponent(p.name)+'">'+escapeHtml(p.type+' · '+p.name)+'</option>').join('');
- if(current&&select.querySelector('option[value="'+CSS.escape(current)+'"]'))select.value=current;
- const existing=rows.find(x=>x.item_key===selectedHouseKey());
- $('#house-stock-body').innerHTML=rows.map(x=>'<tr><td>'+escapeHtml(x.category)+'</td><td>'+escapeHtml(x.name)+'</td><td>'+Number(x.value).toLocaleString()+' gems</td><td>'+Number(x.quantity).toLocaleString()+'</td><td>'+new Date(x.updated_at).toLocaleString()+'</td></tr>').join('')||'<tr><td colspan="5" class="empty">No targets stocked yet. Add Gems or choose a pet above.</td></tr>';
- $('#house-stock-summary').innerHTML=houseOrder.map(cat=>{const items=rows.filter(x=>x.category===cat);return '<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #ffffff12"><span>'+cat+'</span><b>'+items.reduce((n,x)=>n+Number(x.quantity||0),0).toLocaleString()+' units</b></div>'}).join('');
- $('#metric-stock').textContent=rows.reduce((n,x)=>n+Number(x.quantity||0),0).toLocaleString();
- $('#house-stock-body').dataset.count=rows.length;
- if(!existing&&select.value==='')select.value='__gems__';
-}
-function selectedHouseKey(){const value=$('#house-item').value;return value==='__gems__'?'gems':null}
-function fillHouseItem(){
- const value=$('#house-item').value;
- let name='Gems',category='Gems';
- if(value.startsWith('pet:')){name=decodeURIComponent(value.slice(4));const pet=houseCatalogue.find(x=>x.name===name);category=pet?.type||''}
- const current=houseStockCache.find(x=>x.name===name&&x.category===category);
- $('#house-value').value=current?current.value:(category==='Gems'?10000:1000);
- $('#house-quantity').value=current?current.quantity:0;
-}
-let houseStockCache=[];
-async function refreshHouseStock(){
- const [data,petsData]=await Promise.all([request('/api/admin/upgrader/house-stock'),request('/api/pets')]);
  houseCatalogue=petsData.pets||[];houseStockCache=houseSort(data.stock||[]);
  const select=$('#house-item'),current=select.value;
- select.innerHTML='<option value="__gems__">Gems</option>'+houseSort(houseCatalogue.map(p=>({...p,category:p.type}))).map(p=>'<option value="pet:'+encodeURIComponent(p.name)+'">'+escapeHtml(p.type+' · '+p.name)+'</option>').join('');
+ select.innerHTML='<option value="__gems__">Gems</option>'+houseSort(houseCatalogue.map(p=>({...p,category:p.type}))).map(p=>'<option value="pet:'+escapeHtml(encodeURIComponent(p.name))+'">'+escapeHtml(p.type+' · '+p.name)+'</option>').join('');
  if(current&&[...select.options].some(o=>o.value===current))select.value=current;else select.value='__gems__';
  const rows=houseStockCache;
  $('#house-stock-body').innerHTML=rows.map(x=>'<tr><td>'+escapeHtml(x.category)+'</td><td>'+escapeHtml(x.name)+'</td><td>'+Number(x.value).toLocaleString()+' gems</td><td>'+Number(x.quantity).toLocaleString()+'</td><td>'+new Date(x.updated_at).toLocaleString()+'</td></tr>').join('')||'<tr><td colspan="5" class="empty">No targets stocked yet. Add Gems or choose a pet above.</td></tr>';
