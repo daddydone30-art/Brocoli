@@ -365,21 +365,64 @@ function showGame(t){
  if(t==='fair')return main.innerHTML='<section class="panel"><h2>Fairness</h2><p>These free practice games use browser randomness. No wagers, deposits or item transfers.</p></section>';
 }
 function home(){
- main.innerHTML='<section class="banner"><h1>Welcome to RollFlip!</h1><p>Free mini-games, community chat and your collection.</p><button class="wb" data-open="coin">Play Coinflip</button></section><h2 style="margin:24px 0 12px">Games</h2><div class="gg"><div class="gc"><h3>Coinflip</h3><p>Heads or tails — just for fun.</p><button class="btn" data-open="coin">Play</button></div><div class="gc"><h3>Dice</h3><p>Roll a six-sided die.</p><button class="btn" data-open="dice">Play</button></div><div class="gc"><h3>Upgrader practice</h3><p>Try a free probability challenge.</p><button class="btn" data-open="up">Play</button></div></div><section class="panel" style="margin-top:18px"><h2>Wallet</h2><p>Recorded gems: <b>'+fmt(S.bal)+'</b></p><p>Recorded collection items: <b>'+INV.length+'</b></p></section>';
+ main.innerHTML='<section class="banner"><h1>Welcome to RollFlip!</h1><p>Play PS99-themed games, meet the community and track your Huge, Titanic and Gargantuan pets.</p><button class="wb" data-open="dice">Play Dice PvP</button></section><h2 style="margin:24px 0 12px">Games</h2><div class="gg"><div class="gc"><h3>Coinflip</h3><p>Heads or tails with a replayable result.</p><button class="btn" data-open="coin">Play</button></div><div class="gc"><h3>Dice PvP</h3><p>Choose colours and race to two round wins.</p><button class="btn" data-open="dice">Play</button></div><div class="gc"><h3>PS99 Upgrader</h3><p>Choose pets from the live catalogue for a no-stakes demo.</p><button class="btn" data-open="up">Play</button></div></div><section class="panel" style="margin-top:18px"><h2>Wallet & Collection</h2><p>Recorded gems: <b>'+fmt(S.bal)+'</b></p><p>Recorded collection items: <b>'+INV.length+'</b></p><button class="btn b2" id="openCollection">View PS99 pets</button></section>';
  main.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>showGame(b.dataset.open));
+ $('#openCollection').onclick=renderCollection;
+}
+let localMatches=[];
+function saveLocalMatch(type,result,detail){
+ localMatches.unshift({type,result,detail,at:new Date().toLocaleString()});localMatches=localMatches.slice(0,20);
+}
+function historyMarkup(){
+ return '<section class="panel" style="margin-top:16px"><h3>Recent local games</h3>'+(localMatches.length?localMatches.map(x=>'<div class="mr"><b>'+esc(x.type)+'</b><span style="flex:1">'+esc(x.result)+'</span><small>'+esc(x.detail)+'</small></div>').join(''):'<p class="sub">Your recent results will appear here.</p>')+'</section>';
 }
 function coinGame(){
- main.innerHTML='<section class="panel"><h2>Coinflip</h2><p class="sub">Free practice only. Nothing is staked or awarded.</p><div class="stage"><div class="coinwrap"><div id="freeCoin" class="coin"><div class="h">HEADS</div><div class="t">TAILS</div></div></div></div><div class="row"><button class="btn" id="freeH">Heads</button><button class="btn b2" id="freeT">Tails</button></div><div class="msg" id="freeResult"></div></section>';
- const flip=choice=>{const result=Math.random()<.5?'Heads':'Tails';$('#freeCoin').classList.remove('go');void $('#freeCoin').offsetWidth;$('#freeCoin').style.setProperty('--r',result==='Heads'?'0deg':'180deg');$('#freeCoin').classList.add('go');setTimeout(()=>{$('#freeResult').textContent='Result: '+result+(choice===result?' — correct!':' — try again!')},900)};
- $('#freeH').onclick=()=>flip('Heads');$('#freeT').onclick=()=>flip('Tails');
+ main.innerHTML='<section class="panel"><h2>Coinflip</h2><p class="sub">No gems or pets are staked, consumed or awarded. Choose a side and flip.</p><div class="row"><button class="chip on" id="pickHeads">Heads</button><button class="chip" id="pickTails">Tails</button></div><div class="stage"><div class="coinwrap"><div id="freeCoin" class="coin"><div class="h">HEADS</div><div class="t">TAILS</div></div></div></div><div class="row"><button class="btn" id="doFlip">Flip coin</button><span id="coinResult" class="msg"></span></div><p class="note">This is a casual local practice result, not a wager or item trade.</p></section>'+historyMarkup();
+ let choice='Heads',busyFlip=false;
+ const choose=v=>{choice=v;$('#pickHeads').classList.toggle('on',v==='Heads');$('#pickTails').classList.toggle('on',v==='Tails')};
+ $('#pickHeads').onclick=()=>choose('Heads');$('#pickTails').onclick=()=>choose('Tails');
+ $('#doFlip').onclick=()=>{if(busyFlip)return;busyFlip=true;const result=crypto.getRandomValues(new Uint8Array(1))[0]<128?'Heads':'Tails';$('#freeCoin').classList.remove('go');void $('#freeCoin').offsetWidth;$('#freeCoin').style.setProperty('--r',result==='Heads'?'0deg':'180deg');$('#freeCoin').classList.add('go');$('#coinResult').textContent='Flipping…';setTimeout(()=>{const won=result===choice;$('#coinResult').textContent=result+' · '+(won?'Correct':'Not this time');saveLocalMatch('Coinflip',result,choice+' selected · '+(won?'Correct':'Miss'));const old=$('#recentGames');if(old)old.outerHTML=historyMarkup();busyFlip=false},950)};
 }
+const DICE_COLORS=['Red','Orange','Yellow','Green','Blue','Purple'];
+const DICE_HEX={Red:'#ef4444',Orange:'#f97316',Yellow:'#eab308',Green:'#22c55e',Blue:'#3b82f6',Purple:'#a855f7'};
 function diceGame(){
- main.innerHTML='<section class="panel"><h2>Dice</h2><p class="sub">Roll for fun. No wagers or payouts.</p><div class="stage"><div class="score" id="freeDice">⚄</div></div><button class="btn" id="rollFree">Roll dice</button></section>';
- $('#rollFree').onclick=()=>$('#freeDice').textContent=String(1+Math.floor(Math.random()*6));
+ let mode=2,players=[{name:'Player 1',colors:['Red','Blue'],score:0},{name:'Player 2',colors:['Green','Purple'],score:0}],round=1,rolling=false,turn=0;
+ const render=()=>{
+  main.innerHTML='<section class="panel"><h2>Dice PvP</h2><p class="sub">Local pass-and-play · Four coloured dice · First to 2 round wins. No stakes.</p><div class="row"><button class="chip '+(mode===2?'on':'')+'" id="mode2">1v1</button><button class="chip '+(mode===3?'on':'')+'" id="mode3">1v1v1</button><button class="chip" id="resetDice">New match</button></div><div id="players" class="gg" style="margin:16px 0">'+players.map((p,i)=>'<div class="panel"><h3>'+esc(p.name)+'</h3><p>Round wins: <b>'+p.score+'</b></p><div class="row">'+DICE_COLORS.map(c=>'<button class="chip '+(p.colors.includes(c)?'on':'')+'" data-player="'+i+'" data-color="'+c+'" style="border-color:'+DICE_HEX[c]+'">'+c+'</button>').join('')+'</div><small>Choose exactly two colours</small></div>').join('')+'</div><div class="stage" style="padding:20px"><div style="text-align:center"><div class="score" id="diceRound">Round '+round+'</div><div class="row" id="diceFaces" style="justify-content:center;gap:12px;margin:18px 0"><div class="cd">?</div><div class="cd">?</div><div class="cd">?</div><div class="cd">?</div></div><div id="diceStatus" class="msg">Choose two colours per player, then roll.</div><button class="btn" id="rollPvp">Roll four dice</button></div></div><div id="diceLog"></div></section>';
+  $('#mode2').onclick=()=>{mode=2;players=players.slice(0,2);reset()};$('#mode3').onclick=()=>{mode=3;while(players.length<3)players.push({name:'Player 3',colors:['Orange','Yellow'],score:0});reset()};$('#resetDice').onclick=reset;
+  $('#players').querySelectorAll('[data-color]').forEach(b=>b.onclick=()=>{const p=players[Number(b.dataset.player)],c=b.dataset.color;if(p.colors.includes(c))p.colors=p.colors.filter(x=>x!==c);else if(p.colors.length<2)p.colors.push(c);render()});
+  $('#rollPvp').onclick=playRound;
+ };
+ const reset=()=>{players=players.slice(0,mode);if(mode===3&&players.length<3)players.push({name:'Player 3',colors:['Orange','Yellow'],score:0});players.forEach(p=>p.score=0);round=1;rolling=false;render()};
+ const playRound=()=>{
+  if(rolling||players.some(p=>p.colors.length!==2))return;
+  rolling=true;$('#rollPvp').disabled=true;
+  const dice=Array.from({length:4},()=>DICE_COLORS[crypto.getRandomValues(new Uint8Array(1))[0]%6]);
+  const hits=players.map(p=>dice.filter(c=>p.colors.includes(c)).length);
+  const best=Math.max(...hits),winners=hits.map((v,i)=>v===best?i:-1).filter(i=>i>=0);
+  $('#diceFaces').innerHTML=dice.map(c=>'<div class="cd" style="background:'+DICE_HEX[c]+';color:white;font-weight:900">'+c.slice(0,1)+'</div>').join('');
+  if(winners.length===1)players[winners[0]].score++;
+  const scores=players.map((p,i)=>p.name+': '+hits[i]+' hits / '+p.score+' round wins').join(' · ');
+  const done=players.find(p=>p.score>=2);
+  $('#diceStatus').textContent=(winners.length===1?players[winners[0]].name+' wins the round!':'Round tied — no point.')+' '+scores;
+  $('#diceRound').textContent='Round '+round;
+  const log=document.createElement('div');log.className='mr';log.textContent='Round '+round+': '+dice.join(', ')+' — '+scores;$('#diceLog').prepend(log);
+  if(done){$('#diceStatus').textContent=done.name+' wins the match! '+scores;saveLocalMatch('Dice PvP',done.name+' won',mode+' players · '+round+' rounds');$('#rollPvp').textContent='Match complete — start new match';$('#rollPvp').onclick=reset}
+  else{round++;$('#rollPvp').disabled=false}
+  rolling=false;
+ };
+ render();
 }
-function upgradeGame(){
- main.innerHTML='<section class="panel"><h2>Upgrader practice</h2><p class="sub">Free probability demo. No gems or pets are consumed.</p><select id="freeChance" class="chip"><option value=".5">Easy · 50%</option><option value=".25">Medium · 25%</option><option value=".1">Hard · 10%</option></select><div class="stage"><div class="score" id="freeUpgrade">Ready?</div></div><button class="btn" id="tryFree">Try free upgrade</button></section>';
- $('#tryFree').onclick=()=>{$('#freeUpgrade').textContent=Math.random()<Number($('#freeChance').value)?'SUCCESS!':'Not this time'};
+async function upgradeGame(){
+ main.innerHTML='<section class="panel"><h2>PS99 Upgrader</h2><p class="sub">Select pets from the live Huge, Titanic and Gargantuan catalogue and preview a no-stakes upgrade animation. Nothing is consumed or transferred.</p><div class="grid"><div><label>Starting pet</label><select id="sourcePet" class="chip" style="width:100%;margin:8px 0"><option>Loading PS99 pets…</option></select><label>Target pet</label><select id="targetPet" class="chip" style="width:100%;margin:8px 0"><option>Loading PS99 pets…</option></select><button class="btn" id="previewUpgrade">Preview upgrade</button></div><div class="stage" style="min-height:220px"><div class="score" id="upgradeResult">Select your pets</div></div></div><p class="note">This preview does not use real pet values or calculate trading odds. It is a visual demo only.</p></section>'+historyMarkup();
+ try{
+  if(!petCatalog.length){const d=await siteApi('/api/pets');petCatalog=Array.isArray(d.pets)?d.pets:[]}
+  const opts=petCatalog.map(p=>'<option value="'+esc(p.name)+'">'+esc(p.name)+' · '+esc(p.type)+'</option>').join('');
+  if(!opts){$('#sourcePet').innerHTML='<option>No pets returned</option>';$('#targetPet').innerHTML='<option>No pets returned</option>';return}
+  $('#sourcePet').innerHTML=opts;$('#targetPet').innerHTML=opts;
+  const renderPet=(id)=>{const p=petCatalog.find(x=>x.name===$(id).value);return p};
+  $('#previewUpgrade').onclick=()=>{const a=renderPet('#sourcePet'),b=renderPet('#targetPet');if(!a||!b)return;$('#upgradeResult').textContent='Upgrading…';$('#previewUpgrade').disabled=true;setTimeout(()=>{const ok=crypto.getRandomValues(new Uint8Array(1))[0]<128;$('#upgradeResult').textContent=ok?'✨ Preview success!':'Try another preview';saveLocalMatch('Upgrader',ok?'Success':'No success',a.name+' → '+b.name);$('#previewUpgrade').disabled=false;const old=$('#recentGames');if(old)old.outerHTML=historyMarkup()},800)};
+ }catch(e){$('#sourcePet').innerHTML='<option>Catalogue unavailable</option>';$('#targetPet').innerHTML='<option>Catalogue unavailable</option>'}
 }
 let chatCursor=0,chatPoll=null;
 async function chatLoad(){
