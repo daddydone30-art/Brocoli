@@ -22,7 +22,35 @@ function bearer(req){return (req.headers.authorization||'').replace(/^Bearer\s+/
 function audit(action,by,target,details={}){const entry={at:new Date().toISOString(),action,by,target,details};db.audit.unshift(entry);db.audit=db.audit.slice(0,500);supabase('audit',{method:'POST',body:JSON.stringify(entry)}).catch(e=>console.error('[supabase] Audit write failed:',e.message))}
 function userFor(req){const id=sessions.get(bearer(req));return id&&db.users[id]}
 function adminFor(req){return adminSessions.has(bearer(req))}
+let petCatalogCache={at:0,pets:null};
+async function loadPs99Pets(){
+ if(petCatalogCache.pets&&Date.now()-petCatalogCache.at<15*60*1000)return petCatalogCache.pets;
+ const response=await fetch('https://ps99.biggamesapi.io/api/collection/Pets',{headers:{Accept:'application/json'},signal:AbortSignal.timeout(20000)});
+ if(!response.ok)throw new Error('PS99 pet database returned HTTP '+response.status);
+ const payload=await response.json(),all=Array.isArray(payload.data)?payload.data:[];
+ const pets=all.map(x=>({name:String(x.configName||x.configData?.name||''),type:String(x.category||''),asset:(x.configData?.thumbnail||'').match(/rbxassetid:\/\/(\d+)/)?.[1]||null}))
+  .filter(x=>x.name&&/huge|titanic|gargantuan/i.test(x.type+' '+x.name))
+  .filter(x=>/^(Huge|Titanic|Gargantuan)$/i.test(x.type)||/^(Huge|Titanic|Gargantuan)\s/i.test(x.name));
+ const ids=[...new Set(pets.map(x=>x.asset).filter(Boolean))],images={};
+ for(let i=0;i<ids.length;i+=100){
+  const batch=ids.slice(i,i+100);
+  try{
+   const u='https://thumbnails.roblox.com/v1/assets?assetIds='+batch.join(',')+'&size=150x150&format=Png&isCircular=false';
+   const tr=await fetch(u,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(15000)});
+   if(tr.ok){const td=await tr.json();for(const item of td.data||[])if(item.targetId&&item.imageUrl)images[String(item.targetId)]=item.imageUrl}
+  }catch(e){console.warn('[pets] Thumbnail batch failed:',e.message)}
+ }
+ const result=pets.map(p=>({name:p.name,type:/^(Huge|Titanic|Gargantuan)$/i.test(p.type)?p.type:(p.name.match(/^(Huge|Titanic|Gargantuan)/i)||['Pet'])[0],imageUrl:p.asset?images[p.asset]||null:null}));
+ petCatalogCache={at:Date.now(),pets:result};
+ console.log('[pets] Loaded',result.length,'Huge/Titanic/Gargantuan pets');
+ return result;
+}
 async function api(req,res,url){
+ if(req.method==='GET'&&url.pathname==='/api/pets'){
+  try{return send(res,200,{pets:await loadPs99Pets(),source:'BIG Games public PS99 database'})}
+  catch(e){console.error('[pets] Catalogue load failed:',e.message);return send(res,502,{error:'Could not load the PS99 pet catalogue right now'})}
+ }
+
  if((req.method==='GET'||req.method==='HEAD')&&(url.pathname==='/healthz'||url.pathname==='/api/health'))return send(res,200,{ok:true,service:'rollflip',status:'ready',database:dbReady?'connected':'connecting',databaseError:dbReady?undefined:(dbInitError||undefined)});
  if(req.method==='POST'&&url.pathname==='/api/register'){
   if(!dbReady)return send(res,503,{error:'Database is not ready yet. Please retry shortly.'});
