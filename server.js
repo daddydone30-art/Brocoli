@@ -62,7 +62,7 @@ async function loadPs99Pets(){
   const direct=candidates.find(v=>/^https:\/\//i.test(v)&&/^https:\/\/ps99\.biggamesapi\.io\//i.test(v))||null;
   const asset=(raw.match(/(?:rbxassetid:\/\/|assetId[=\/])(\d+)/i)||raw.match(/\/(?:image|asset)\/(\d+)/i)||[])[1]
    ||(/^\d+$/.test(raw)?raw:null);
-  const label=String(x.category||' '+(x.configName||x.configData?.name||'')),match=label.match(/gargantuan|titanic|huge/i),type=match?match[0].toLowerCase().replace(/^./,c=>c.toUpperCase()):'';
+  const label=String(x.category||'')+' '+String(x.configName||x.configData?.name||''),match=label.match(/gargantuan|titanic|huge/i),type=match?match[0].toLowerCase().replace(/^./,c=>c.toUpperCase()):'';
   return {name:String(x.configName||x.configData?.name||''),type,asset,direct};
  })
   .filter(x=>x.name&&/huge|titanic|gargantuan/i.test(x.type+' '+x.name))
