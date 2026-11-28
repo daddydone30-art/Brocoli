@@ -614,8 +614,8 @@ const diceRoomPath=url.pathname.match(/^\/api\/dice\/rooms\/([A-F0-9]{8})(?:\/(j
    }catch(e){console.error('[owner] House stock read failed:',e.message);return send(res,503,{error:'House stock table is missing. Run the latest SUPABASE-SETUP.sql.'})}
   }
   if(req.method==='POST'&&url.pathname==='/api/admin/upgrader/house-stock'){
-   const b=await body(req),name=String(b.name||'').trim(),category=String(b.category||''),value=Number(b.value),quantity=Number(b.quantity);
-   if(!name||name.length>120||!['Gems','Gargantuan','Titanic','Huge'].includes(category)||!Number.isSafeInteger(value)||value<1||value>1e12||!Number.isSafeInteger(quantity)||quantity<0||quantity>1e9)return send(res,400,{error:'Invalid target name, category, value or quantity'});
+   const b=await body(req),name=String(b.name||'').trim(),category=String(b.category||''),value=Number(b.value),quantity=category==='Gems'?1:Number(b.quantity);
+   if(!name||name.length>120||!['Gems','Gargantuan','Titanic','Huge'].includes(category)||!Number.isSafeInteger(value)||value<1||value>Number.MAX_SAFE_INTEGER||!Number.isSafeInteger(quantity)||quantity<0||quantity>1e9)return send(res,400,{error:'Invalid target name, category, value or quantity'});
    let imageUrl='',valueSource='Manual';
    if(category==='Gems'){
     if(name!=='Gems')return send(res,400,{error:'The Gems stock entry must be named Gems'});
