@@ -388,7 +388,8 @@ const avatarFor=(id,n,s=34)=>{
  const uid=String(id||'').replace(/[^0-9]/g,'');
  const src=String(id)===String(S.id)&&S.img?S.img:(uid?`/api/avatar-headshot/${encodeURIComponent(uid)}`:'');
  const initial=esc((n||'?').trim().slice(0,1).toUpperCase()||'?');
- return `<span class="rf-avatar" style="width:${s}px;height:${s}px">${src?`<img src="${esc(src)}" alt="" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">`:''}<span class="rf-avatar-fallback">${initial}</span></span>`;
+ const fallbackStyle=src?'display:none':'display:grid';
+ return `<span class="rf-avatar" style="width:${s}px;height:${s}px">${src?`<img src="${esc(src)}" alt="" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">`:''}<span class="rf-avatar-fallback" style="${fallbackStyle}">${initial}</span></span>`;
 };
 const avatar=(n,s=32)=>S.img?`<img src="${esc(S.img)}" width="${s}" height="${s}" alt="" style="border-radius:50%;object-fit:cover">`:`<span style="display:grid;place-items:center;width:${s}px;height:${s}px;border-radius:50%;background:var(--o2);color:#1a0b05;font-weight:800">${esc((n||'?')[0].toUpperCase())}</span>`;
 /* ---- login ---- */
@@ -625,7 +626,7 @@ async function wallet(){await loadPets();const o=document.createElement('div');o
  const d=()=>{const q=$('#ws').value.toLowerCase(),r=pets.filter(p=>(type==='All'||p.type===type)&&p.name.toLowerCase().includes(q)).slice(0,150);$('#wg').innerHTML=r.map(p=>`<div class="pc"><img src="${esc(p.imageUrl||'')}" alt="" loading="lazy"><b>${esc(p.name)}</b><small class="mut">${esc(p.type)}</small></div>`).join('')||'<p class="mut">No matching pets.</p>'};
  $('#ws').oninput=d;o.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{type=b.dataset.t;o.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x===b));d()});d()}
 /* ---- chat, profiles and replay dashboard ---- */
-let chatSignature='';
+let chatSignature=null;
 function toggleChat(){
  const app=$('#app');
  if(window.innerWidth<=1000){app.classList.toggle('chat-mobile-open');$('#chat-toggle').setAttribute('aria-expanded',app.classList.contains('chat-mobile-open')?'true':'false')}
@@ -678,7 +679,7 @@ async function chatLoad(){
  }catch{}
 }
 function chatInit(){
- chatSignature='';chatLoad();clearInterval(chatT);chatT=setInterval(chatLoad,3500);
+ chatSignature=null;chatLoad();clearInterval(chatT);chatT=setInterval(chatLoad,3500);
  const sendMessage=async()=>{const i=$('#ci'),t=i.value.trim();if(!t)return;$('#cs').disabled=true;try{await call('/api/chat',{method:'POST',body:JSON.stringify({text:t})});i.value='';await chatLoad()}catch(e){toast(e.message)}finally{$('#cs').disabled=false}};
  $('#cs').onclick=sendMessage;$('#ci').onkeydown=e=>{if(e.key==='Enter')sendMessage()};
 }
