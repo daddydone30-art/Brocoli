@@ -646,7 +646,8 @@ async function up(){
  const catalogue=await loadPets();
  let sourcePet=catalogue.find(p=>String(p.type).toLowerCase()==='huge')||catalogue[0]||null;
  let targetPet=catalogue.find(p=>String(p.type).toLowerCase()==='titanic')||catalogue.find(p=>String(p.type).toLowerCase()==='gargantuan')||catalogue[1]||catalogue[0]||null;
- const chance=()=>50/multiplier;
+ // Fair upgrade odds: 2x = 50%, 3x = 33.3%, 4x = 25%, and so on.
+ const chance=()=>100/multiplier;
  const petImg=p=>{const src=p&&p.imageUrl?safePetShowcaseImage(p):'';return src?'<img src="'+esc(src)+'" alt="'+esc(p.name)+'" loading="lazy">':'<div class="owned-inventory-placeholder" style="width:118px;height:118px;border:1px dashed #64738b;border-radius:18px">PET</div>'};
  function slot(p,side){const tier=p?String(p.type||'Huge').toUpperCase():'PS99 PET';return '<div class="pet-upgrade-slot '+(side==='target'?'target':'')+'"><div class="pet-tier">'+(side==='source'?'SOURCE PET':'TARGET PREVIEW')+' · '+esc(tier)+'</div><div class="pet-upgrade-image">'+petImg(p)+'</div><strong>'+(p?esc(p.name):'No pet selected')+'</strong><small>'+(side==='source'?'Visual source selection':'Visual target selection')+'</small><button type="button" data-pet-pick="'+side+'">Choose '+(side==='source'?'source':'target')+' pet</button></div>'}
  function renderSlots(){$('#pet-upgrade-flow').innerHTML=slot(sourcePet,'source')+'<div class="pet-upgrade-arrow">➜</div>'+slot(targetPet,'target');document.querySelectorAll('[data-pet-pick]').forEach(btn=>btn.onclick=()=>openPetPicker(btn.dataset.petPick))}
