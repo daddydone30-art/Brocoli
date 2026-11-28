@@ -338,7 +338,7 @@ async function up(){
   try{
    result=await call('/api/upgrader/roll',{method:'POST',body:JSON.stringify({startKind,startItemId:startKind==='pet'?String(a.id||''):'',startGems:startKind==='gems'?parseGemAmount(startGemsText):0,targetKey:b.item_key})});
   }catch(e){lock=false;paint();toast(e.message);return}
-  const chance=Number(result.chance)||info.chance,win=!!result.won,w=chance*3.6,baseT=win?4+Math.random()*Math.max(1,w-8):w+6+Math.random()*(350-w-6),t=(dialOffset+baseT)%360,g=$('#ptr');
+  const chance=Number(result.chance)||info.chance,win=!!result.won,w=chance*3.6,baseT=win?4+Math.random()*Math.max(1,w-8):w+8+Math.random()*Math.max(1,360-w-16),t=(dialOffset+baseT)%360,g=$('#ptr');
   g.style.transition='none';g.style.transform='rotate(0)';void g.getBoundingClientRect();g.style.transition='transform 4.6s cubic-bezier(.08,.78,.13,1)';g.style.transform=`rotate(${1800+t}deg)`;
   $('#us').textContent='Dial spinning';await sl(4750);if(v0!==VIEW)return;
   S.inv=Array.isArray(result.inventory)?result.inventory:S.inv;S.bal=Number(result.balance??S.bal)||0;
