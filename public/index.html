@@ -73,7 +73,7 @@ main{overflow:auto;padding:24px clamp(14px,3vw,34px)}
 .toast{position:fixed;right:22px;bottom:22px;background:var(--raised);border:1px solid var(--o1);border-radius:12px;padding:12px 18px;z-index:99;animation:in .25s}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
-/* Coinflip lobby and practice room */
+/* Coinflip lobby and room */
 .cf-page{max-width:1120px;margin:0 auto;padding-bottom:24px}
 .cf-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:2px 0 20px}
 .cf-kicker,.cf-section-kicker{font-size:10px;font-weight:800;letter-spacing:1.7px;color:#ff956e;margin-bottom:7px}
@@ -182,7 +182,7 @@ main{overflow:auto;padding:24px clamp(14px,3vw,34px)}
 .cf-choice-check i{width:8px;height:5px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);opacity:0}
 .cf-choice-card.selected .cf-choice-check{border-color:#ff986f}
 .cf-choice-card.selected .cf-choice-check i{opacity:1}
-.cf-practice-note{display:flex;align-items:center;gap:9px;padding:11px 12px;background:#111925;border:1px solid #2a3548;border-radius:10px;color:#98a6ba;font-size:11px;line-height:1.45}
+.cf-no-stakes-note{display:flex;align-items:center;gap:9px;padding:11px 12px;background:#111925;border:1px solid #2a3548;border-radius:10px;color:#98a6ba;font-size:11px;line-height:1.45}
 .cf-note-mark{width:19px;height:19px;display:grid;place-items:center;flex:none;border-radius:50%;background:#29364b;color:#b5c5dd;font-weight:900}
 .cf-modal-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:18px}
 .cf-modal-actions .btn,.cf-modal-actions .chip{min-height:40px}
@@ -394,7 +394,7 @@ main{overflow:auto;padding:24px clamp(14px,3vw,34px)}
 <div id="l2" class="hid"><div class="who" id="who"></div><p class="mut">Paste this code into your Roblox <b>About</b> section, save, then verify:</p><div class="code" id="cd"></div>
 <div class="row"><button class="chip" id="cp">Copy</button><button class="btn" id="vf" style="flex:1">Verify my bio</button></div><button class="chip" id="bk" style="margin-top:10px">Change username</button></div>
 <div id="er" class="err hid" role="alert"></div>
-<p class="mut" style="font-size:12px;line-height:1.5;margin:14px 0 0">Your bio is read from Roblox's public profile and must contain the code. Practice games only: no real item transfers or betting.</p></div></div>
+<p class="mut" style="font-size:12px;line-height:1.5;margin:14px 0 0">Your bio is read from Roblox's public profile and must contain the code. No real item transfers or betting.</p></div></div>
 <div id="app" class="hid">
 <header><div class="brand" id="hb"></div><div class="pill gem-pill" id="gem"></div><button class="chip chat-toggle" id="chat-toggle" aria-expanded="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-1-4.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h8M8 14h5"/></svg><span>Chat</span></button><button class="btn" id="wal" style="height:40px;padding:0 18px;border-radius:999px">Wallet</button><div class="pill" id="up" style="cursor:pointer"></div></header>
 <aside id="sb"></aside><main id="main"></main>
@@ -448,7 +448,7 @@ async function enter(){$('#login').classList.add('hid');$('#app').classList.remo
  chatInit();go('home');loadPets()}
 async function loadPets(){if(pets.length)return pets;try{const d=await call('/api/pets');pets=d.pets||[]}catch{}return pets}
 function go(t){document.querySelectorAll('#sb .nb').forEach(b=>b.classList.toggle('on',b.dataset.t===t));clearInterval(carT);({home,coin,dice,up}[t])()}
-const histHtml=()=>`<section class="panel"><h3>Recent practice</h3>${hist.slice(0,8).map(h=>`<div class="row" style="padding:9px 0;border-bottom:1px solid var(--line)"><b>${esc(h[0])}</b><span class="mut">${esc(h[1])}</span><small class="mut">${esc(h[2])}</small></div>`).join('')||'<p class="mut">Play a round to see your history.</p>'}</section>`;
+const histHtml=()=>`<section class="panel"><h3>Recent games</h3>${hist.slice(0,8).map(h=>`<div class="row" style="padding:9px 0;border-bottom:1px solid var(--line)"><b>${esc(h[0])}</b><span class="mut">${esc(h[1])}</span><small class="mut">${esc(h[2])}</small></div>`).join('')||'<p class="mut">Play a round to see your history.</p>'}</section>`;
 const log=(g,r,d)=>hist.unshift([g,r,d]);
 /* ---- home ---- */
 const SL=[['Play the <span>roll.</span> Keep the collection.','Coinflip, Color Dice and the Crystal Upgrader, all in one clean PS99 hub.'],['Call your <span>side.</span>','Heads or Tails. Make your call and watch the coin land.'],['Take the <span>lead.</span>','Roll four colours, build your streak and review every finished match.']];
@@ -473,7 +473,7 @@ function coin(){
   '<div class="cf-match-top"><span class="cf-ready"><i></i> Ready to flip</span><span class="cf-room-id">#'+esc(shortId(r.id))+'</span><span class="cf-time">'+relative(r.createdAt)+'</span></div>'+
   '<div class="cf-match-main"><div class="cf-match-player">'+avatarFor(S.id,S.user,42)+'<div class="cf-player-copy"><b>'+esc(S.user)+'</b><small>Room creator</small></div><span class="cf-side-pill '+sideClass(r.side)+'">'+sideName(r.side)+'</span></div>'+
   '<div class="cf-versus"><span>VS</span></div>'+
-  '<div class="cf-match-player cf-opponent"><div class="cf-random-avatar">?</div><div class="cf-player-copy"><b>Random flip</b><small>Practice outcome</small></div><span class="cf-side-pill neutral">?</span></div></div>'+
+  '<div class="cf-match-player cf-opponent"><div class="cf-random-avatar">?</div><div class="cf-player-copy"><b>Random flip</b><small>Coinflip outcome</small></div><span class="cf-side-pill neutral">?</span></div></div>'+
   '<div class="cf-match-bottom"><span>Free room · no pets or gems used</span><div class="cf-match-buttons"><button class="btn cf-open-room" data-cf-open="'+esc(r.id)+'">Open room</button><button class="chip cf-cancel-room" data-cf-cancel="'+esc(r.id)+'">Cancel</button></div></div>'+
   '</article>';
  const renderHistory=h=>'<article class="cf-history-row"><div class="cf-history-outcome '+(h.correct?'correct':'miss')+'">'+'<i></i></div><div class="cf-history-main"><b>'+sideName(h.result)+' landed</b><small>You called '+sideName(h.side)+' · '+new Date(h.at).toLocaleString()+'</small></div><span class="cf-history-side '+sideClass(h.result)+'">'+sideName(h.result)+'</span><span class="cf-history-verdict '+(h.correct?'correct':'miss')+'">'+(h.correct?'Correct call':'Missed')+'</span></article>';
@@ -491,7 +491,7 @@ function coin(){
     '<div class="cf-empty"><div class="cf-empty-coin"><span>H</span><i></i><span>T</span></div><h3>No open rooms</h3><p>Create a room, pick Heads or Tails, then flip a coin. Your rooms stay local to this browser.</p><button class="btn" data-cf-empty-create>Create a room</button></div>';
   }else{
    content=history.length?'<div class="cf-history-list">'+history.map(renderHistory).join('')+'</div>':
-    '<div class="cf-empty"><div class="cf-empty-coin"><span>H</span><i></i><span>T</span></div><h3>No coinflip history yet</h3><p>Your completed flips will appear here during this session.</p><button class="btn" data-cf-empty-create>Start a practice flip</button></div>';
+    '<div class="cf-empty"><div class="cf-empty-coin"><span>H</span><i></i><span>T</span></div><h3>No coinflip history yet</h3><p>Your completed flips will appear here during this session.</p><button class="btn" data-cf-empty-create>Start a flip</button></div>';
   }
   $('#main').innerHTML=
    '<div class="cf-page">'+
@@ -499,11 +499,11 @@ function coin(){
      '<div class="cf-heading-actions"><button class="chip cf-history-top" id="cf-history-top">History</button><button class="btn cf-create-top" id="cf-create-top">Create</button></div></div>'+
     '<div class="cf-stats">'+
      '<div class="cf-stat"><span class="cf-stat-icon orange">O</span><div><small>Open rooms</small><b>'+state.rooms.length+'</b></div></div>'+
-     '<div class="cf-stat"><span class="cf-stat-icon blue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.5 9A7.5 7.5 0 0 1 18 6.8L20 12"/><path d="M4 12l2 5.2A7.5 7.5 0 0 0 18.5 15"/></svg></span><div><small>Practice flips</small><b>'+state.history.length+'</b></div></div>'+
+     '<div class="cf-stat"><span class="cf-stat-icon blue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.5 9A7.5 7.5 0 0 1 18 6.8L20 12"/><path d="M4 12l2 5.2A7.5 7.5 0 0 0 18.5 15"/></svg></span><div><small>Completed flips</small><b>'+state.history.length+'</b></div></div>'+
      '<div class="cf-stat"><span class="cf-stat-icon gold">H/T</span><div><small>Last result</small><b class="cf-last-result">'+(last?sideName(last.result):'—')+'</b></div></div>'+
     '</div>'+
     '<section class="cf-lobby">'+
-     '<div class="cf-lobby-heading"><div><div class="cf-section-kicker">COINFLIP LOBBY</div><h3>'+(tab==='open'?'Open rooms':'Recent history')+'</h3><p>'+(tab==='open'?'Your locally created rooms, ready when you are.':'Your completed Heads and Tails practice rounds.')+'</p></div>'+
+     '<div class="cf-lobby-heading"><div><div class="cf-section-kicker">COINFLIP LOBBY</div><h3>'+(tab==='open'?'Open rooms':'Recent history')+'</h3><p>'+(tab==='open'?'Your locally created rooms, ready when you are.':'Your completed Heads and Tails flips.')+'</p></div>'+
       '<div class="cf-tab-switch"><button class="cf-tab '+(tab==='open'?'active':'')+'" data-cf-tab="open">Open rooms <span>'+state.rooms.length+'</span></button><button class="cf-tab '+(tab==='history'?'active':'')+'" data-cf-tab="history">History <span>'+state.history.length+'</span></button></div></div>'+
      '<div class="cf-toolbar"><div class="cf-filter-group"><button class="cf-filter '+(filter==='all'?'active':'')+'" data-cf-filter="all">All</button><button class="cf-filter '+(filter==='H'?'active':'')+'" data-cf-filter="H">Heads</button><button class="cf-filter '+(filter==='T'?'active':'')+'" data-cf-filter="T">Tails</button></div>'+
       '<div class="cf-sort-group"><span>Sort</span><button class="cf-sort '+(sort==='newest'?'active':'')+'" data-cf-sort="newest">Newest</button><button class="cf-sort '+(sort==='oldest'?'active':'')+'" data-cf-sort="oldest">Oldest</button></div></div>'+
@@ -523,13 +523,13 @@ function coin(){
  function openCreate(){
   const overlay=document.createElement('div');
   overlay.className='ov cf-overlay';
-  overlay.innerHTML='<section class="cf-modal" role="dialog" aria-modal="true" aria-label="Create practice coinflip">'+
+  overlay.innerHTML='<section class="cf-modal" role="dialog" aria-modal="true" aria-label="Create coinflip">'+
    '<div class="cf-modal-head"><div><div class="cf-section-kicker">NEW ROOM</div><h3>Create coinflip</h3><p>Choose the side you want to call.</p></div><button class="cf-close" id="cf-create-close" aria-label="Close"><i></i></button></div>'+
    '<div class="cf-choice-grid">'+
     '<button class="cf-choice-card selected" data-cf-choice="H"><span class="cf-choice-coin heads">H</span><span class="cf-choice-copy"><b>Heads</b><small>Orange side</small></span><span class="cf-choice-check"><i></i></span></button>'+
     '<button class="cf-choice-card" data-cf-choice="T"><span class="cf-choice-coin tails">T</span><span class="cf-choice-copy"><b>Tails</b><small>Blue side</small></span><span class="cf-choice-check">✓</span></button>'+
    '</div>'+
-   '<div class="cf-practice-note"><span class="cf-note-mark">i</span><span>This is a free room. No pets, gems or wallet balance are used.</span></div>'+
+   '<div class="cf-no-stakes-note"><span class="cf-note-mark">i</span><span>This is a free room. No pets, gems or wallet balance are used.</span></div>'+
    '<div class="cf-modal-actions"><button class="chip" id="cf-create-cancel">Cancel</button><button class="btn" id="cf-confirm-create">Create room</button></div>'+
   '</section>';
   document.body.appendChild(overlay);
@@ -561,8 +561,8 @@ function coin(){
   const room=state.rooms.find(r=>r.id===id);if(!room)return;
   const overlay=document.createElement('div');
   overlay.className='ov cf-overlay';
-  overlay.innerHTML='<section class="cf-room-modal" role="dialog" aria-modal="true" aria-label="Practice coinflip room">'+
-   '<div class="cf-modal-head"><div><div class="cf-section-kicker">PRACTICE ROOM</div><h3>#'+esc(shortId(room.id))+'</h3><p>Created by '+esc(S.user)+'</p></div><button class="cf-close" id="cf-room-close" aria-label="Close"><i></i></button></div>'+
+  overlay.innerHTML='<section class="cf-room-modal" role="dialog" aria-modal="true" aria-label="Coinflip room">'+
+   '<div class="cf-modal-head"><div><div class="cf-section-kicker">COINFLIP ROOM</div><h3>#'+esc(shortId(room.id))+'</h3><p>Created by '+esc(S.user)+'</p></div><button class="cf-close" id="cf-room-close" aria-label="Close"><i></i></button></div>'+
    '<div class="cf-room-call"><div><small>YOUR CALL</small><b class="'+sideClass(room.side)+'">'+sideName(room.side)+'</b></div><span>VS</span><div><small>COIN RESULT</small><b id="cf-room-outcome">?</b></div></div>'+
    '<div class="cf-coin-stage">'+coinMarkup()+'</div>'+
    '<div class="cf-result-slot" id="cf-flip-result" aria-live="polite"><span>Ready when you are</span><small>Tap flip coin to reveal Heads or Tails.</small></div>'+
