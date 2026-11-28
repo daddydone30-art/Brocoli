@@ -120,6 +120,80 @@ input:focus{border-color:#60a5fa;box-shadow:0 0 0 3px #2563eb20}
 .wordmark{color:#f4f8ff}
 .wordmark i{color:#60a5fa}
 
+
+/* Lobby actions: clear, high-contrast, easy to tap. */
+.lobby-instructions{display:flex;flex-direction:column;gap:4px;margin:12px 0;padding:13px 15px;border:1px solid #2563eb55;border-radius:13px;background:linear-gradient(120deg,#14294a,#101b30)}
+.lobby-instructions b{font-size:13px;color:#f4f8ff}
+.lobby-instructions span{font-size:12px;color:#9fb2d1;line-height:1.45}
+.lobby-instructions strong{color:#93c5fd;letter-spacing:.5px}
+.lobby-toolbar{align-items:center}
+.join-room-btn{min-width:112px;min-height:40px;padding:9px 15px;font-size:12px;letter-spacing:.35px;white-space:nowrap}
+.mrow{min-width:0}
+.avs,.mw{min-width:0}
+.mw>b{overflow-wrap:anywhere}
+@media(max-width:700px){
+ #app{grid-template-columns:minmax(0,1fr);grid-template-rows:58px minmax(0,1fr) 68px;height:100dvh;min-height:100dvh}
+ header{grid-column:1;grid-row:1;min-width:0;padding:0 10px;gap:7px}
+ header .brand{gap:6px;min-width:0;margin:0 auto 0 0}
+ #hb .brand-mark{width:31px!important;height:31px!important}
+ #hb .wordmark{font-size:17px;letter-spacing:1px}
+ .pill#gem{height:34px;padding:0 8px;gap:4px;font-size:11px;white-space:nowrap}
+ #wal{width:38px;min-width:38px;height:36px!important;padding:0!important;display:grid;place-items:center;font-size:0}
+ #wal:before{content:"⇄";font-size:20px;line-height:1}
+ #up{height:36px!important;width:36px;min-width:36px;padding:4px!important;justify-content:center;overflow:hidden;border-radius:50%}
+ #up>span:last-child{display:none}
+ #sb{grid-column:1;grid-row:3;display:flex;flex-direction:row;justify-content:space-around;align-items:center;gap:4px;padding:5px 10px calc(5px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--line);background:#101b30;z-index:20;min-width:0}
+ .nb{flex:1;max-width:90px;width:auto;height:54px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;border-radius:10px;font-size:9px}
+ .nb:after{position:static;left:auto;opacity:1;background:none;border:0;padding:0;font-size:9px;line-height:1.1;transition:none;color:inherit}
+ main{grid-column:1;grid-row:2;min-width:0;min-height:0;padding:14px 12px 26px;overscroll-behavior:contain}
+ #chat{display:none}
+ .hero{min-height:190px;padding:24px 17px}
+ .hero h1{font-size:clamp(27px,8vw,38px);max-width:78%;line-height:1.05}
+ .hero p{font-size:13px;max-width:76%;line-height:1.45}
+ .hero .art{width:108px;right:4px;opacity:.82}
+ .hero.lob{min-height:145px;padding:20px 16px}
+ .hero.lob h2{font-size:27px!important;max-width:75%}
+ .hero.lob p{font-size:12px;max-width:76%}
+ .hero.lob .art{width:82px;right:3px}
+ .panel{padding:13px}
+ .gg{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .gc{padding:11px 8px}
+ .gc .art{height:88px}
+ .gc .art .game-graphic{width:86px;height:86px}
+ .gc h3{font-size:14px}
+ .gc p{font-size:9px;letter-spacing:.55px}
+ .lobby-instructions{padding:11px 12px;margin:10px 0}
+ .lobby-toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .lobby-toolbar button{width:100%;min-width:0;padding:9px 8px}
+ .mrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 10px;padding:13px 2px}
+ .avs{gap:5px}
+ .pa{width:34px;height:34px}
+ .mw{gap:5px;align-content:center}
+ .mw>b{font-size:12px;line-height:1.25}
+ .mw small{font-size:10px}
+ .mrow .join-room-btn{grid-column:1/-1;width:100%;min-height:44px;font-size:13px}
+ .st{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .st div{padding:8px}
+ .st small{font-size:9px}
+ .st b{font-size:16px}
+ .ov{padding:8px;align-items:end}
+ .md{width:100%!important;max-height:92dvh;padding:15px;border-radius:18px 18px 12px 12px;overflow:auto}
+ .vsb{gap:8px}
+ .vp{min-width:0;overflow-wrap:anywhere}
+ .hr{font-size:10px;gap:5px}
+ .scene{gap:15px;padding:14px 0}
+ .cin{padding:8px}
+}
+@media(max-width:390px){
+ header{gap:5px;padding:0 7px}
+ #hb .wordmark{font-size:15px;letter-spacing:.8px}
+ #hb .brand-mark{width:28px!important;height:28px!important}
+ .pill#gem{font-size:10px;padding:0 6px}
+ #wal{width:32px;min-width:32px}
+ #up{width:32px;min-width:32px}
+ .gg{grid-template-columns:1fr}
+}
+
 </style></head><body>
 <div id="login"><div class="panel"><div class="brand" id="lb"></div><p class="mut" style="text-align:center;margin:0 0 16px">Sign in with Roblox. No password, ever.</p>
 <div id="l1" class="row"><input id="ru" placeholder="Roblox username" maxlength="20" style="flex:1"><button class="btn" id="go">Continue</button></div>
@@ -230,8 +304,8 @@ const swatches=a=>a.map(f=>`<i class="sw" style="background:${COL[f][1]}"></i>`)
 const shSel=()=>S.inv.length?`<div class="mut" style="font-size:12px;margin-top:14px">Showcase pet (optional)</div><select id="sc" class="sel"><option value="">None</option>${S.inv.map(i=>`<option value="${esc(i.id)}">${esc(i.name)}</option>`).join('')}</select>`:'';
 function coin(){lobby('coin')}function dice(){lobby('dice')}
 function lobby(g){const G=GM[g],v0=VIEW;let tab='open',data={rooms:[],active:null},hist=[];
- $('#main').innerHTML=`<section class="hero lob"><div style="position:relative;z-index:2"><div class="mut" style="font-size:10px;letter-spacing:1.5px">${G.s}</div><h2 style="font-size:34px">${G.n}</h2><p>${G.how}</p></div><img class="art" src="/img/${G.img}.png" alt=""></section><div id="sx"></div><div class="row" style="margin:14px 0"><button class="btn" id="cr">Create</button><button class="chip on" data-tb="open">Open</button><button class="chip" data-tb="done">History</button></div><section class="panel" id="ml"></section>`;
- const rowH=r=>{const me=mine(r),hp=r.players[0];return `<div class="mrow"><div class="avs">${pa(hp)}<b class="vs">VS</b>${r.players[1]?pa(r.players[1]):'<span class="pa wait"></span>'}</div><div class="mw">${showc(hp)}<b>${esc(detail(g,r))}</b><small class="mut">${r.status==='waiting'?'Waiting for an opponent':'Ready to '+(g==='coin'?'flip':'roll')}</small></div><button class="chip" data-o="${esc(r.code)}">${me?'Open':'Join'}</button></div>`};
+ $('#main').innerHTML=`<section class="hero lob"><div style="position:relative;z-index:2"><div class="mut" style="font-size:10px;letter-spacing:1.5px">${G.s}</div><h2 style="font-size:34px">${G.n}</h2><p>${G.how}</p></div><img class="art" src="/img/${G.img}.png" alt=""></section><div class="lobby-instructions"><b>How to join a match</b><span>Create a room, then your friends open this same game and tap <strong>JOIN GAME</strong> on your room below.</span></div><div id="sx"></div><div class="row lobby-toolbar" style="margin:14px 0"><button class="btn" id="cr">Create game</button><button class="chip on" data-tb="open">Open matches</button><button class="chip" data-tb="done">History</button><button class="chip" id="rf" type="button" title="Refresh open matches">Refresh</button></div><section class="panel" id="ml"></section>`;
+ const rowH=r=>{const me=mine(r),hp=(r.players||[])[0]||{username:'Room host',robloxId:''},required=g==='coin'?2:Number(r.mode||2),canJoin=!me&&r.status==='waiting'&&(r.players||[]).length<required;return \`<article class="mrow"><div class="avs">\${pa(hp)}<b class="vs">VS</b>\${r.players?.[1]?pa(r.players[1]):'<span class="pa wait"></span>'}</div><div class="mw">\${showc(hp)}<b>\${esc(detail(g,r))}</b><small class="mut">\${r.status==='waiting'?'Waiting for an opponent':'Ready to '+(g==='coin'?'flip':'roll')}</small></div><button type="button" class="btn join-room-btn" data-o="\${esc(r.code)}" \${!me&&!canJoin?'disabled':''}>\${me?'Open Game':canJoin?'JOIN GAME':'Room Full'}</button></article>\`};
  const list=()=>{const a=data.active&&data.active.status!=='finished'&&!data.rooms.some(r=>r.code===data.active.code)?[data.active]:[];return [...a,...data.rooms]};
  const paint=()=>{const ml=$('#ml');if(!ml)return;const l=list();$('#sx').innerHTML=`<div class="st"><div><small>Open matches</small><b>${data.rooms.length}</b></div><div><small>Players waiting</small><b>${data.rooms.reduce((a,r)=>a+r.players.length,0)}</b></div><div><small>Your game</small><b>${data.active&&data.active.status!=='finished'?(data.active.status==='waiting'?'Waiting':'Ready'):'None'}</b></div></div>`;
   ml.innerHTML=tab==='open'?(l.map(rowH).join('')||'<p class="mut" style="text-align:center;padding:30px">No active games. Create one!</p>'):(hist.map(h=>`<div class="hr" style="grid-template-columns:1fr 1fr 1fr 1fr"><b>${G.n}</b><span style="color:${h.result==='win'?'#7ae0a0':'#ff8a8a'}">${h.result==='win'?'Won':'Lost'}</span><span class="mut">Score ${h.score}</span><span class="mut">${new Date(h.at).toLocaleDateString()}</span></div>`).join('')||'<p class="mut" style="text-align:center;padding:30px">No finished games yet.</p>')};
@@ -239,8 +313,8 @@ function lobby(g){const G=GM[g],v0=VIEW;let tab='open',data={rooms:[],active:nul
  t=setInterval(poll,2500);poll();
  const loadH=async()=>{try{const d=await call('/api/profile/'+S.id);hist=(d.games||[]).filter(x=>x.game===G.hk);paint()}catch{}};
  document.querySelectorAll('[data-tb]').forEach(b=>b.onclick=()=>{tab=b.dataset.tb;document.querySelectorAll('[data-tb]').forEach(x=>x.classList.toggle('on',x===b));if(tab==='done')loadH();paint()});
- const after=code=>{poll();openRoom(g,code)};$('#cr').onclick=()=>createM(g,after);
- $('#ml').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;const r=list().find(x=>x.code===b.dataset.o);if(!r)return;mine(r)?openRoom(g,r.code):joinM(g,r,after)}}
+ const after=code=>{poll();openRoom(g,code)};$('#cr').onclick=()=>createM(g,after);$('#rf').onclick=()=>poll();
+ $('#ml').onclick=e=>{const btn=e.target.closest('[data-o]');if(!btn)return;const r=list().find(x=>x.code===btn.dataset.o);if(!r)return;if(mine(r)){openRoom(g,r.code);return}if(r.status!=='waiting'){toast('This room is no longer open. Refresh the list.');poll();return}joinM(g,r,after)}}
 function createM(g,cb){const o={side:'H',mode:2,n:2,cols:[0,4],goal:2};
  const mo=modal(`<div class="row" style="justify-content:space-between"><h3>Create ${GM[g].n}</h3><button class="chip" data-x>Close</button></div><div id="co" style="margin-top:14px"></div>
  <div class="panel" style="margin:14px 0;padding:14px"><b>Choose your stake</b><p class="mut" style="font-size:12px">Your contribution is held while the room is waiting. The other players must match its gem value.</p><label for="stake-kind" style="margin-top:10px">Stake with</label><select id="stake-kind"><option value="gems">Gems</option><option value="pet">Pet from inventory</option></select><div id="stake-fields" style="margin-top:10px"></div></div>
