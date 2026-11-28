@@ -265,21 +265,97 @@ async function saveTaxSettings(){
  catch(e){showMessage('#app-message',e.message,true)}
  finally{button.disabled=false}
 }
+function expiryLabel(value){return value?'until '+new Date(value).toLocaleString():'permanently'}
 function renderPlayers(){
  const q=$('#player-search').value.trim().toLowerCase();
  const filtered=users.filter(u=>String(u.username||'').toLowerCase().includes(q)||String(u.id||'').includes(q));
  $('#player-count').textContent=filtered.length+' players';
  $('#players-body').innerHTML=filtered.map(u=>{
-  const inventory=Array.isArray(u.inventory)?u.inventory.length:0;
-  const status=u.banned?'<span class="status warn">BANNED</span>':u.muted?'<span class="status neutral">MUTED</span>':'<span class="status good">ACTIVE</span>';
-  return '<tr><td><div class="user-cell"><div class="avatar">'+escapeHtml((u.username||'?').slice(0,1).toUpperCase())+'</div><div><div class="username">'+escapeHtml(u.username)+'</div><div class="subid">Registered player</div></div></div></td><td>'+escapeHtml(u.id)+'</td><td>'+Math.round(Number(u.balance)||0).toLocaleString()+'</td><td><b>'+inventory+'</b></td><td>'+status+'</td><td><div class="action-row">'+(inventory?'<button class="action-small" data-clear="'+escapeHtml(u.id)+'">Empty inventory</button>':'<span class="muted">Empty</span>')+'</div></td></tr>';
+  const inventory=Array.isArray(u.inventory)?u.inventory.length:0,now=Date.now();
+  const banned=u.banned&&(!u.banUntil||Date.parse(u.banUntil)>now),kicked=u.kickUntil&&Date.parse(u.kickUntil)>now,muted=u.muted&&(!u.muteUntil||Date.parse(u.muteUntil)>now);
+  const status=banned?'<span class="status warn">BANNED</span><div class="subid">'+escapeHtml(expiryLabel(u.banUntil))+'</div>':kicked?'<span class="status warn">KICKED</span><div class="subid">'+escapeHtml(expiryLabel(u.kickUntil))+'</div>':muted?'<span class="status neutral">MUTED</span><div class="subid">'+escapeHtml(expiryLabel(u.muteUntil))+'</div>':'<span class="status good">ACTIVE</span>';
+  const names=(u.inventory||[]).slice(0,3).map(p=>p.name).join(', ')+(inventory>3?' +'+(inventory-3)+' more':'');
+  return '<tr><td><div class="user-cell"><div class="avatar">'+escapeHtml((u.username||'?').slice(0,1).toUpperCase())+'</div><div><div class="username">'+escapeHtml(u.username)+'</div><div class="subid">Registered player</div></div></div></td><td>'+escapeHtml(u.id)+'</td><td>'+shortGems(u.balance)+' gems</td><td><b>'+inventory+'</b><div class="subid">'+escapeHtml(names)+'</div></td><td>'+status+'</td><td><div class="action-row"><button class="ghost" data-manage="'+escapeHtml(u.id)+'">Manage</button>'+(inventory?'<button class="action-small" data-clear="'+escapeHtml(u.id)+'">Empty</button>':'')+'</div></td></tr>';
  }).join('')||'<tr><td colspan="6" class="empty">No players matched that search.</td></tr>';
  $('#metric-users').textContent=users.length.toLocaleString();
  $('#metric-inventory').textContent=users.reduce((n,u)=>n+(Array.isArray(u.inventory)?u.inventory.length:0),0).toLocaleString();
+ document.querySelectorAll('[data-manage]').forEach(b=>b.onclick=()=>openPlayerManager(b.dataset.manage));
  document.querySelectorAll('[data-clear]').forEach(b=>b.onclick=()=>clearOne(b.dataset.clear));
 }
 async function loadPlayers(){
  const data=await request('/api/admin/users');users=data.users||[];audit=data.audit||[];renderPlayers();renderAudit();
+}
+function openPlayerManager(id){
+ const user=users.find(x=>String(x.id)===String(id));if(!user)return;
+ const backdrop=document.createElement('div');backdrop.className='player-modal-backdrop';
+ backdrop.innerHTML='<section class="player-modal"><div class="toolbar"><div><div class="eyebrow">PLAYER CONTROL</div><h2>@'+escapeHtml(user.username)+'</h2><p>Roblox ID '+escapeHtml(user.id)+' · RollFlip-only gems and pets</p></div><button class="ghost" id="pm-close">Close</button></div><div id="pm-message"></div><div class="player-grid"><div class="player-box"><h3>Gem balance</h3><p>Set this account balance directly.</p><div style="margin-top:10px"><label for="pm-balance">Balance (K/M/B/T supported)</label><input id="pm-balance" type="text" value="'+shortGems(user.balance)+'"></div><div class="modal-actions"><button class="btn" id="pm-save-balance">Save gem balance</button></div></div><div class="player-box"><h3>Inventory overview</h3><p><b id="pm-count">'+(user.inventory||[]).length+'</b> owned pets · current gem balance <b>'+shortGems(user.balance)+'</b></p><p class="helper">This is the player's actual saved RollFlip inventory, not the public PS99 catalogue.</p></div></div><div class="player-box" style="margin-top:12px"><div class="toolbar"><div><h3>Owned pets</h3><p>Adjust each pet's stored gem value or remove an individual item.</p></div><button class="ghost" id="pm-save-inventory">Save pet values</button></div><div id="pm-pets"></div></div><div class="player-box" style="margin-top:12px"><h3>Add a pet</h3><div class="player-grid" style="margin-top:10px"><div><label for="pm-add-pet">PS99 pet</label><select id="pm-add-pet"><option value="">Choose a pet…</option></select></div><div><label for="pm-add-value">Gem value (K/M/B/T supported)</label><input id="pm-add-value" type="text" placeholder="Auto RAP or enter value"></div></div><div class="modal-actions"><button class="btn" id="pm-add">Add pet to inventory</button></div></div><div class="player-box" style="margin-top:12px"><h3>Temporary moderation</h3><p>Mute blocks chat. Ban blocks account access. Kick logs them out and blocks sign-in until the timer ends.</p><div class="player-grid" style="margin-top:12px"><div><label for="pm-mute-duration">Mute duration</label><select id="pm-mute-duration"><option value="3600">1 hour</option><option value="86400">1 day</option><option value="604800">7 days</option><option value="2592000">30 days</option><option value="-1">Permanent</option></select><button class="ghost" style="margin-top:8px;width:100%" id="pm-mute">Mute player</button></div><div><label for="pm-ban-duration">Ban duration</label><select id="pm-ban-duration"><option value="3600">1 hour</option><option value="86400">1 day</option><option value="604800">7 days</option><option value="2592000">30 days</option><option value="-1">Permanent</option></select><button class="danger" style="margin-top:8px;width:100%" id="pm-ban">Ban player</button></div><div><label for="pm-kick-duration">Kick duration</label><select id="pm-kick-duration"><option value="60">1 minute</option><option value="300">5 minutes</option><option value="900">15 minutes</option><option value="3600">1 hour</option><option value="86400">24 hours</option></select><button class="ghost" style="margin-top:8px;width:100%" id="pm-kick">Kick player</button></div><div><label>Current restrictions</label><div id="pm-status" class="note"></div><button class="ghost" style="margin-top:8px;width:100%" id="pm-clear">Clear all restrictions</button></div></div></div></section>';
+ document.body.appendChild(backdrop);const q=s=>backdrop.querySelector(s);
+ backdrop.onclick=e=>{if(e.target===backdrop)backdrop.remove()};q('#pm-close').onclick=()=>backdrop.remove();
+ const info=(message,error=false)=>{q('#pm-message').className=error?'error':'message';q('#pm-message').textContent=message};
+ const updateUser=async patch=>{
+  const data=await request('/api/admin/users/'+encodeURIComponent(user.id),{method:'PATCH',body:JSON.stringify(patch)});
+  Object.assign(user,data.user);renderPlayers();return data.user;
+ };
+ const renderPets=()=>{
+  const items=Array.isArray(user.inventory)?user.inventory:[];
+  q('#pm-count').textContent=items.length;
+  q('#pm-pets').innerHTML=items.map(p=>'<div class="pet-edit-row"><div><b>'+escapeHtml(p.name)+'</b><div class="subid">'+escapeHtml(p.type||'Pet')+' · item '+escapeHtml(p.id)+'</div></div><input type="text" class="pm-pet-value" data-pet-id="'+escapeHtml(p.id)+'" value="'+shortGems(Number(p.val??p.value)||0)+'" aria-label="Gem value for '+escapeHtml(p.name)+'"><button class="action-small" data-pet-remove="'+escapeHtml(p.id)+'">Remove</button></div>').join('')||'<div class="empty">This player has no owned pets.</div>';
+  q('#pm-pets').querySelectorAll('[data-pet-remove]').forEach(btn=>btn.onclick=async()=>{
+   const next=user.inventory.filter(p=>String(p.id)!==btn.dataset.petRemove);
+   try{await updateUser({inventory:next});renderPets();info('Removed that pet from the inventory.')}catch(e){info(e.message,true)}
+  });
+ };
+ const renderStatus=()=>{
+  const now=Date.now(),status=[];
+  if(user.banned&&(!user.banUntil||Date.parse(user.banUntil)>now))status.push('Banned '+expiryLabel(user.banUntil));
+  if(user.muted&&(!user.muteUntil||Date.parse(user.muteUntil)>now))status.push('Muted '+expiryLabel(user.muteUntil));
+  if(user.kickUntil&&Date.parse(user.kickUntil)>now)status.push('Kicked '+expiryLabel(user.kickUntil));
+  q('#pm-status').textContent=status.join(' · ')||'No active restrictions';
+ };
+ const getUntil=selector=>{const seconds=Number(q(selector).value);return seconds<0?null:new Date(Date.now()+seconds*1000).toISOString()};
+ q('#pm-save-balance').onclick=async()=>{
+  const value=parseGemAmount(q('#pm-balance').value);
+  if(!Number.isSafeInteger(value)||value<0||value>1e12)return info('Enter a whole non-negative balance (K/M/B/T supported).',true);
+  try{await updateUser({balance:value});info('Saved player gem balance: '+shortGems(value)+'.')}catch(e){info(e.message,true)}
+ };
+ q('#pm-save-inventory').onclick=async()=>{
+  const next=(user.inventory||[]).map(p=>({...p}));
+  for(const input of q('#pm-pets').querySelectorAll('.pm-pet-value')){
+   const pet=next.find(x=>String(x.id)===input.dataset.petId),value=parseGemAmount(input.value);
+   if(!pet||!Number.isSafeInteger(value)||value<0||value>1e12)return info('Every pet value must be a valid non-negative gem amount.',true);
+   pet.val=value;
+  }
+  try{await updateUser({inventory:next});renderPets();info('Saved all pet values.')}catch(e){info(e.message,true)}
+ };
+ q('#pm-add-pet').onchange=()=>{
+  const name=decodeURIComponent(q('#pm-add-pet').value||''),pet=houseCatalogue.find(x=>x.name===name);
+  q('#pm-add-value').value=pet?.rapValue?shortGems(pet.rapValue):'';
+ };
+ q('#pm-add').onclick=async()=>{
+  const name=decodeURIComponent(q('#pm-add-pet').value||''),pet=houseCatalogue.find(x=>x.name===name),value=parseGemAmount(q('#pm-add-value').value);
+  if(!pet)return info('Choose a pet from the PS99 catalogue.',true);
+  if(!Number.isSafeInteger(value)||value<0||value>1e12)return info('Enter a valid pet gem value. Missing RAP is not guessed.',true);
+  const next=(user.inventory||[]).concat([{id:'owner-'+Date.now()+'-'+Math.random().toString(16).slice(2),name:pet.name,type:pet.type,val:value,imageUrl:pet.imageUrl||''}]);
+  try{await updateUser({inventory:next});renderPets();info('Added '+pet.name+' to the player inventory.')}catch(e){info(e.message,true)}
+ };
+ q('#pm-mute').onclick=async()=>{
+  try{const until=getUntil('#pm-mute-duration');await updateUser({muted:true,muteUntil:until,muteReason:'Muted by owner'});renderStatus();info('Player muted '+expiryLabel(until)+'.')}catch(e){info(e.message,true)}
+ };
+ q('#pm-ban').onclick=async()=>{
+  try{const until=getUntil('#pm-ban-duration');if(!confirm('Ban @'+user.username+' '+expiryLabel(until)+'?'))return;await updateUser({banned:true,banUntil:until,banReason:'Banned by owner'});renderStatus();info('Player banned '+expiryLabel(until)+'.')}catch(e){info(e.message,true)}
+ };
+ q('#pm-kick').onclick=async()=>{
+  try{const until=getUntil('#pm-kick-duration');if(!confirm('Kick @'+user.username+' and block sign-in '+expiryLabel(until)+'?'))return;await updateUser({kickUntil:until,kickReason:'Kicked by owner'});renderStatus();info('Player kicked '+expiryLabel(until)+'.')}catch(e){info(e.message,true)}
+ };
+ q('#pm-clear').onclick=async()=>{
+  try{await updateUser({banned:false,muted:false,kickUntil:null,kickReason:'',banReason:'',muteReason:''});renderStatus();info('All restrictions cleared.')}catch(e){info(e.message,true)}
+ };
+ q('#pm-balance').value=shortGems(user.balance);renderPets();renderStatus();
+ const fillPetOptions=()=>{
+  q('#pm-add-pet').innerHTML='<option value="">Choose a pet…</option>'+houseCatalogue.map(p=>'<option value="'+escapeHtml(encodeURIComponent(p.name))+'">'+escapeHtml(p.type+' · '+p.name+(p.rapValue?' · RAP '+shortGems(p.rapValue):' · No RAP'))+'</option>').join('');
+ };
+ if(!houseCatalogue.length){request('/api/pets').then(d=>{houseCatalogue=d.pets||[];fillPetOptions()}).catch(e=>info('Pet catalogue unavailable: '+e.message,true))}
+ else fillPetOptions();
 }
 async function clearOne(id){
  const user=users.find(u=>String(u.id)===String(id));if(!user)return;
