@@ -101,13 +101,33 @@ create table if not exists public.upgrader_stock (
   updated_at timestamptz not null default now()
 );
 insert into public.upgrader_stock (item_key, label, quantity)
-values ('upgrade-item', 'Upgrade Items', 0)
+values ('upgrade-item', 'Upgrade Attempts', 0)
 on conflict (item_key) do nothing;
 
 alter table public.dice_rooms enable row level security;
 alter table public.upgrader_stock enable row level security;
 
 -- No public policies are created. The server-side Supabase secret key bypasses RLS.
+
+-- Persistent multiplayer Coinflip rooms. Pet selections are cosmetic showcase only.
+-- No inventory, balance, stake, transfer or payout columns exist.
+create table if not exists public.coinflip_rooms (
+  code text primary key check (code ~ '^[A-F0-9]{8}$'),
+  host_roblox_id text not null references public.users(roblox_id) on delete cascade,
+  host_username text not null,
+  players jsonb not null default '[]'::jsonb check (jsonb_typeof(players) = 'array'),
+  status text not null default 'waiting' check (status in ('waiting', 'active', 'finished')),
+  result text check (result in ('H', 'T')),
+  winner_roblox_id text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists coinflip_rooms_lobby_idx
+  on public.coinflip_rooms (status, created_at desc);
+create index if not exists coinflip_rooms_host_idx
+  on public.coinflip_rooms (host_roblox_id, status);
+
+alter table public.coinflip_rooms enable row level security;
 
 -- Refresh the Supabase REST API schema cache after creating the tables.
 notify pgrst, 'reload schema';
