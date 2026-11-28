@@ -174,6 +174,18 @@ async function api(req,res,url){
   try{const rows=await supabase("upgrader_stock?select=item_key,label,quantity,updated_at&item_key=eq.upgrade-item&limit=1");return send(res,200,{stock:rows?.[0]||{item_key:'upgrade-item',label:'Upgrade Items',quantity:0}})}
   catch(e){return send(res,503,{error:'Upgrade stock is not set up yet. Run the updated SUPABASE-SETUP.sql.'})}
  }
+ if(req.method==='POST'&&url.pathname==='/api/upgrader/stock/use'){
+  const u=userFor(req);if(!u)return send(res,401,{error:'Sign in to use the Upgrader'});
+  try{
+   const rows=await supabase('upgrader_stock?select=item_key,quantity,updated_at&item_key=eq.upgrade-item&limit=1'),stock=rows?.[0];
+   if(!stock||Number(stock.quantity)<1)return send(res,409,{error:'The Upgrader is out of stock. Ask the owner to restock it.'});
+   const changed=await supabase('upgrader_stock?item_key=eq.upgrade-item&quantity=eq.'+Number(stock.quantity)+'&updated_at=eq.'+encodeURIComponent(stock.updated_at),{
+    method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({quantity:Number(stock.quantity)-1,updated_at:new Date().toISOString()})
+   });
+   if(!changed?.length)return send(res,409,{error:'Stock changed. Please try again.'});
+   return send(res,200,{quantity:Number(changed[0].quantity)});
+  }catch(e){console.error('[upgrader] stock use failed:',e.message);return send(res,503,{error:'Upgrader stock is unavailable. Run the updated database migration.'})}
+ }
  if(req.method==='GET'&&url.pathname==='/api/pets'){
   try{return send(res,200,{pets:await loadPs99Pets(),source:'BIG Games public PS99 database'})}
   catch(e){console.error('[pets] Catalogue load failed:',e.message);return send(res,502,{error:'Could not load the PS99 pet catalogue right now'})}
