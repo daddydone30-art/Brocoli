@@ -309,7 +309,7 @@ async function up(){
  const renderTargets=()=>{
   houseStock=sortStock(houseStock);
   const el=$('#gb');
-  el.innerHTML=houseStock.map((p,i)=>`<button class="pc ${b?.item_key===p.item_key?'on':''}" data-i="${i}"><img src="${esc(p.image_url||'/img/gem.png')}" alt="" loading="lazy" onerror="this.onerror=null;this.src='/img/gem.png'"><b>${esc(p.name)}</b><small class="mut">${fmt(p.quantity)} in stock</small><small class="mut">${fmt(p.value)} gems each</small></button>`).join('')||'<p class="mut">The owner has not stocked any targets yet.</p>';
+  el.innerHTML=houseStock.map((p,i)=>`<button class="pc ${b?.item_key===p.item_key?'on':''}" data-i="${i}"><img src="${esc(p.image_url||'/img/gem.png')}" alt="" loading="lazy" onerror="this.onerror=null;this.src='/img/gem.png'"><b>${esc(p.name)}</b><small class="mut">${p.category==='Gems'?shortGems(p.value)+' gems per win':fmt(p.quantity)+' in stock'}</small><small class="mut">${p.category==='Gems'?shortGems(Number(p.value)*Number(p.quantity))+' gems available':fmt(p.value)+' gems each'}</small></button>`).join('')||'<p class="mut">The owner has not stocked any targets yet.</p>';
   el.onclick=e=>{const c=e.target.closest('.pc');if(!c)return;b=houseStock[+c.dataset.i];el.querySelectorAll('.pc').forEach(x=>x.classList.toggle('on',x===c));paint()};
  };
  const renderHouseStock=()=>{
@@ -317,7 +317,7 @@ async function up(){
   if(!list.length){el.innerHTML='<p class="mut">No house stock available yet.</p>';return}
   el.innerHTML=categoryOrder.map(category=>{
    const items=list.filter(x=>x.category===category);if(!items.length)return '';
-   return `<div style="border:1px solid var(--line);border-radius:12px;padding:12px"><div class="row" style="justify-content:space-between"><b>${category==='Gems'?'Gems':category+'s'}</b><span class="mut" style="font-size:11px">${items.reduce((n,x)=>n+Number(x.quantity||0),0).toLocaleString()} available</span></div><div style="display:grid;gap:7px;margin-top:9px">${items.map(p=>`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:7px"><span class="row" style="gap:8px;min-width:0"><img src="${esc(p.image_url||'/img/gem.png')}" width="28" height="28" style="object-fit:contain" alt=""><span>${esc(p.name)}</span></span><span class="mut" style="font-size:11px;text-align:right">${fmt(p.quantity)} stock · ${fmt(p.value)} gems each</span></div>`).join('')}</div></div>`;
+   return `<div style="border:1px solid var(--line);border-radius:12px;padding:12px"><div class="row" style="justify-content:space-between"><b>${category==='Gems'?'Gems':category+'s'}</b><span class="mut" style="font-size:11px">${category==='Gems'?shortGems(items.reduce((n,x)=>n+Number(x.quantity||0)*Number(x.value||0),0))+' gems available':items.reduce((n,x)=>n+Number(x.quantity||0),0).toLocaleString()+' available'}</span></div><div style="display:grid;gap:7px;margin-top:9px">${items.map(p=>`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:7px"><span class="row" style="gap:8px;min-width:0"><img src="${esc(p.image_url||'/img/gem.png')}" width="28" height="28" style="object-fit:contain" alt=""><span>${esc(p.name)}</span></span><span class="mut" style="font-size:11px;text-align:right">${category==='Gems'?shortGems(p.value)+' per win · '+shortGems(Number(p.value)*Number(p.quantity))+' total':fmt(p.quantity)+' stock · '+fmt(p.value)+' gems each}</span></div>`).join('')}</div></div>`;
   }).join('');
  };
  const loadHouseStock=async()=>{
