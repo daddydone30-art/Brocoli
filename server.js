@@ -109,7 +109,7 @@ async function api(req,res,url){
   const targetId=profileMatch[1],target=db.users[targetId];if(!target)return send(res,404,{error:'Player not found'});
   let rows=[],persistent=true;
   try{
-   rows=await supabase('game_history?select=id,game,result,score,replay,created_at&roblox_id=eq.'+encodeURIComponent(targetId)+'&order=created_at.desc&limit=60')||[];
+   rows=await supabase('game_history?select=id,game,result,score,replay,created_at&roblox_id=eq.'+encodeURIComponent(targetId)+'&order=created_at.desc&limit=500')||[];
   }catch(e){
    persistent=false;rows=gameRecords.filter(x=>String(x.robloxId)===targetId).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)).slice(0,60);
    console.warn('[profile] game_history unavailable; using live-process history:',e.message);
