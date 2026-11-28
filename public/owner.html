@@ -178,6 +178,14 @@ async function login(){
 let houseCatalogue=[];
 const houseOrder=['Gems','Gargantuan','Titanic','Huge'];
 const houseSort=list=>[...list].sort((a,b)=>houseOrder.indexOf(a.category)-houseOrder.indexOf(b.category)||Number(b.value)-Number(a.value)||a.name.localeCompare(b.name));
+let houseStockCache=[];
+function fillHouseItem(){
+ const value=$('#house-item').value;let name='Gems',category='Gems';
+ if(value.startsWith('pet:')){name=decodeURIComponent(value.slice(4));category=houseCatalogue.find(x=>x.name===name)?.type||''}
+ const current=houseStockCache.find(x=>x.name===name&&x.category===category);
+ $('#house-value').value=current?current.value:(category==='Gems'?10000:1000);
+ $('#house-quantity').value=current?current.quantity:0;
+}
 async function refreshHouseStock(){
  const [data,petsData]=await Promise.all([request('/api/admin/upgrader/house-stock'),request('/api/pets')]);
  houseCatalogue=petsData.pets||[];houseStockCache=houseSort(data.stock||[]);
