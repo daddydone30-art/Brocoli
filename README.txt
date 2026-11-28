@@ -10,10 +10,10 @@ Required environment variables:
 - DATA_FILE (optional): persistent database path. Default: ./data/rollflip.json
 
 USER REGISTRY:
-- users.js is the user database module.
-- Every successful registration is saved by Roblox user ID in data/rollflip.json.
-- The owner panel reads the saved users through GET /api/admin/users.
-- Keep the hosting platform's persistent storage enabled for ./data, otherwise users may be lost when the container is rebuilt.
+- Supabase public.users is the persistent account database; public.audit stores owner actions.
+- Every successful registration is upserted by Roblox ID.
+- The owner panel reads accounts through GET /api/admin/users.
+- The server does not use the local JSON users.js store; configure Supabase and run SUPABASE-SETUP.sql.
 
 Registration flow:
 1. Browser checks the Roblox bio with the Worker.
