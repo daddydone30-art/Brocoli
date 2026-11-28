@@ -643,7 +643,7 @@ const diceRoomPath=url.pathname.match(/^\/api\/dice\/rooms\/([A-F0-9]{8})(?:\/(j
     const row=saved?.[0]||{item_key:itemKey,item_name:name,category,value,quantity,image_url:imageUrl};
     audit('upgrader_house_stock','owner',itemKey,{name,category,value,quantity});
     return send(res,200,{item:{item_key:row.item_key,name:row.item_name,category:row.category,value:Number(row.value),quantity:Number(row.quantity),image_url:row.image_url,value_source:row.value_source||valueSource,updated_at:row.updated_at}});
-   }catch(e){console.error('[owner] House stock save failed:',e.message);return send(res,503,{error:'Could not save house stock. Run the latest SUPABASE-SETUP.sql.'})}
+   }catch(e){console.error('[owner] House stock save failed:',e.message);if(String(e?.message||e).includes('upgrader_house_stock_category_check')||String(e?.message||e).includes('23514'))return send(res,503,{error:'Supabase still has the old House Stock category restriction. Run UPGRADER-FIX.sql in the Supabase SQL Editor to enable Titanic and Gargantuan stock.'});return send(res,503,{error:'Could not save house stock. Check the latest Supabase migration and Railway logs.'})}
   }
   if(req.method==='GET'&&url.pathname==='/api/admin/upgrader/stock'){
    try{const rows=await supabase('upgrader_stock?select=item_key,label,quantity,updated_at&item_key=eq.upgrade-item&limit=1');return send(res,200,{stock:rows?.[0]||{item_key:'upgrade-item',label:'Upgrade Attempts',quantity:0}})}
