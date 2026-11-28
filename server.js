@@ -40,14 +40,21 @@ async function supabase(pathname,options={}){
  const response=await fetch(SUPABASE_URL+'/rest/v1/'+pathname,{...options,headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'application/json',Prefer:'return=minimal',...(options.headers||{})}});
  const raw=await response.text();if(!response.ok)throw new Error('Supabase HTTP '+response.status+': '+raw.slice(0,500));return raw?JSON.parse(raw):null;
 }
-function rowToUser(r){return {id:r.roblox_id,username:r.username,balance:Number(r.balance)||0,inventory:Array.isArray(r.inventory)?r.inventory:[],createdAt:r.created_at,lastLogin:r.last_login,banned:!!r.banned,muted:!!r.muted,banReason:r.ban_reason||'',muteReason:r.mute_reason||''}}
-async function persistUser(u){await supabase('users?on_conflict=roblox_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({roblox_id:String(u.id),username:u.username,balance:u.balance,inventory:u.inventory,banned:!!u.banned,muted:!!u.muted,ban_reason:u.banReason||'',mute_reason:u.muteReason||'',created_at:u.createdAt,last_login:u.lastLogin||null})})}
-async function initDatabase(){if(!SUPABASE_URL||!SUPABASE_KEY)throw new Error('Missing SUPABASE_URL or SUPABASE_SECRET_KEY environment variable');const rows=await supabase('users?select=roblox_id,username,balance,inventory,banned,muted,ban_reason,mute_reason,created_at,last_login');for(const r of rows||[]){const u=rowToUser(r);db.users[u.id]=u;}try{const logs=await supabase('audit?select=at,action,by,target,details&order=at.desc&limit=100');db.audit=logs||[]}catch(e){console.warn('[supabase] Audit table unavailable:',e.message)}console.log('[supabase] Loaded',Object.keys(db.users).length,'users')}
+function rowToUser(r){return {id:r.roblox_id,username:r.username,balance:Number(r.balance)||0,inventory:Array.isArray(r.inventory)?r.inventory:[],createdAt:r.created_at,lastLogin:r.last_login,banned:!!r.banned,muted:!!r.muted,banReason:r.ban_reason||'',muteReason:r.mute_reason||'',banUntil:r.ban_until||null,muteUntil:r.mute_until||null,kickUntil:r.kick_until||null,kickReason:r.kick_reason||''}}
+async function persistUser(u){await supabase('users?on_conflict=roblox_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({roblox_id:String(u.id),username:u.username,balance:u.balance,inventory:u.inventory,banned:!!u.banned,muted:!!u.muted,ban_reason:u.banReason||'',mute_reason:u.muteReason||'',ban_until:u.banUntil||null,mute_until:u.muteUntil||null,kick_until:u.kickUntil||null,kick_reason:u.kickReason||'',created_at:u.createdAt,last_login:u.lastLogin||null})})}
+async function initDatabase(){if(!SUPABASE_URL||!SUPABASE_KEY)throw new Error('Missing SUPABASE_URL or SUPABASE_SECRET_KEY environment variable');const rows=await supabase('users?select=roblox_id,username,balance,inventory,banned,muted,ban_reason,mute_reason,ban_until,mute_until,kick_until,kick_reason,created_at,last_login');for(const r of rows||[]){const u=rowToUser(r);db.users[u.id]=u;}try{const logs=await supabase('audit?select=at,action,by,target,details&order=at.desc&limit=100');db.audit=logs||[]}catch(e){console.warn('[supabase] Audit table unavailable:',e.message)}console.log('[supabase] Loaded',Object.keys(db.users).length,'users')}
 function send(res,status,data,headers={}){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store',...headers});res.end(JSON.stringify(data))}
 function body(req){return new Promise((resolve,reject)=>{let raw='';req.on('data',c=>{raw+=c;if(raw.length>1e6)reject(new Error('Body too large'))});req.on('end',()=>{try{resolve(raw?JSON.parse(raw):{})}catch{reject(new Error('Invalid JSON'))}});req.on('error',reject)})}
 function bearer(req){return (req.headers.authorization||'').replace(/^Bearer\s+/i,'')}
 function audit(action,by,target,details={}){const entry={at:new Date().toISOString(),action,by,target,details};db.audit.unshift(entry);db.audit=db.audit.slice(0,500);supabase('audit',{method:'POST',body:JSON.stringify(entry)}).catch(e=>console.error('[supabase] Audit write failed:',e.message))}
-function userFor(req){const id=sessions.get(bearer(req));return id&&db.users[id]}
+function refreshUserRestrictions(u){
+ const now=Date.now();let dirty=false;
+ if(u.banned&&u.banUntil&&Number.isFinite(Date.parse(u.banUntil))&&Date.parse(u.banUntil)<=now){u.banned=false;u.banUntil=null;u.banReason='';dirty=true}
+ if(u.muted&&u.muteUntil&&Number.isFinite(Date.parse(u.muteUntil))&&Date.parse(u.muteUntil)<=now){u.muted=false;u.muteUntil=null;u.muteReason='';dirty=true}
+ if(u.kickUntil&&Number.isFinite(Date.parse(u.kickUntil))&&Date.parse(u.kickUntil)<=now){u.kickUntil=null;u.kickReason='';dirty=true}
+ if(dirty)persistUser(u).catch(e=>console.warn('[moderation] Could not persist expired restriction:',e.message));
+}
+function userFor(req){const id=sessions.get(bearer(req)),u=id&&db.users[id];if(!u)return null;refreshUserRestrictions(u);if(u.banned)return null;if(u.kickUntil&&Date.parse(u.kickUntil)>Date.now())return null;return u}
 function syncRpcPayload(payload){
  const updates=[...(payload?.user?[payload.user]:[]),...(Array.isArray(payload?.user_updates)?payload.user_updates:[])];
  for(const row of updates){
@@ -67,9 +74,26 @@ function inventoryItemValue(item){
  return Number.isFinite(n)&&n>0?n:0;
 }
 function adminFor(req){return adminSessions.has(bearer(req))}
-let petCatalogCache={at:0,pets:null};
+let petCatalogCache={at:0,pets:null,rapFetchedAt:null};
+let petRapCache={at:0,values:new Map(),fetchedAt:null};
+async function loadPs99Rap(){
+ if(petRapCache.values.size&&Date.now()-petRapCache.at<4*60*60*1000)return petRapCache;
+ const response=await fetch('https://ps99.biggamesapi.io/api/rap',{headers:{Accept:'application/json'},signal:AbortSignal.timeout(20000)});
+ if(!response.ok)throw new Error('BIG Games RAP endpoint returned HTTP '+response.status);
+ const payload=await response.json();if(payload.status&&payload.status!=='ok')throw new Error(payload.error?.message||'BIG Games RAP data is unavailable');
+ const values=new Map();
+ for(const row of Array.isArray(payload.data)?payload.data:[]){
+  if(String(row.category||'').toLowerCase()!=='pet')continue;
+  const name=String(row.configData?.id||row.configData?.name||'').trim(),pt=Number(row.configData?.pt||0),sh=!!row.configData?.sh,value=Number(row.value);
+  if(name&&pt===0&&!sh&&Number.isFinite(value)&&value>0)values.set(name.toLowerCase(),value);
+ }
+ petRapCache={at:Date.now(),values,fetchedAt:new Date().toISOString()};
+ console.log('[pets] Loaded',values.size,'normal-variant RAP prices from BIG Games');
+ return petRapCache;
+}
 async function loadPs99Pets(){
  if(petCatalogCache.pets&&Date.now()-petCatalogCache.at<15*60*1000)return petCatalogCache.pets;
+ let rap={values:new Map(),fetchedAt:null};try{rap=await loadPs99Rap()}catch(e){console.warn('[pets] Official RAP prices unavailable:',e.message)}
  const response=await fetch('https://ps99.biggamesapi.io/api/collection/Pets',{headers:{Accept:'application/json'},signal:AbortSignal.timeout(20000)});
  if(!response.ok)throw new Error('PS99 pet database returned HTTP '+response.status);
  const payload=await response.json(),all=Array.isArray(payload.data)?payload.data:[];
@@ -88,9 +112,12 @@ async function loadPs99Pets(){
  const result=pets.map(p=>({
   name:p.name,
   type:/^(Huge|Titanic|Gargantuan)$/i.test(p.type)?p.type:(p.name.match(/^(Huge|Titanic|Gargantuan)/i)||['Pet'])[0],
-  imageUrl:p.direct||(p.asset?'https://ps99.biggamesapi.io/image/'+p.asset:null)
+  imageUrl:p.direct||(p.asset?'https://ps99.biggamesapi.io/image/'+p.asset:null),
+  rapValue:rap.values.get(p.name.toLowerCase())||null,
+  rapSource:rap.values.has(p.name.toLowerCase())?'BIG Games RAP':'No RAP recorded',
+  rapFetchedAt:rap.fetchedAt
  }));
- petCatalogCache={at:Date.now(),pets:result};
+ petCatalogCache={at:Date.now(),pets:result,rapFetchedAt:rap.fetchedAt};
  console.log('[pets] Loaded',result.length,'Huge/Titanic/Gargantuan pets');
  return result;
 }
@@ -398,7 +425,10 @@ const diceRoomPath=url.pathname.match(/^\/api\/dice\/rooms\/([A-F0-9]{8})(?:\/(j
   if(!vr||!vr.verified)return send(res,403,{error:vr?.filtered?'Roblox filtered the verification text in your About section. Use the short code and make sure it appears exactly as shown.':(vr?.error||'Roblox bio verification failed. Make sure the exact short code is visible in your About section, then try again.')});
   // Never allow a valid code on one Roblox profile to register under another username.
   if(String(vr.userId||'')!==userId||String(vr.username||'').toLowerCase()!==username.toLowerCase())return send(res,403,{error:'The Roblox username and user ID do not match. Please restart verification with your current Roblox username.'});
-  let u=db.users[userId];if(!u)u=db.users[userId]={id:userId,username,balance:0,inventory:[],createdAt:new Date().toISOString(),banned:false,muted:false,banReason:'',muteReason:''};
+  let u=db.users[userId];if(!u)u=db.users[userId]={id:userId,username,balance:0,inventory:[],createdAt:new Date().toISOString(),banned:false,muted:false,banReason:'',muteReason:'',banUntil:null,muteUntil:null,kickUntil:null,kickReason:''};
+  refreshUserRestrictions(u);
+  if(u.banned)return send(res,403,{banned:true,banReason:u.banReason,banUntil:u.banUntil,error:'This account is banned'});
+  if(u.kickUntil&&Date.parse(u.kickUntil)>Date.now())return send(res,403,{kicked:true,kickUntil:u.kickUntil,error:'This account is temporarily kicked until '+new Date(u.kickUntil).toLocaleString()});
   u.username=username;u.lastLogin=new Date().toISOString();try{await persistUser(u)}catch(e){console.error('[supabase] User save failed:',e.message);return send(res,503,{error:'Could not save your account. Please try again.'})}console.log('[register] user saved', {userId,elapsedMs:Date.now()-startedAt});if(u.banned)return send(res,403,{banned:true,banReason:u.banReason,error:'This account is banned'});
   const token=crypto.randomBytes(32).toString('hex');sessions.set(token,userId);return send(res,200,{token,balance:u.balance,inventory:u.inventory});
  }
@@ -592,10 +622,30 @@ const diceRoomPath=url.pathname.match(/^\/api\/dice\/rooms\/([A-F0-9]{8})(?:\/(j
   const m=url.pathname.match(/^\/api\/admin\/users\/([0-9]+)$/);if(m&&req.method==='PATCH'){
    const u=db.users[m[1]];if(!u)return send(res,404,{error:'User not found'});const b=await body(req),changes={};
    if(b.balance!==undefined){const n=Number(b.balance);if(!Number.isFinite(n)||n<0||n>1e12)return send(res,400,{error:'Invalid balance'});u.balance=n;changes.balance=n}
-   if(b.inventory!==undefined){if(!Array.isArray(b.inventory)||b.inventory.length>500)return send(res,400,{error:'Inventory must be an array (max 500 items)'});for(const item of b.inventory){if(!item||typeof item.name!=='string'||item.name.length>80)return send(res,400,{error:'Each inventory item needs a name'});item.id=String(item.id||crypto.randomUUID());item.val=Math.max(0,Number(item.val)||0)}u.inventory=b.inventory;changes.inventoryCount=u.inventory.length}
+   if(b.inventory!==undefined){
+    if(!Array.isArray(b.inventory)||b.inventory.length>500)return send(res,400,{error:'Inventory must be an array (max 500 items)'});
+    const checked=[];
+    for(const item of b.inventory){
+     if(!item||typeof item.name!=='string'||!item.name.trim()||item.name.length>120)return send(res,400,{error:'Each inventory item needs a valid name'});
+     const value=Number(item.val??item.value??0);if(!Number.isFinite(value)||value<0||value>1e12)return send(res,400,{error:'Each pet needs a valid non-negative gem value'});
+     checked.push({...item,id:String(item.id||crypto.randomUUID()),name:item.name.trim(),val:value});
+    }
+    u.inventory=checked;changes.inventoryCount=u.inventory.length;
+   }
    for(const key of ['banned','muted'])if(b[key]!==undefined){u[key]=!!b[key];changes[key]=u[key]}
-   for(const key of ['banReason','muteReason'])if(b[key]!==undefined)u[key]=String(b[key]).slice(0,300);
-   try{await persistUser(u)}catch(e){console.error('[supabase] Admin update failed:',e.message);return send(res,503,{error:'Could not save user changes'})}audit('user_update','owner',u.id,changes);return send(res,200,{user:u});
+   for(const key of ['banReason','muteReason','kickReason'])if(b[key]!==undefined){u[key]=String(b[key]).slice(0,300);changes[key]=u[key]}
+   for(const [input,field] of [['banUntil','banUntil'],['muteUntil','muteUntil'],['kickUntil','kickUntil']]){
+    if(b[input]!==undefined){
+     const raw=b[input],value=raw===null||raw===''?null:String(raw),time=value?Date.parse(value):NaN;
+     if(value&&(!Number.isFinite(time)||time<=Date.now()))return send(res,400,{error:input+' must be a future ISO date or null'});
+     u[field]=value;changes[input]=value;
+    }
+   }
+   if(b.banned===false){u.banUntil=null;u.banReason='';changes.banUntil=null}
+   if(b.muted===false){u.muteUntil=null;u.muteReason='';changes.muteUntil=null}
+   if(b.kickUntil!==undefined&&u.kickUntil){for(const [token,id] of sessions)if(String(id)===String(u.id))sessions.delete(token)}
+   try{await persistUser(u)}catch(e){console.error('[supabase] Admin update failed:',e.message);return send(res,503,{error:'Could not save user changes'})}
+   audit('user_update','owner',u.id,changes);return send(res,200,{user:u});
   }
  }
  return send(res,404,{error:'API route not found'});
