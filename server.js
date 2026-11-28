@@ -37,16 +37,11 @@ async function loadPs99Pets(){
  })
   .filter(x=>x.name&&/huge|titanic|gargantuan/i.test(x.type+' '+x.name))
   .filter(x=>/^(Huge|Titanic|Gargantuan)$/i.test(x.type)||/^(Huge|Titanic|Gargantuan)\s/i.test(x.name));
- const ids=[...new Set(pets.map(x=>x.asset).filter(Boolean))],images={};
- for(let i=0;i<ids.length;i+=100){
-  const batch=ids.slice(i,i+100);
-  try{
-   const u='https://thumbnails.roblox.com/v1/assets?assetIds='+batch.join(',')+'&size=150x150&format=Png&isCircular=false';
-   const tr=await fetch(u,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(15000)});
-   if(tr.ok){const td=await tr.json();for(const item of td.data||[])if(item.targetId&&item.imageUrl)images[String(item.targetId)]=item.imageUrl}
-  }catch(e){console.warn('[pets] Thumbnail batch failed:',e.message)}
- }
- const result=pets.map(p=>({name:p.name,type:/^(Huge|Titanic|Gargantuan)$/i.test(p.type)?p.type:(p.name.match(/^(Huge|Titanic|Gargantuan)/i)||['Pet'])[0],imageUrl:p.direct|| (p.asset?(images[p.asset]||('https://www.roblox.com/asset-thumbnail/image?assetId='+p.asset+'&width=150&height=150&format=png')):null)}));
+ const result=pets.map(p=>({
+  name:p.name,
+  type:/^(Huge|Titanic|Gargantuan)$/i.test(p.type)?p.type:(p.name.match(/^(Huge|Titanic|Gargantuan)/i)||['Pet'])[0],
+  imageUrl:p.direct||(p.asset?'https://ps99.biggamesapi.io/image/'+p.asset:null)
+ }));
  petCatalogCache={at:Date.now(),pets:result};
  console.log('[pets] Loaded',result.length,'Huge/Titanic/Gargantuan pets');
  return result;
