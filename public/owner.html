@@ -265,7 +265,7 @@ async function refreshHouseStock(){
  if(current&&[...select.options].some(o=>o.value===current))select.value=current;else select.value='__gems__';
  const rows=houseStockCache;
  $('#house-stock-body').innerHTML=rows.map(x=>'<tr><td>'+escapeHtml(x.category)+'</td><td>'+escapeHtml(x.name)+'</td><td>'+shortGems(x.value)+' gems</td><td>'+escapeHtml(x.value_source||'Manual')+'</td><td>'+(x.category==='Gems'?shortGems(Number(x.value)*Number(x.quantity))+' gems':Number(x.quantity).toLocaleString())+'</td><td>'+new Date(x.updated_at).toLocaleString()+'</td></tr>').join('')||'<tr><td colspan="6" class="empty">No targets stocked yet. Add Gems or choose a pet above.</td></tr>';
- $('#house-stock-summary').innerHTML=houseOrder.map(cat=>{const items=rows.filter(x=>x.category===cat);return '<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #ffffff12"><span>'+cat+'</span><b>'+(cat==='Gems'?shortGems(items.reduce((n,x)=>n+Number(x.value||0)*Number(x.quantity||0),0))+' gems':items.reduce((n,x)=>n+Number(x.quantity||0),0).toLocaleString()+' copies')</b></div>'}).join('');
+  $('#house-stock-summary').innerHTML=houseOrder.map(cat=>{const items=rows.filter(x=>x.category===cat);const total=cat==='Gems'?shortGems(items.reduce((n,x)=>n+Number(x.value||0)*Number(x.quantity||0),0))+' gems':items.reduce((n,x)=>n+Number(x.quantity||0),0).toLocaleString()+' copies';return '<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #ffffff12"><span>'+cat+'</span><b>'+total+'</b></div>'}).join('');
  $('#metric-stock').textContent=rows.length.toLocaleString();
  fillHouseItem();
 }
