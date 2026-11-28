@@ -306,9 +306,9 @@ begin
     raise exception using errcode = '22023', message = 'Invalid Upgrader roll';
   end if;
 
-  select tax_percent, owner_roblox_id
+  select settings.tax_percent, settings.owner_roblox_id
     into v_tax_percent, v_owner_id
-    from public.upgrader_tax_settings where id = 1;
+    from public.upgrader_tax_settings as settings where settings.id = 1;
   if not found then v_tax_percent := 0; v_owner_id := '12068706175'; end if;
   if v_tax_percent < 0 or v_tax_percent > 50 then
     raise exception using errcode = '22023', message = 'Invalid Upgrader tax setting';
@@ -685,7 +685,7 @@ begin
  else raise exception using errcode='22023',message='Unsupported PVP game';end if;
  if not exists(select 1 from jsonb_array_elements(v_players) p where p->>'robloxId'=p_winner_id) then raise exception using errcode='22023',message='Winner is not a player in this room';end if;
  if p_players is not null and jsonb_array_length(p_players)=jsonb_array_length(v_players) then v_players:=p_players;end if;
- select tax_percent,owner_roblox_id into v_tax_percent,v_owner_id from public.upgrader_tax_settings where id=1;
+ select settings.tax_percent,settings.owner_roblox_id into v_tax_percent,v_owner_id from public.upgrader_tax_settings as settings where settings.id=1;
  if not found then v_tax_percent:=0;v_owner_id:='12068706175';end if;
  if p_winner_id=v_owner_id then v_tax_percent:=0;end if;
  if v_tax_percent<0 or v_tax_percent>50 then raise exception using errcode='22023',message='Invalid tax setting';end if;
