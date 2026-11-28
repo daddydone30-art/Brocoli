@@ -274,7 +274,7 @@ async function up(){
  </section>
  <section class="panel" id="house-stock-panel"><div class="row" style="justify-content:space-between"><div><h3>House stock</h3><p class="mut" style="font-size:12px">Live owner stock · Gems first, then Gargantuans, Titanics and Huges by value.</p></div><button class="chip" id="hs-refresh">Refresh</button></div><div id="house-stock-list" style="display:grid;gap:9px;margin-top:14px"></div></section>
  ${histHtml()}`;
- const ownedPets=S.inv.map(p=>{const meta=pets.find(x=>x.name===p.name)||{};const n=Number(p.val??p.value);return {...meta,...p,value:Number.isFinite(n)&&n>0?n:1,imageUrl:p.imageUrl||meta.imageUrl||null}});
+ const ownedPets=S.inv.map(p=>{const meta=pets.find(x=>x.name===p.name)||{};const n=Number(p.val??p.value);return {...meta,...p,value:Number.isSafeInteger(n)&&n>0?n:0,imageUrl:p.imageUrl||meta.imageUrl||null}});
  const chanceInfo=()=>{
   if(startKind==='pet'&&!a)return {valid:false,reason:'Choose a pet from your inventory.'};
   const startValue=startKind==='gems'?parseGemAmount(startGemsText):(Number(a?.value)||0),startName=startKind==='gems'?'Gems':a?.name||'Pet';
