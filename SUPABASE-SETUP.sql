@@ -134,6 +134,10 @@ alter table public.upgrader_house_stock add column if not exists value_source te
 alter table public.upgrader_house_stock enable row level security;
 grant select, insert, update, delete on public.upgrader_house_stock to service_role;
 
+-- Remove the legacy five-argument RPC before changing its OUT/return columns.
+-- PostgreSQL cannot change a function's return type with CREATE OR REPLACE.
+drop function if exists public.rollflip_upgrader_roll(text, text, text, numeric, text);
+
 -- The server calculates odds from the starting and target gem values, then this
 -- RPC rolls on the database and atomically consumes the start item / awards the target.
 create or replace function public.rollflip_upgrader_roll(
