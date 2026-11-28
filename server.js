@@ -567,16 +567,16 @@ const diceRoomPath=url.pathname.match(/^\/api\/dice\/rooms\/([A-F0-9]{8})(?:\/(j
   }
   if(req.method==='GET'&&url.pathname==='/api/admin/upgrader/house-stock'){
    try{
-    const rows=await supabase('upgrader_house_stock?select=item_key,item_name,category,value,quantity,image_url,updated_at&order=updated_at.desc');
+    const rows=await supabase('upgrader_house_stock?select=item_key,item_name,category,value,quantity,image_url,value_source,updated_at&order=updated_at.desc');
     const order={Gems:0,Gargantuan:1,Titanic:2,Huge:3};
     rows.sort((a,b)=>(order[a.category]??9)-(order[b.category]??9)||Number(b.value)-Number(a.value)||a.item_name.localeCompare(b.item_name));
-    return send(res,200,{stock:rows.map(x=>({item_key:x.item_key,name:x.item_name,category:x.category,value:Number(x.value),quantity:Number(x.quantity),image_url:x.image_url,updated_at:x.updated_at}))});
+    return send(res,200,{stock:rows.map(x=>({item_key:x.item_key,name:x.item_name,category:x.category,value:Number(x.value),quantity:Number(x.quantity),image_url:x.image_url,value_source:x.value_source||'Manual',updated_at:x.updated_at}))});
    }catch(e){console.error('[owner] House stock read failed:',e.message);return send(res,503,{error:'House stock table is missing. Run the latest SUPABASE-SETUP.sql.'})}
   }
   if(req.method==='POST'&&url.pathname==='/api/admin/upgrader/house-stock'){
    const b=await body(req),name=String(b.name||'').trim(),category=String(b.category||''),value=Number(b.value),quantity=Number(b.quantity);
    if(!name||name.length>120||!['Gems','Gargantuan','Titanic','Huge'].includes(category)||!Number.isSafeInteger(value)||value<1||value>1e12||!Number.isSafeInteger(quantity)||quantity<0||quantity>1e9)return send(res,400,{error:'Invalid target name, category, value or quantity'});
-   let imageUrl='';
+   let imageUrl='',valueSource='Manual';
    if(category==='Gems'){
     if(name!=='Gems')return send(res,400,{error:'The Gems stock entry must be named Gems'});
     imageUrl='/img/gem.png';
@@ -585,13 +585,19 @@ const diceRoomPath=url.pathname.match(/^\/api\/dice\/rooms\/([A-F0-9]{8})(?:\/(j
     const pet=catalog.find(x=>x.name===name&&x.type===category);
     if(!pet)return send(res,400,{error:'Choose a valid '+category+' from the PS99 catalogue'});
     imageUrl=String(pet.imageUrl||'');
+    if(String(b.valueSource||'')==='BIG Games RAP'){
+     const rap=Number(pet.rapValue);
+     if(!Number.isSafeInteger(rap)||rap<1)return send(res,409,{error:'This pet has no recorded normal-variant RAP. Enter a manual gem value instead.'});
+     if(value!==rap)return send(res,409,{error:'The selected RAP value changed. Refresh the pet catalogue and save again.'});
+     valueSource='BIG Games RAP';
+    }
    }
    const itemKey=crypto.createHash('sha256').update(category+':'+name.toLowerCase()).digest('hex').slice(0,32);
    try{
-    const saved=await supabase('upgrader_house_stock?on_conflict=item_key',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=representation'},body:JSON.stringify({item_key:itemKey,item_name:name,category,value,quantity,image_url:imageUrl,updated_by:String(sessions.get(bearer(req))||'owner'),updated_at:new Date().toISOString()})});
+    const saved=await supabase('upgrader_house_stock?on_conflict=item_key',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=representation'},body:JSON.stringify({item_key:itemKey,item_name:name,category,value,quantity,image_url:imageUrl,value_source:valueSource,updated_by:String(sessions.get(bearer(req))||'owner'),updated_at:new Date().toISOString()})});
     const row=saved?.[0]||{item_key:itemKey,item_name:name,category,value,quantity,image_url:imageUrl};
     audit('upgrader_house_stock','owner',itemKey,{name,category,value,quantity});
-    return send(res,200,{item:{item_key:row.item_key,name:row.item_name,category:row.category,value:Number(row.value),quantity:Number(row.quantity),image_url:row.image_url,updated_at:row.updated_at}});
+    return send(res,200,{item:{item_key:row.item_key,name:row.item_name,category:row.category,value:Number(row.value),quantity:Number(row.quantity),image_url:row.image_url,value_source:row.value_source||valueSource,updated_at:row.updated_at}});
    }catch(e){console.error('[owner] House stock save failed:',e.message);return send(res,503,{error:'Could not save house stock. Run the latest SUPABASE-SETUP.sql.'})}
   }
   if(req.method==='GET'&&url.pathname==='/api/admin/upgrader/stock'){
@@ -618,7 +624,7 @@ const diceRoomPath=url.pathname.match(/^\/api\/dice\/rooms\/([A-F0-9]{8})(?:\/(j
     return send(res,200,{cleared:count});
    }catch(e){console.error('[owner] Inventory clear failed:',e.message);return send(res,503,{error:'Could not clear all inventories'})}
   }
-  if(req.method==='GET'&&url.pathname==='/api/admin/users'){if(!dbReady)return send(res,503,{error:'Database is not ready yet'});return send(res,200,{users:Object.values(db.users).map(u=>({...u})),audit:db.audit.slice(0,100)})}
+  if(req.method==='GET'&&url.pathname==='/api/admin/users'){if(!dbReady)return send(res,503,{error:'Database is not ready yet'});for(const u of Object.values(db.users))refreshUserRestrictions(u);return send(res,200,{users:Object.values(db.users).map(u=>({...u})),audit:db.audit.slice(0,100)})}
   const m=url.pathname.match(/^\/api\/admin\/users\/([0-9]+)$/);if(m&&req.method==='PATCH'){
    const u=db.users[m[1]];if(!u)return send(res,404,{error:'User not found'});const b=await body(req),changes={};
    if(b.balance!==undefined){const n=Number(b.balance);if(!Number.isFinite(n)||n<0||n>1e12)return send(res,400,{error:'Invalid balance'});u.balance=n;changes.balance=n}
