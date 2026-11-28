@@ -756,7 +756,8 @@ begin
   if p_start_item_id is null or p_start_item_id='' then raise exception using errcode='22023',message='Choose a pet from your inventory';end if;
   select e.item into v_start_item from jsonb_array_elements(v_inventory) e(item) where e.item->>'id'=p_start_item_id limit 1;
   if v_start_item is null then raise exception using errcode='P0002',message='Starting pet is no longer in your inventory';end if;
-  v_start_value:=coalesce(nullif(v_start_item->>'val','')::numeric,nullif(v_start_item->>'value','')::numeric,1);
+  v_start_value:=coalesce(nullif(v_start_item->>'val','')::numeric,nullif(v_start_item->>'value','')::numeric,0);
+  if v_start_value<1 or v_start_value<>trunc(v_start_value) then raise exception using errcode='22023',message='This pet has no verified gem value; set its RAP or a manual value before upgrading';end if;
   select coalesce(jsonb_agg(e.item),'[]'::jsonb) into v_inventory from jsonb_array_elements(v_inventory) e(item) where e.item->>'id'<>p_start_item_id;
  end if;
  select * into v_stock from public.upgrader_house_stock where item_key=p_target_key for update;
