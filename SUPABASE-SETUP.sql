@@ -11,6 +11,10 @@ create table if not exists public.users (
   muted boolean not null default false,
   ban_reason text not null default '',
   mute_reason text not null default '',
+  ban_until timestamptz,
+  mute_until timestamptz,
+  kick_until timestamptz,
+  kick_reason text not null default '',
   created_at timestamptz not null default now(),
   last_login timestamptz
 );
@@ -24,6 +28,10 @@ alter table public.users
   add column if not exists muted boolean not null default false,
   add column if not exists ban_reason text not null default '',
   add column if not exists mute_reason text not null default '',
+  add column if not exists ban_until timestamptz,
+  add column if not exists mute_until timestamptz,
+  add column if not exists kick_until timestamptz,
+  add column if not exists kick_reason text not null default '',
   add column if not exists created_at timestamptz not null default now(),
   add column if not exists last_login timestamptz;
 
@@ -118,9 +126,11 @@ create table if not exists public.upgrader_house_stock (
   value numeric not null check (value > 0),
   quantity bigint not null default 0 check (quantity >= 0),
   image_url text not null default '',
+  value_source text not null default 'Manual',
   updated_by text not null default 'owner',
   updated_at timestamptz not null default now()
 );
+alter table public.upgrader_house_stock add column if not exists value_source text not null default 'Manual';
 alter table public.upgrader_house_stock enable row level security;
 grant select, insert, update, delete on public.upgrader_house_stock to service_role;
 
