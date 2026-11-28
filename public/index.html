@@ -261,6 +261,10 @@ async function up(){
   $('#dp').textContent=info.valid?pct.toFixed(1)+'%':'--';
   $('#dm').textContent=info.valid?info.ratio.toFixed(2)+'x':'WIN CHANCE';
   $('#us').textContent=info.valid?('Upgrade '+a.name+' → '+b.name+' · '+fmt(info.startValue)+' to '+fmt(info.targetValue)+' gems'):info.reason;
+  if(info.valid){
+   const tax=(!isOwner?Math.floor(info.targetValue*taxPercent/100):0),net=info.targetValue-tax;
+   $('#stk').textContent=tax>0?('On win: '+fmt(tax)+' gems tax to owner · '+fmt(net)+' gems net prize value.'):('On win: '+fmt(net)+' gems prize value · '+taxPercent.toFixed(2)+'% tax'+(isOwner?' (owner account exempt)':''));
+  }else $('#stk').textContent='A failed attempt consumes the selected starting item. Tax only applies to successful wins.';
   $('#ub').disabled=!info.valid||lock;
  };
  const renderStart=()=>{
