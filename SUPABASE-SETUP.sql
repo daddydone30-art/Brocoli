@@ -750,6 +750,7 @@ declare
  v_user public.users%rowtype;v_owner public.users%rowtype;v_stock public.upgrader_house_stock%rowtype;v_inventory jsonb;v_balance numeric;
  v_start_item jsonb;v_start_value numeric;v_target_value numeric;v_tax_percent numeric:=0;v_owner_id text:='12068706175';v_tax_amount numeric:=0;v_net_value numeric:=0;
  v_owner_balance numeric:=null;v_expected_chance numeric;v_won boolean;
+ v_loss_item_key text;v_loss_name text;v_loss_category text;v_loss_image text;
 begin
  if p_player_id is null or p_start_kind not in ('pet','gems') or p_target_key is null or p_target_key='' or p_reward_id is null or p_reward_id=''
   or p_chance is null or p_chance<=0 or p_chance>66 then raise exception using errcode='22023',message='Invalid Upgrader roll';end if;
@@ -801,16 +802,54 @@ begin
   insert into public.upgrader_tax_events(roll_id,player_roblox_id,player_username,owner_roblox_id,target_name,target_category,gross_value,tax_percent,tax_amount,net_value)
    values(p_reward_id,p_player_id,v_user.username,v_owner_id,v_stock.item_name,v_stock.category,v_target_value,case when p_player_id=v_owner_id then 0 else v_tax_percent end,v_tax_amount,v_net_value);
   if v_stock.category='Gems' then
-   update public.upgrader_house_stock set value=greatest(value-v_target_value,0),quantity=case when value-v_target_value>0 then 1 else 0 end,updated_at=now() where item_key=p_target_key returning quantity into remaining_stock;
+   update public.upgrader_house_stock set value=greatest(value-v_target_value,0),quantity=case when value-v_target_value>0 then 1 else 0 end,updated_at=now() where item_key=p_target_key;
   else
-   update public.upgrader_house_stock set quantity=quantity-1,updated_at=now() where item_key=p_target_key returning quantity into remaining_stock;
+   update public.upgrader_house_stock set quantity=quantity-1,updated_at=now() where item_key=p_target_key;
   end if;
- else remaining_stock:=v_stock.quantity;if p_player_id=v_owner_id then v_owner_balance:=v_balance;end if;end if;
+ end if;
+
+ -- The starting stake is spent on every attempt, so return it to shared stock atomically.
+ if p_start_kind='gems' then
+  select item_key into v_loss_item_key from public.upgrader_house_stock
+   where category='Gems' and lower(item_name)='gems' order by updated_at desc limit 1 for update;
+  if v_loss_item_key is null then
+   insert into public.upgrader_house_stock(item_key,item_name,category,value,quantity,image_url,value_source,updated_by,updated_at)
+    values(md5('Gems:gems'),'Gems','Gems',p_start_gems,1,'/img/gem.png','Player loss','system',now())
+   on conflict(item_key) do update set value=public.upgrader_house_stock.value+excluded.value,quantity=1,updated_at=now();
+  else
+   update public.upgrader_house_stock set value=value+p_start_gems,quantity=1,updated_at=now() where item_key=v_loss_item_key;
+  end if;
+ else
+  v_loss_name:=trim(coalesce(v_start_item->>'name',''));
+  v_loss_category:=case
+   when lower(coalesce(v_start_item->>'type','')) like '%gargantuan%' or v_loss_name ilike 'Gargantuan %' then 'Gargantuan'
+   when lower(coalesce(v_start_item->>'type','')) like '%titanic%' or v_loss_name ilike 'Titanic %' then 'Titanic'
+   when lower(coalesce(v_start_item->>'type','')) like '%huge%' or v_loss_name ilike 'Huge %' then 'Huge'
+   else null end;
+  if v_loss_name='' or v_loss_category is null then
+   raise exception using errcode='22023',message='The starting pet is missing its PS99 Huge, Titanic or Gargantuan category. Refresh its inventory and retry.';
+  end if;
+  v_loss_image:=coalesce(nullif(v_start_item->>'imageUrl',''),nullif(v_start_item->>'image',''),'');
+  select item_key into v_loss_item_key from public.upgrader_house_stock
+   where category=v_loss_category and lower(item_name)=lower(v_loss_name) order by updated_at desc limit 1 for update;
+  if v_loss_item_key is null then
+   insert into public.upgrader_house_stock(item_key,item_name,category,value,quantity,image_url,value_source,updated_by,updated_at)
+    values(md5(v_loss_category||':'||lower(v_loss_name)),v_loss_name,v_loss_category,v_start_value,1,v_loss_image,'Player loss','system',now())
+   on conflict(item_key) do update set quantity=public.upgrader_house_stock.quantity+1,updated_at=now();
+  else
+   update public.upgrader_house_stock set quantity=quantity+1,updated_at=now() where item_key=v_loss_item_key;
+  end if;
+ end if;
+ select quantity into remaining_stock from public.upgrader_house_stock where item_key=p_target_key;
  update public.users set inventory=v_inventory,balance=v_balance where roblox_id=p_player_id;
  if p_player_id=v_owner_id then v_owner_balance:=v_balance;end if;
  return query select v_won,remaining_stock,v_balance,v_inventory,case when p_player_id=v_owner_id then 0 else v_tax_percent end,v_tax_amount,v_net_value,v_owner_balance;
 end;
 $rollflip_upgrader_roll$;
+
+revoke all on function public.rollflip_upgrader_roll(text,text,text,numeric,text,numeric,text,numeric) from public,anon,authenticated;
+grant execute on function public.rollflip_upgrader_roll(text,text,text,numeric,text,numeric,text,numeric) to service_role;
+notify pgrst, 'reload schema';
 
 revoke all on function public.rollflip_debit_stake(text,text,numeric,text,numeric) from public,anon,authenticated;
 revoke all on function public.rollflip_refund_stake(text,jsonb) from public,anon,authenticated;
