@@ -263,7 +263,7 @@ const diceRoomPath=url.pathname.match(/^\/api\/dice\/rooms\/([A-F0-9]{8})(?:\/(j
  }
  if(req.method==='GET'&&url.pathname==='/api/upgrader/stock'){
   const u=userFor(req);if(!u)return send(res,401,{error:'Sign in to view upgrade stock'});
-  try{const rows=await supabase("upgrader_stock?select=item_key,label,quantity,updated_at&item_key=eq.upgrade-item&limit=1");return send(res,200,{stock:rows?.[0]||{item_key:'upgrade-item',label:'Upgrade Items',quantity:0}})}
+  try{const rows=await supabase("upgrader_stock?select=item_key,label,quantity,updated_at&item_key=eq.upgrade-item&limit=1");return send(res,200,{stock:rows?.[0]||{item_key:'upgrade-item',label:'Upgrade Attempts',quantity:0}})}
   catch(e){return send(res,503,{error:'Upgrade stock is not set up yet. Run the updated SUPABASE-SETUP.sql.'})}
  }
  if(req.method==='POST'&&url.pathname==='/api/upgrader/stock/use'){
@@ -392,7 +392,7 @@ const diceRoomPath=url.pathname.match(/^\/api\/dice\/rooms\/([A-F0-9]{8})(?:\/(j
  if(url.pathname.startsWith('/api/admin/')){
   if(!adminFor(req))return send(res,401,{error:'Owner login required'});
   if(req.method==='GET'&&url.pathname==='/api/admin/upgrader/stock'){
-   try{const rows=await supabase('upgrader_stock?select=item_key,label,quantity,updated_at&item_key=eq.upgrade-item&limit=1');return send(res,200,{stock:rows?.[0]||{item_key:'upgrade-item',label:'Upgrade Items',quantity:0}})}
+   try{const rows=await supabase('upgrader_stock?select=item_key,label,quantity,updated_at&item_key=eq.upgrade-item&limit=1');return send(res,200,{stock:rows?.[0]||{item_key:'upgrade-item',label:'Upgrade Attempts',quantity:0}})}
    catch(e){return send(res,503,{error:'Upgrade stock table is missing. Run SUPABASE-SETUP.sql.'})}
   }
   if(req.method==='POST'&&url.pathname==='/api/admin/upgrader/stock'){
@@ -401,9 +401,9 @@ const diceRoomPath=url.pathname.match(/^\/api\/dice\/rooms\/([A-F0-9]{8})(?:\/(j
    try{
     const rows=await supabase('upgrader_stock?select=quantity&item_key=eq.upgrade-item&limit=1');
     const current=Number(rows?.[0]?.quantity)||0,total=current+amount;if(total>100000000)return send(res,400,{error:'Stock limit reached'});
-    const saved=await supabase('upgrader_stock?on_conflict=item_key',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=representation'},body:JSON.stringify({item_key:'upgrade-item',label:'Upgrade Items',quantity:total,updated_by:'owner',updated_at:new Date().toISOString()})});
+    const saved=await supabase('upgrader_stock?on_conflict=item_key',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=representation'},body:JSON.stringify({item_key:'upgrade-item',label:'Upgrade Attempts',quantity:total,updated_by:'owner',updated_at:new Date().toISOString()})});
     audit('upgrader_restock','owner','upgrade-item',{added:amount,total});
-    return send(res,200,{stock:saved?.[0]||{item_key:'upgrade-item',label:'Upgrade Items',quantity:total}});
+    return send(res,200,{stock:saved?.[0]||{item_key:'upgrade-item',label:'Upgrade Attempts',quantity:total}});
    }catch(e){console.error('[owner] Restock failed:',e.message);return send(res,503,{error:'Could not restock. Check the upgrader_stock table migration.'})}
   }
   if(req.method==='POST'&&url.pathname==='/api/admin/inventory/clear-all'){
