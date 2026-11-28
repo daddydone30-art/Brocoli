@@ -29,7 +29,12 @@ async function loadPs99Pets(){
  const response=await fetch('https://ps99.biggamesapi.io/api/collection/Pets',{headers:{Accept:'application/json'},signal:AbortSignal.timeout(20000)});
  if(!response.ok)throw new Error('PS99 pet database returned HTTP '+response.status);
  const payload=await response.json(),all=Array.isArray(payload.data)?payload.data:[];
- const pets=all.map(x=>({name:String(x.configName||x.configData?.name||''),type:String(x.category||''),asset:(x.configData?.thumbnail||'').match(/rbxassetid:\/\/(\d+)/)?.[1]||null}))
+ const pets=all.map(x=>{
+  const raw=String(x.configData?.thumbnail||x.configData?.icon||x.thumbnail||'');
+  const asset=raw.match(/(?:rbxassetid:\/\/|assetId=)(\d+)/i)?.[1]||null;
+  const direct=/^https?:\/\//i.test(raw)?raw:null;
+  return {name:String(x.configName||x.configData?.name||''),type:String(x.category||''),asset,direct};
+ })
   .filter(x=>x.name&&/huge|titanic|gargantuan/i.test(x.type+' '+x.name))
   .filter(x=>/^(Huge|Titanic|Gargantuan)$/i.test(x.type)||/^(Huge|Titanic|Gargantuan)\s/i.test(x.name));
  const ids=[...new Set(pets.map(x=>x.asset).filter(Boolean))],images={};
@@ -41,7 +46,7 @@ async function loadPs99Pets(){
    if(tr.ok){const td=await tr.json();for(const item of td.data||[])if(item.targetId&&item.imageUrl)images[String(item.targetId)]=item.imageUrl}
   }catch(e){console.warn('[pets] Thumbnail batch failed:',e.message)}
  }
- const result=pets.map(p=>({name:p.name,type:/^(Huge|Titanic|Gargantuan)$/i.test(p.type)?p.type:(p.name.match(/^(Huge|Titanic|Gargantuan)/i)||['Pet'])[0],imageUrl:p.asset?images[p.asset]||null:null}));
+ const result=pets.map(p=>({name:p.name,type:/^(Huge|Titanic|Gargantuan)$/i.test(p.type)?p.type:(p.name.match(/^(Huge|Titanic|Gargantuan)/i)||['Pet'])[0],imageUrl:p.direct|| (p.asset?(images[p.asset]||('https://www.roblox.com/asset-thumbnail/image?assetId='+p.asset+'&width=150&height=150&format=png')):null)}));
  petCatalogCache={at:Date.now(),pets:result};
  console.log('[pets] Loaded',result.length,'Huge/Titanic/Gargantuan pets');
  return result;
