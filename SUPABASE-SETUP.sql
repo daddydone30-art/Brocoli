@@ -73,7 +73,7 @@ alter table public.game_history enable row level security;
 -- Persistent multiplayer Dice rooms. Matchmaking and rolls are handled by
 -- the authenticated server; clients never write room rows directly.
 create table if not exists public.dice_rooms (
-  code text primary key check (code ~ '^[A-F0-9]{8}
+  code text primary key check (code ~ '^[A-F0-9]{8}$'),
   host_roblox_id text not null references public.users(roblox_id) on delete cascade,
   host_username text not null,
   mode integer not null check (mode in (2, 3)),
