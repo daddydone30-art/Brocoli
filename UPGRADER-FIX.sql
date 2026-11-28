@@ -1,3 +1,22 @@
+-- Upgrade older installations too: their original CHECK constraint may reject Titanic/Gargantuan.
+do $$
+declare
+ c record;
+begin
+ for c in
+  select conname
+  from pg_constraint
+  where conrelid='public.upgrader_house_stock'::regclass
+    and contype='c'
+    and pg_get_constraintdef(oid) ilike '%category%'
+ loop
+  execute format('alter table public.upgrader_house_stock drop constraint %I',c.conname);
+ end loop;
+end $$;
+alter table public.upgrader_house_stock
+ add constraint upgrader_house_stock_category_check
+ check (category in ('Gems','Gargantuan','Titanic','Huge'));
+
 -- Drop legacy signatures so PostgREST can resolve the new named 8-argument RPC.
 drop function if exists public.rollflip_upgrader_roll(text,text,text,numeric,text);
 drop function if exists public.rollflip_upgrader_roll(text,text,text,numeric,text,numeric,text);
