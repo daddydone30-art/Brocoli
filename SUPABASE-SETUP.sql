@@ -497,4 +497,294 @@ $rollflip_tip$;
 revoke all on function public.rollflip_tip_gems(text, text, numeric) from public, anon, authenticated;
 grant execute on function public.rollflip_tip_gems(text, text, numeric) to service_role;
 
+
+-- Escrowed play-money stakes for Coinflip and Color Dice rooms.
+alter table public.coinflip_rooms
+  add column if not exists stake jsonb not null default '{}'::jsonb,
+  add column if not exists settlement jsonb not null default '{}'::jsonb;
+alter table public.dice_rooms
+  add column if not exists stake jsonb not null default '{}'::jsonb,
+  add column if not exists settlement jsonb not null default '{}'::jsonb;
+
+create or replace function public.rollflip_debit_stake(
+  p_user_id text, p_kind text, p_amount numeric, p_item_id text, p_expected_value numeric
+) returns jsonb language plpgsql security definer set search_path=public
+as $rollflip_debit_stake$
+declare v_user public.users%rowtype;v_item jsonb;v_inventory jsonb;v_value numeric;v_balance numeric;v_stake jsonb;
+begin
+ select * into v_user from public.users where roblox_id=p_user_id for update;
+ if not found then raise exception using errcode='P0002',message='RollFlip account not found'; end if;
+ v_balance:=v_user.balance;v_inventory:=coalesce(v_user.inventory,'[]'::jsonb);
+ if p_kind='gems' then
+  if p_amount is null or p_amount<>trunc(p_amount) or p_amount<1 or p_amount>1000000000 then raise exception using errcode='22023',message='Enter a whole gem stake from 1 to 1,000,000,000'; end if;
+  if p_expected_value is not null and p_amount<>p_expected_value then raise exception using errcode='22023',message='Your gem stake must exactly match the room stake value'; end if;
+  if v_balance<p_amount then raise exception using errcode='22023',message='You do not have enough gems for that stake'; end if;
+  v_value:=p_amount;v_balance:=v_balance-p_amount;v_stake:=jsonb_build_object('kind','gems','value',v_value);
+ elsif p_kind='pet' then
+  if p_item_id is null or p_item_id='' then raise exception using errcode='22023',message='Choose a pet from your inventory'; end if;
+  select e.item into v_item from jsonb_array_elements(v_inventory) e(item) where e.item->>'id'=p_item_id limit 1;
+  if v_item is null then raise exception using errcode='P0002',message='That pet is no longer in your inventory'; end if;
+  v_value:=coalesce(nullif(v_item->>'val','')::numeric,nullif(v_item->>'value','')::numeric,0);
+  if v_value<=0 then raise exception using errcode='22023',message='That pet needs a positive gem value before it can be staked'; end if;
+  if p_expected_value is not null and v_value<>p_expected_value then raise exception using errcode='22023',message='Choose a pet with exactly the same gem value as this room stake'; end if;
+  select coalesce(jsonb_agg(e.item),'[]'::jsonb) into v_inventory from jsonb_array_elements(v_inventory) e(item) where e.item->>'id'<>p_item_id;
+  v_stake:=jsonb_build_object('kind','pet','value',v_value,'item',v_item);
+ else raise exception using errcode='22023',message='Choose Gems or Pet as your stake'; end if;
+ update public.users set balance=v_balance,inventory=v_inventory where roblox_id=p_user_id;
+ return jsonb_build_object('stake',v_stake,'user',jsonb_build_object('roblox_id',p_user_id,'balance',v_balance,'inventory',v_inventory));
+end;
+$rollflip_debit_stake$;
+
+create or replace function public.rollflip_refund_stake(p_user_id text,p_stake jsonb)
+returns jsonb language plpgsql security definer set search_path=public
+as $rollflip_refund_stake$
+declare v_user public.users%rowtype;v_balance numeric;v_inventory jsonb;
+begin
+ select * into v_user from public.users where roblox_id=p_user_id for update;
+ if not found then raise exception using errcode='P0002',message='RollFlip account not found while refunding stake'; end if;
+ v_balance:=v_user.balance;v_inventory:=coalesce(v_user.inventory,'[]'::jsonb);
+ if p_stake->>'kind'='gems' then v_balance:=v_balance+coalesce((p_stake->>'value')::numeric,0);
+ elsif p_stake->>'kind'='pet' and p_stake->'item' is not null then v_inventory:=v_inventory||jsonb_build_array(p_stake->'item'); end if;
+ update public.users set balance=v_balance,inventory=v_inventory where roblox_id=p_user_id;
+ return jsonb_build_object('roblox_id',p_user_id,'balance',v_balance,'inventory',v_inventory);
+end;
+$rollflip_refund_stake$;
+
+create or replace function public.rollflip_create_room(
+ p_game text,p_room jsonb,p_user_id text,p_stake_kind text,p_stake_amount numeric,p_stake_item_id text
+) returns jsonb language plpgsql security definer set search_path=public
+as $rollflip_create_room$
+declare v_debit jsonb;v_stake jsonb;v_user jsonb;v_player jsonb;v_players jsonb;v_cf public.coinflip_rooms%rowtype;v_dice public.dice_rooms%rowtype;v_room jsonb;
+begin
+ if p_game not in ('coinflip','dice') then raise exception using errcode='22023',message='Unsupported PVP game'; end if;
+ if p_room->>'host_roblox_id'<>p_user_id or p_room->'players'->0->>'robloxId'<>p_user_id then raise exception using errcode='22023',message='Room host does not match the signed-in account'; end if;
+ v_debit:=public.rollflip_debit_stake(p_user_id,p_stake_kind,p_stake_amount,p_stake_item_id,null);
+ v_stake:=v_debit->'stake';v_user:=v_debit->'user';
+ v_player:=(p_room->'players'->0)||jsonb_build_object('stake',v_stake);v_players:=jsonb_build_array(v_player);
+ if p_game='coinflip' then
+  insert into public.coinflip_rooms(code,host_roblox_id,host_username,players,status,result,winner_roblox_id,stake,settlement,created_at,updated_at)
+  values(p_room->>'code',p_user_id,p_room->>'host_username',v_players,'waiting',null,null,jsonb_build_object('value',(v_stake->>'value')::numeric),'{}'::jsonb,
+   coalesce((p_room->>'created_at')::timestamptz,now()),coalesce((p_room->>'updated_at')::timestamptz,now())) returning * into v_cf;
+  v_room:=to_jsonb(v_cf);
+ else
+  insert into public.dice_rooms(code,host_roblox_id,host_username,mode,color_count,goal,players,status,rounds,scores,stake,settlement,created_at,updated_at)
+  values(p_room->>'code',p_user_id,p_room->>'host_username',(p_room->>'mode')::integer,(p_room->>'color_count')::integer,(p_room->>'goal')::integer,
+   v_players,'waiting','[]'::jsonb,jsonb_build_array(0),jsonb_build_object('value',(v_stake->>'value')::numeric),'{}'::jsonb,
+   coalesce((p_room->>'created_at')::timestamptz,now()),coalesce((p_room->>'updated_at')::timestamptz,now())) returning * into v_dice;
+  v_room:=to_jsonb(v_dice);
+ end if;
+ return jsonb_build_object('room',v_room,'user',v_user);
+end;
+$rollflip_create_room$;
+
+create or replace function public.rollflip_join_room(
+ p_game text,p_code text,p_user_id text,p_player jsonb,p_stake_kind text,p_stake_amount numeric,p_stake_item_id text
+) returns jsonb language plpgsql security definer set search_path=public
+as $rollflip_join_room$
+declare v_cf public.coinflip_rooms%rowtype;v_dice public.dice_rooms%rowtype;v_players jsonb;v_player jsonb;v_stake_value numeric;v_max_players integer;v_new_status text;v_debit jsonb;v_room jsonb;
+begin
+ if p_game='coinflip' then
+  select * into v_cf from public.coinflip_rooms where code=p_code for update;
+  if not found then raise exception using errcode='P0002',message='Room not found'; end if;
+  v_players:=coalesce(v_cf.players,'[]'::jsonb);v_stake_value:=coalesce((v_cf.stake->>'value')::numeric,0);v_max_players:=2;
+  if v_cf.status<>'waiting' then raise exception using errcode='22023',message='This room is no longer waiting'; end if;
+ elsif p_game='dice' then
+  select * into v_dice from public.dice_rooms where code=p_code for update;
+  if not found then raise exception using errcode='P0002',message='Room not found'; end if;
+  v_players:=coalesce(v_dice.players,'[]'::jsonb);v_stake_value:=coalesce((v_dice.stake->>'value')::numeric,0);v_max_players:=v_dice.mode;
+  if v_dice.status<>'waiting' then raise exception using errcode='22023',message='This room is no longer waiting'; end if;
+ else raise exception using errcode='22023',message='Unsupported PVP game'; end if;
+ if exists(select 1 from jsonb_array_elements(v_players) p where p->>'robloxId'=p_user_id) then raise exception using errcode='22023',message='You are already in this room'; end if;
+ if jsonb_array_length(v_players)>=v_max_players then raise exception using errcode='22023',message='This room is full'; end if;
+ if p_player->>'robloxId'<>p_user_id then raise exception using errcode='22023',message='Player payload does not match signed-in account'; end if;
+ v_debit:=public.rollflip_debit_stake(p_user_id,p_stake_kind,p_stake_amount,p_stake_item_id,v_stake_value);
+ v_player:=p_player||jsonb_build_object('stake',v_debit->'stake');v_players:=v_players||jsonb_build_array(v_player);
+ v_new_status:=case when jsonb_array_length(v_players)>=v_max_players then 'active' else 'waiting' end;
+ if p_game='coinflip' then
+  update public.coinflip_rooms set players=v_players,status=v_new_status,updated_at=now() where code=p_code returning * into v_cf;v_room:=to_jsonb(v_cf);
+ else
+  update public.dice_rooms set players=v_players,status=v_new_status,scores=(select coalesce(jsonb_agg(coalesce((x->>'score')::integer,0)),'[]'::jsonb) from jsonb_array_elements(v_players) x),
+   updated_at=now() where code=p_code returning * into v_dice;v_room:=to_jsonb(v_dice);
+ end if;
+ return jsonb_build_object('room',v_room,'user',v_debit->'user');
+end;
+$rollflip_join_room$;
+
+create or replace function public.rollflip_exit_room(p_game text,p_code text,p_user_id text)
+returns jsonb language plpgsql security definer set search_path=public
+as $rollflip_exit_room$
+declare v_cf public.coinflip_rooms%rowtype;v_dice public.dice_rooms%rowtype;v_players jsonb;v_new_players jsonb:='[]'::jsonb;v_player jsonb;v_host text;v_status text;v_updates jsonb:='[]'::jsonb;v_refunded jsonb;v_found boolean:=false;v_room jsonb;
+begin
+ if p_game='coinflip' then
+  select * into v_cf from public.coinflip_rooms where code=p_code for update;
+  if not found then raise exception using errcode='P0002',message='Room not found'; end if;
+  v_players:=coalesce(v_cf.players,'[]'::jsonb);v_host:=v_cf.host_roblox_id;v_status:=v_cf.status;
+ elsif p_game='dice' then
+  select * into v_dice from public.dice_rooms where code=p_code for update;
+  if not found then raise exception using errcode='P0002',message='Room not found'; end if;
+  v_players:=coalesce(v_dice.players,'[]'::jsonb);v_host:=v_dice.host_roblox_id;v_status:=v_dice.status;
+ else raise exception using errcode='22023',message='Unsupported PVP game'; end if;
+ if v_status<>'waiting' then raise exception using errcode='22023',message='Stakes can only be refunded before the match starts'; end if;
+ if not exists(select 1 from jsonb_array_elements(v_players) p where p->>'robloxId'=p_user_id) then raise exception using errcode='P0002',message='You are not in this room'; end if;
+ if p_user_id=v_host then
+  for v_player in select value from jsonb_array_elements(v_players) loop
+   v_refunded:=public.rollflip_refund_stake(v_player->>'robloxId',coalesce(v_player->'stake','{}'::jsonb));v_updates:=v_updates||jsonb_build_array(v_refunded);
+  end loop;
+  if p_game='coinflip' then delete from public.coinflip_rooms where code=p_code;else delete from public.dice_rooms where code=p_code;end if;
+  return jsonb_build_object('cancelled',true,'user_updates',v_updates);
+ end if;
+ for v_player in select value from jsonb_array_elements(v_players) loop
+  if v_player->>'robloxId'=p_user_id then
+   v_refunded:=public.rollflip_refund_stake(p_user_id,coalesce(v_player->'stake','{}'::jsonb));v_updates:=v_updates||jsonb_build_array(v_refunded);v_found:=true;
+  else v_new_players:=v_new_players||jsonb_build_array(v_player);end if;
+ end loop;
+ if not v_found then raise exception using errcode='P0002',message='You are not in this room';end if;
+ if p_game='coinflip' then
+  update public.coinflip_rooms set players=v_new_players,updated_at=now() where code=p_code returning * into v_cf;v_room:=to_jsonb(v_cf);
+ else
+  update public.dice_rooms set players=v_new_players,scores=(select coalesce(jsonb_agg(coalesce((x->>'score')::integer,0)),'[]'::jsonb) from jsonb_array_elements(v_new_players) x),updated_at=now()
+   where code=p_code returning * into v_dice;v_room:=to_jsonb(v_dice);
+ end if;
+ return jsonb_build_object('cancelled',false,'room',v_room,'user_updates',v_updates);
+end;
+$rollflip_exit_room$;
+
+create or replace function public.rollflip_settle_room(p_game text,p_code text,p_winner_id text,p_result text,p_players jsonb,p_rounds jsonb,p_scores jsonb)
+returns jsonb language plpgsql security definer set search_path=public
+as $rollflip_settle_room$
+declare
+ v_cf public.coinflip_rooms%rowtype;v_dice public.dice_rooms%rowtype;v_players jsonb;v_room jsonb;v_player jsonb;
+ v_winner public.users%rowtype;v_owner public.users%rowtype;v_tax_percent numeric:=0;v_tax_amount numeric:=0;v_gross numeric:=0;v_gem_pot numeric:=0;
+ v_gem_net numeric:=0;v_tax_from_gems numeric:=0;v_tax_remaining numeric:=0;v_item jsonb;v_item_value numeric;v_reduction numeric;
+ v_pet_rewards jsonb:='[]'::jsonb;v_inventory jsonb;v_owner_balance numeric:=null;v_winner_name text;v_settlement jsonb;v_updates jsonb:='[]'::jsonb;v_owner_id text:='12068706175';
+begin
+ if p_game='coinflip' then
+  select * into v_cf from public.coinflip_rooms where code=p_code for update;
+  if not found then raise exception using errcode='P0002',message='Coinflip room not found';end if;
+  if v_cf.status<>'active' then raise exception using errcode='22023',message='Coinflip room is not active or has already been settled';end if;
+  v_players:=coalesce(v_cf.players,'[]'::jsonb);
+ elsif p_game='dice' then
+  select * into v_dice from public.dice_rooms where code=p_code for update;
+  if not found then raise exception using errcode='P0002',message='Dice room not found';end if;
+  if v_dice.status<>'active' then raise exception using errcode='22023',message='Dice room is not active or has already been settled';end if;
+  v_players:=coalesce(v_dice.players,'[]'::jsonb);
+ else raise exception using errcode='22023',message='Unsupported PVP game';end if;
+ if not exists(select 1 from jsonb_array_elements(v_players) p where p->>'robloxId'=p_winner_id) then raise exception using errcode='22023',message='Winner is not a player in this room';end if;
+ if p_players is not null and jsonb_array_length(p_players)=jsonb_array_length(v_players) then v_players:=p_players;end if;
+ select tax_percent,owner_roblox_id into v_tax_percent,v_owner_id from public.upgrader_tax_settings where id=1;
+ if not found then v_tax_percent:=0;v_owner_id:='12068706175';end if;
+ if p_winner_id=v_owner_id then v_tax_percent:=0;end if;
+ if v_tax_percent<0 or v_tax_percent>50 then raise exception using errcode='22023',message='Invalid tax setting';end if;
+ perform roblox_id from public.users where roblox_id in (select p->>'robloxId' from jsonb_array_elements(v_players) p)
+  or (v_tax_percent>0 and roblox_id=v_owner_id) order by roblox_id for update;
+ select * into v_winner from public.users where roblox_id=p_winner_id;
+ if not found then raise exception using errcode='P0002',message='Winner RollFlip account not found';end if;
+ if v_tax_percent>0 then select * into v_owner from public.users where roblox_id=v_owner_id;if not found then raise exception using errcode='P0002',message='Owner RollFlip account not found; disable tax or register the owner account';end if;end if;
+ for v_player in select value from jsonb_array_elements(v_players) loop
+  v_gross:=v_gross+coalesce((v_player->'stake'->>'value')::numeric,0);
+  if v_player->'stake'->>'kind'='gems' then v_gem_pot:=v_gem_pot+coalesce((v_player->'stake'->>'value')::numeric,0);
+  elsif v_player->'stake'->>'kind'='pet' then v_pet_rewards:=v_pet_rewards||jsonb_build_array(v_player->'stake'->'item');end if;
+  if v_player->>'robloxId'=p_winner_id then v_winner_name:=v_player->>'username';end if;
+ end loop;
+ v_tax_amount:=floor(v_gross*v_tax_percent/100);v_tax_from_gems:=least(v_tax_amount,v_gem_pot);v_gem_net:=v_gem_pot-v_tax_from_gems;v_tax_remaining:=v_tax_amount-v_tax_from_gems;
+ v_inventory:=coalesce(v_winner.inventory,'[]'::jsonb);
+ for v_item in select value from jsonb_array_elements(v_pet_rewards) loop
+  v_item_value:=coalesce(nullif(v_item->>'val','')::numeric,nullif(v_item->>'value','')::numeric,0);
+  if v_tax_remaining>0 and v_item_value>0 then
+   v_reduction:=least(v_tax_remaining,v_item_value);v_item:=jsonb_set(v_item,'{val}',to_jsonb(v_item_value-v_reduction),true);
+   if v_item?'value' then v_item:=jsonb_set(v_item,'{value}',to_jsonb(v_item_value-v_reduction),true);end if;
+   v_tax_remaining:=v_tax_remaining-v_reduction;
+  end if;
+  v_inventory:=v_inventory||jsonb_build_array(v_item);
+ end loop;
+ update public.users set balance=balance+v_gem_net,inventory=v_inventory where roblox_id=p_winner_id returning * into v_winner;
+ v_updates:=v_updates||jsonb_build_array(jsonb_build_object('roblox_id',p_winner_id,'balance',v_winner.balance,'inventory',v_winner.inventory));
+ if v_tax_amount>0 then
+  update public.users set balance=balance+v_tax_amount where roblox_id=v_owner_id returning balance into v_owner_balance;
+  insert into public.upgrader_tax_events(roll_id,player_roblox_id,player_username,owner_roblox_id,target_name,target_category,gross_value,tax_percent,tax_amount,net_value)
+   values(p_game||':'||p_code,p_winner_id,coalesce(v_winner_name,'Player'),v_owner_id,p_game||' prize',case when p_game='coinflip' then 'Coinflip' else 'Dice' end,v_gross,v_tax_percent,v_tax_amount,v_gross-v_tax_amount);
+  v_updates:=v_updates||jsonb_build_array(jsonb_build_object('roblox_id',v_owner_id,'balance',v_owner_balance));
+ else v_owner_balance:=case when p_winner_id=v_owner_id then v_winner.balance else null end;end if;
+ v_settlement:=jsonb_build_object('winnerRobloxId',p_winner_id,'winnerUsername',coalesce(v_winner_name,'Player'),'grossValue',v_gross,'taxPercent',v_tax_percent,'taxAmount',v_tax_amount,'netValue',v_gross-v_tax_amount,'ownerBalance',v_owner_balance);
+ if p_game='coinflip' then
+  update public.coinflip_rooms set status='finished',result=p_result,winner_roblox_id=p_winner_id,settlement=v_settlement,updated_at=now() where code=p_code returning * into v_cf;v_room:=to_jsonb(v_cf);
+ else
+  update public.dice_rooms set status='finished',players=coalesce(p_players,v_players),rounds=coalesce(p_rounds,rounds),scores=coalesce(p_scores,scores),settlement=v_settlement,updated_at=now() where code=p_code returning * into v_dice;v_room:=to_jsonb(v_dice);
+ end if;
+ return jsonb_build_object('room',v_room,'user_updates',v_updates,'settlement',v_settlement);
+end;
+$rollflip_settle_room$;
+
+-- Upgrader can now start with either an owned pet or a gem amount.
+drop function if exists public.rollflip_upgrader_roll(text,text,text,numeric,text);
+drop function if exists public.rollflip_upgrader_roll(text,text,text,numeric,numeric,text,text);
+create function public.rollflip_upgrader_roll(
+ p_player_id text,p_start_kind text,p_start_item_id text,p_start_gems numeric,p_target_key text,p_chance numeric,p_reward_id text
+) returns table(won boolean,remaining_stock bigint,new_balance numeric,new_inventory jsonb,tax_percent numeric,tax_amount numeric,net_value numeric,owner_balance numeric)
+language plpgsql security definer set search_path=public
+as $rollflip_upgrader_roll$
+declare
+ v_user public.users%rowtype;v_owner public.users%rowtype;v_stock public.upgrader_house_stock%rowtype;v_inventory jsonb;v_balance numeric;
+ v_start_item jsonb;v_start_value numeric;v_tax_percent numeric:=0;v_owner_id text:='12068706175';v_tax_amount numeric:=0;v_net_value numeric:=0;
+ v_owner_balance numeric:=null;v_expected_chance numeric;v_won boolean;
+begin
+ if p_player_id is null or p_start_kind not in ('pet','gems') or p_target_key is null or p_target_key='' or p_reward_id is null or p_reward_id=''
+  or p_chance is null or p_chance<=0 or p_chance>95 then raise exception using errcode='22023',message='Invalid Upgrader roll';end if;
+ select tax_percent,owner_roblox_id into v_tax_percent,v_owner_id from public.upgrader_tax_settings where id=1;
+ if not found then v_tax_percent:=0;v_owner_id:='12068706175';end if;
+ if v_tax_percent<0 or v_tax_percent>50 then raise exception using errcode='22023',message='Invalid tax setting';end if;
+ perform roblox_id from public.users where roblox_id=p_player_id or (v_tax_percent>0 and p_player_id<>v_owner_id and roblox_id=v_owner_id) order by roblox_id for update;
+ select * into v_user from public.users where roblox_id=p_player_id;
+ if not found then raise exception using errcode='P0002',message='Player account not found';end if;
+ if v_tax_percent>0 and p_player_id<>v_owner_id then select * into v_owner from public.users where roblox_id=v_owner_id;if not found then raise exception using errcode='P0002',message='Owner RollFlip account not found';end if;end if;
+ v_inventory:=coalesce(v_user.inventory,'[]'::jsonb);v_balance:=v_user.balance;
+ if p_start_kind='gems' then
+  if p_start_gems is null or p_start_gems<>trunc(p_start_gems) or p_start_gems<1 then raise exception using errcode='22023',message='Enter a whole gem starting amount';end if;
+  if v_balance<p_start_gems then raise exception using errcode='22023',message='Not enough gems for this Upgrader attempt';end if;
+  v_start_value:=p_start_gems;v_balance:=v_balance-p_start_gems;
+ else
+  if p_start_item_id is null or p_start_item_id='' then raise exception using errcode='22023',message='Choose a pet from your inventory';end if;
+  select e.item into v_start_item from jsonb_array_elements(v_inventory) e(item) where e.item->>'id'=p_start_item_id limit 1;
+  if v_start_item is null then raise exception using errcode='P0002',message='Starting pet is no longer in your inventory';end if;
+  v_start_value:=coalesce(nullif(v_start_item->>'val','')::numeric,nullif(v_start_item->>'value','')::numeric,1);
+  select coalesce(jsonb_agg(e.item),'[]'::jsonb) into v_inventory from jsonb_array_elements(v_inventory) e(item) where e.item->>'id'<>p_start_item_id;
+ end if;
+ select * into v_stock from public.upgrader_house_stock where item_key=p_target_key for update;
+ if not found or v_stock.quantity<1 then raise exception using errcode='P0002',message='Target is out of stock';end if;
+ if v_stock.value<=v_start_value then raise exception using errcode='22023',message='The target must be worth more than the starting item';end if;
+ v_expected_chance:=least(95,95*v_start_value/v_stock.value);
+ if abs(p_chance-v_expected_chance)>0.01 then raise exception using errcode='22023',message='Upgrade odds do not match the item values; refresh and try again';end if;
+ if v_stock.category='Huge' and p_chance>60 then raise exception using errcode='22023',message='Huge target odds cannot exceed 60 percent';end if;
+ v_net_value:=v_stock.value;v_won:=random()*100<p_chance;
+ if v_won then
+  if p_player_id<>v_owner_id and v_tax_percent>0 then v_tax_amount:=floor(v_stock.value*v_tax_percent/100);end if;
+  v_net_value:=v_stock.value-v_tax_amount;
+  if v_stock.category='Gems' then v_balance:=v_balance+v_net_value;
+  else v_inventory:=v_inventory||jsonb_build_array(jsonb_build_object('id',p_reward_id,'name',v_stock.item_name,'type',v_stock.category,'val',v_net_value,'imageUrl',v_stock.image_url));end if;
+  if v_tax_amount>0 then update public.users set balance=balance+v_tax_amount where roblox_id=v_owner_id returning balance into v_owner_balance;
+  elsif p_player_id=v_owner_id then v_owner_balance:=v_balance;end if;
+  insert into public.upgrader_tax_events(roll_id,player_roblox_id,player_username,owner_roblox_id,target_name,target_category,gross_value,tax_percent,tax_amount,net_value)
+   values(p_reward_id,p_player_id,v_user.username,v_owner_id,v_stock.item_name,v_stock.category,v_stock.value,case when p_player_id=v_owner_id then 0 else v_tax_percent end,v_tax_amount,v_net_value);
+  update public.upgrader_house_stock set quantity=quantity-1,updated_at=now() where item_key=p_target_key returning quantity into remaining_stock;
+ else remaining_stock:=v_stock.quantity;if p_player_id=v_owner_id then v_owner_balance:=v_balance;end if;end if;
+ update public.users set inventory=v_inventory,balance=v_balance where roblox_id=p_player_id;
+ if p_player_id=v_owner_id then v_owner_balance:=v_balance;end if;
+ return query select v_won,remaining_stock,v_balance,v_inventory,case when p_player_id=v_owner_id then 0 else v_tax_percent end,v_tax_amount,v_net_value,v_owner_balance;
+end;
+$rollflip_upgrader_roll$;
+
+revoke all on function public.rollflip_debit_stake(text,text,numeric,text,numeric) from public,anon,authenticated;
+revoke all on function public.rollflip_refund_stake(text,jsonb) from public,anon,authenticated;
+revoke all on function public.rollflip_create_room(text,jsonb,text,text,numeric,text) from public,anon,authenticated;
+revoke all on function public.rollflip_join_room(text,text,text,jsonb,text,numeric,text) from public,anon,authenticated;
+revoke all on function public.rollflip_exit_room(text,text,text) from public,anon,authenticated;
+revoke all on function public.rollflip_settle_room(text,text,text,text,jsonb,jsonb,jsonb) from public,anon,authenticated;
+grant execute on function public.rollflip_debit_stake(text,text,numeric,text,numeric) to service_role;
+grant execute on function public.rollflip_refund_stake(text,jsonb) to service_role;
+grant execute on function public.rollflip_create_room(text,jsonb,text,text,numeric,text) to service_role;
+grant execute on function public.rollflip_join_room(text,text,text,jsonb,text,numeric,text) to service_role;
+grant execute on function public.rollflip_exit_room(text,text,text) to service_role;
+grant execute on function public.rollflip_settle_room(text,text,text,text,jsonb,jsonb,jsonb) to service_role;
+grant execute on function public.rollflip_upgrader_roll(text,text,text,numeric,numeric,text,text) to service_role;
+
 notify pgrst, 'reload schema';
