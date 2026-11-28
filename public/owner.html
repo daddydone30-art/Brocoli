@@ -100,14 +100,14 @@ tr:hover td{background:#ffffff04}
 <div id="dashboard" class="hid">
  <header><div class="wrap header-inner"><div class="brand"><span class="brand-mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 2 9 7-9 13L3 9z"/><path d="M3 9h18M8 9l4 13 4-13"/></svg></span>ROLLFLIP <span class="muted" style="font-size:10px;letter-spacing:0">OWNER</span></div><div class="owner-chip"><i class="owner-dot"></i><span id="owner-label">Owner authenticated</span></div><button class="ghost" id="logout">Log out</button></div></header>
  <main class="wrap">
-  <div class="page-head"><div><div class="eyebrow">CONTROL ROOM / LIVE DATA</div><h1>Owner dashboard</h1><p>Manage global Upgrader stock and player inventories.</p></div><button class="ghost" id="refresh-all">Refresh data</button></div>
+  <div class="page-head"><div><div class="eyebrow">CONTROL ROOM / LIVE DATA</div><h1>Owner dashboard</h1><p>Manage shared visual-upgrade attempts and player inventories.</p></div><button class="ghost" id="refresh-all">Refresh data</button></div>
   <div id="app-message"></div>
   <section class="cards">
    <div class="metric"><small>REGISTERED PLAYERS</small><b id="metric-users">—</b></div>
-   <div class="metric"><small>UPGRADER ITEMS AVAILABLE</small><b id="metric-stock">—</b></div>
+   <div class="metric"><small>UPGRADE ATTEMPTS AVAILABLE</small><b id="metric-stock">—</b></div>
    <div class="metric"><small>PLAYER INVENTORY ITEMS</small><b id="metric-inventory">—</b></div>
   </section>
-  <nav class="tabs" aria-label="Owner sections"><button class="tab active" data-tab="stock">Upgrader stock</button><button class="tab" data-tab="players">Player inventories</button><button class="tab" data-tab="activity">Audit activity</button></nav>
+  <nav class="tabs" aria-label="Owner sections"><button class="tab active" data-tab="stock">Upgrade attempt stock</button><button class="tab" data-tab="players">Player inventories</button><button class="tab" data-tab="activity">Audit activity</button></nav>
   <section id="section-stock">
    <div class="stock-view">
     <div class="panel">
@@ -116,8 +116,8 @@ tr:hover td{background:#ffffff04}
      <div class="note">Restocking adds to the shared Upgrader attempt count. Each completed attempt consumes one. It does not add pets to a user's inventory.</div>
     </div>
     <div class="panel">
-     <div class="eyebrow">RESTOCK</div><h2>Add Upgrader items</h2><p>Choose how many virtual attempts to add to the global stock.</p>
-     <div style="margin-top:18px"><label for="restock-amount">Amount to add</label><div class="form-row"><input id="restock-amount" type="number" min="1" max="1000000" step="1" value="100"><button class="btn" id="restock-button">Restock items</button></div><div class="helper">Whole numbers only · Maximum 1,000,000 per restock.</div></div>
+     <div class="eyebrow">RESTOCK</div><h2>Restock upgrade attempts</h2><p>Choose how many virtual attempts to add to the global stock.</p>
+     <div style="margin-top:18px"><label for="restock-amount">Amount to add</label><div class="form-row"><input id="restock-amount" type="number" min="1" max="1000000" step="1" value="100"><button class="btn" id="restock-button">Restock attempts</button></div><div class="helper">Whole numbers only · Maximum 1,000,000 per restock.</div></div>
     </div>
    </div>
   </section>
@@ -178,7 +178,7 @@ async function restock(){
  const amount=Number($('#restock-amount').value);
  if(!Number.isInteger(amount)||amount<1||amount>1000000){showMessage('#app-message','Enter a whole number between 1 and 1,000,000.',true);return}
  const button=$('#restock-button');button.disabled=true;
- try{const data=await request('/api/admin/upgrader/stock',{method:'POST',body:JSON.stringify({amount})});$('#stock-quantity').textContent=(Number(data.stock?.quantity)||0).toLocaleString();$('#metric-stock').textContent=$('#stock-quantity').textContent;$('#stock-updated').textContent='Restocked just now';showMessage('#app-message','Added '+amount.toLocaleString()+' Upgrader items.');await refreshStock();await loadAudit()}
+ try{const data=await request('/api/admin/upgrader/stock',{method:'POST',body:JSON.stringify({amount})});$('#stock-quantity').textContent=(Number(data.stock?.quantity)||0).toLocaleString();$('#metric-stock').textContent=$('#stock-quantity').textContent;$('#stock-updated').textContent='Restocked just now';showMessage('#app-message','Added '+amount.toLocaleString()+' upgrade attempts.');await refreshStock();await loadAudit()}
  catch(e){showMessage('#app-message',e.message,true)}
  finally{button.disabled=false}
 }
