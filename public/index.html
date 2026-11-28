@@ -257,6 +257,106 @@ main{overflow:auto;padding:24px clamp(14px,3vw,34px)}
  .cf-modal,.cf-room-modal{padding:17px}
 }
 
+/* Player avatars, chat drawer and profile dashboard */
+.rf-avatar{position:relative;display:inline-grid;place-items:center;flex:none;border-radius:50%;overflow:hidden;background:#242d3e;border:1px solid #45516a;vertical-align:middle}
+.rf-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.rf-avatar-fallback{display:none;place-items:center;width:100%;height:100%;border-radius:50%;background:linear-gradient(145deg,#fb8b43,#a63820);color:#fff;font-weight:900}
+.gem-pill{gap:8px;padding-left:10px}.gem-counter-icon{width:28px;height:28px;display:grid;place-items:center;filter:drop-shadow(0 2px 5px #62b9ff55)}
+.chat-toggle{height:40px;display:flex;align-items:center;gap:7px;padding:0 13px;border-radius:999px}
+#app.chat-collapsed{grid-template-columns:72px minmax(0,1fr)}
+#app.chat-collapsed header{grid-column:1/3}
+#app.chat-collapsed #chat{display:none}
+.chat-heading{display:flex;align-items:center;justify-content:space-between}
+.chat-close{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;border:1px solid #30394c;background:#1b2230;color:#aeb8c9}
+#cl{gap:11px}
+.cm{display:flex;align-items:flex-start;gap:9px;font-size:12px;line-height:1.4;animation:in .25s}
+.chat-avatar-button{padding:0;border:0;background:none;flex:none}
+.chat-message-content{min-width:0;display:flex;flex-direction:column;gap:3px}
+.chat-user{width:max-content;max-width:100%;padding:0;border:0;background:none;color:#ffd4b7;font:700 12px Outfit,sans-serif;text-align:left;cursor:pointer}
+.chat-user:hover{text-decoration:underline;color:#fff}
+.chat-message-content>span{color:#aeb8ca;overflow-wrap:anywhere}
+.chat-empty{margin:auto;text-align:center;color:var(--mut);font-size:12px;padding:20px}
+.profile-overlay{z-index:90}
+.profile-modal{width:min(790px,96vw);max-height:91vh;overflow:auto;background:#141a26;border:1px solid #303a4e;border-radius:19px;box-shadow:0 25px 90px #000b}
+.profile-cover{height:118px;padding:17px 21px;background:radial-gradient(ellipse at 75% 25%,#fb4c1e44,transparent 45%),linear-gradient(115deg,#222b3b,#171d2a 58%,#3b211c);border-bottom:1px solid #ffffff0b}
+.profile-modal-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.profile-kicker{font-size:9px;letter-spacing:1.7px;font-weight:900;color:#ff9b72}
+.profile-close{width:32px;height:32px;display:grid;place-items:center;border:1px solid #47536a;border-radius:9px;background:#1a2230;color:#d5dceb;font-size:20px}
+.profile-identity{display:flex;align-items:center;gap:15px;padding:0 22px 17px;margin-top:-38px;position:relative}
+.profile-identity>.rf-avatar{width:82px!important;height:82px!important;border:4px solid #171e2a;box-shadow:0 8px 25px #0008}
+.profile-name{padding-top:34px;min-width:0}.profile-name h3{font-size:22px;letter-spacing:-.4px}
+.profile-name>span{display:flex;align-items:center;gap:6px;color:#8fd4a8;font-size:10px;margin-top:3px}
+.profile-name>span i{width:6px;height:6px;border-radius:50%;background:#64cf8f}
+.profile-name small{display:block;color:var(--mut);font-size:10px;margin-top:4px}
+.profile-join{margin-left:auto;padding-top:37px;text-align:right;color:var(--mut);font-size:10px;line-height:1.6}
+.profile-join b{color:#d8deea;font-size:11px}
+.profile-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:0 22px 18px}
+.profile-stats>div{background:#0f1520;border:1px solid #2a3447;border-radius:12px;padding:13px}
+.profile-stats small{display:block;color:var(--mut);font-size:10px;margin-bottom:5px}
+.profile-stats b{font-size:22px;font-weight:800}
+.text-win{color:#7ed9a0!important}.text-loss{color:#ff8d89!important}
+.profile-section{margin:0 22px 17px;padding:16px;background:#101722;border:1px solid #2a3447;border-radius:13px}
+.profile-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.profile-section-head h4{font-size:14px;margin:0}.profile-section-head p{font-size:10px;color:var(--mut);margin:4px 0 0}
+.profile-section-head>b{font-size:11px;color:#cbd4e3}
+.profile-activity-bar{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:5px;min-height:23px}
+.profile-activity{height:22px;border-radius:5px;background:#313c4e}
+.profile-activity.win{background:linear-gradient(180deg,#36b875,#176743);box-shadow:0 0 12px #25a96b20}
+.profile-activity.loss{background:linear-gradient(180deg,#e66c69,#803536);box-shadow:0 0 12px #e35a5a20}
+.profile-no-games{grid-column:1/-1;color:var(--mut);font-size:11px}
+.profile-games{display:grid;gap:7px}
+.profile-game-row{display:flex;align-items:center;gap:10px;padding:9px 10px;background:#161e2b;border:1px solid #273244;border-radius:10px}
+.profile-game-mark{width:8px;height:28px;border-radius:8px;flex:none}
+.profile-game-mark.win{background:#39b979}.profile-game-mark.loss{background:#e66c69}
+.profile-game-copy{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.profile-game-copy b{font-size:11px}.profile-game-copy small{font-size:9px;color:var(--mut)}
+.profile-game-row>strong{font-size:9px;letter-spacing:.6px}.replay-watch{padding:7px 10px;font-size:10px;white-space:nowrap}
+.profile-empty{padding:25px;text-align:center;color:var(--mut);font-size:11px}
+.profile-modal-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 22px 18px;color:var(--mut);font-size:9px}
+.replay-modal{padding:21px}.replay-modal .profile-modal-top{align-items:center}
+.replay-modal h3{font-size:21px;margin-top:2px}.replay-modal .profile-modal-top p{margin:4px 0 0;color:var(--mut);font-size:10px}
+.replay-result{margin:18px 0 13px;padding:10px;text-align:center;border-radius:10px;font-size:12px;font-weight:900;letter-spacing:1.2px}
+.replay-result.win{background:#173c2c;color:#81d8a2;border:1px solid #2c7955}.replay-result.loss{background:#412326;color:#ff9992;border:1px solid #814044}
+.replay-coin{display:grid;place-items:center;min-height:150px;margin:12px 0;border-radius:13px;background:radial-gradient(ellipse,#fb762d22,transparent 60%),#0d1420}
+.replay-face{width:104px;height:104px;display:grid;place-items:center;border-radius:50%;border:7px solid #f3d08b;box-shadow:inset 0 0 0 2px #fff8,0 12px 28px #0009;color:#fff;font-size:52px;font-weight:900}
+.replay-face.heads{background:radial-gradient(circle at 30% 25%,#ffbd69,#fb4c1e 55%,#9d280f)}.replay-face.tails{background:radial-gradient(circle at 30% 25%,#8bbcff,#3157a8 58%,#172b65)}
+.replay-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:13px 0}
+.replay-summary span,.replay-summary b{padding:9px 11px;border-radius:8px;background:#101722;font-size:11px}
+.replay-summary span{color:var(--mut)}.replay-summary b{text-align:right}
+.replay-rounds{display:grid;gap:7px;margin:12px 0}
+.replay-round{display:flex;align-items:center;gap:10px;padding:9px 10px;background:#101722;border:1px solid #283348;border-radius:10px;font-size:10px}
+.replay-round>span{margin-left:auto;color:var(--mut)}.replay-dice{display:flex;gap:4px}
+.replay-dice i{width:17px;height:17px;border-radius:4px;background:var(--die);display:grid;place-items:center}.replay-dice i span{width:5px;height:5px;border-radius:50%;background:#fff}
+.profile-modal-footer .btn{padding:8px 15px;font-size:10px}
+@media(max-width:1000px){
+ #app.chat-mobile-open #chat{display:flex;position:fixed;z-index:82;right:0;top:64px;bottom:0;width:min(360px,92vw);box-shadow:-20px 0 70px #000a}
+ #app.chat-mobile-open:after{content:"";position:fixed;inset:64px 0 0;background:#05070bb0;z-index:80}
+}
+@media(max-width:620px){
+ .profile-stats{grid-template-columns:repeat(2,minmax(0,1fr));padding-left:14px;padding-right:14px}
+ .profile-identity{padding-left:14px;padding-right:14px;gap:10px}.profile-name h3{font-size:18px}
+ .profile-join{font-size:9px}.profile-section{margin-left:14px;margin-right:14px;padding:12px}
+ .profile-section-head{align-items:flex-start;flex-direction:column}
+ .profile-game-row{gap:7px;padding:8px}.profile-game-row>strong{display:none}
+ .replay-watch{padding:6px 8px}.profile-modal-footer{padding-left:14px;padding-right:14px}
+}
+@media(max-width:430px){
+ .chat-toggle span{display:none}.profile-identity>.rf-avatar{width:64px!important;height:64px!important}
+ .profile-join{padding-top:29px}.profile-name{padding-top:28px}
+ .profile-cover{height:104px;padding:13px}.profile-activity-bar{gap:3px}.profile-activity{height:17px}
+}
+/* Custom pet-free crystal upgrade visuals */
+.upgrade-page{max-width:890px;margin:0 auto}.upgrade-kicker{font-size:10px;letter-spacing:1.6px;margin-bottom:6px;color:#ff9b72}
+.upgrade-flow{display:flex;align-items:center;justify-content:center;gap:clamp(10px,4vw,38px);margin:22px 0;padding:19px 12px;background:linear-gradient(145deg,#141e2d,#10151f);border:1px solid #2b374a;border-radius:16px}
+.upgrade-slot{width:min(220px,38%);display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 8px;border-radius:13px;background:#0e1520;border:1px solid #2a3548}
+.upgrade-slot.target{background:linear-gradient(145deg,#201831,#111523);border-color:#4e3672}
+.upgrade-crystal{width:134px;height:126px;display:grid;place-items:center;filter:drop-shadow(0 12px 17px #8a4ae955);animation:crystalHover 4s ease-in-out infinite}
+.upgrade-crystal.small{width:86px;height:86px}.upgrade-slot b{font-size:13px}.upgrade-slot small{font-size:10px;color:var(--mut)}
+.upgrade-connector{color:#f6a36c;display:grid;place-items:center;flex:none}
+.upgrade-label{font-size:9px;color:var(--mut);letter-spacing:1.4px;font-weight:900;margin-bottom:12px}
+.upgrade-stage{max-width:590px;margin:0 auto}.upgrade-stage #dial{display:block;margin-top:12px}
+@keyframes crystalHover{50%{transform:translateY(-6px) rotate(2deg)}}
+@media(max-width:520px){.upgrade-flow{gap:7px;padding:12px 5px}.upgrade-slot{width:42%;padding:9px 4px}.upgrade-crystal{width:98px;height:94px}.upgrade-connector svg{width:25px}}
 </style></head><body>
 <div id="login"><div class="panel"><div class="brand" id="lb"></div><p class="mut" style="text-align:center;margin:0 0 16px">Sign in with Roblox. No password, ever.</p>
 <div id="l1" class="row"><input id="ru" placeholder="Roblox username" maxlength="20" style="flex:1"><button class="btn" id="go">Continue</button></div>
@@ -265,13 +365,14 @@ main{overflow:auto;padding:24px clamp(14px,3vw,34px)}
 <div id="er" class="err hid" role="alert"></div>
 <p class="mut" style="font-size:12px;line-height:1.5;margin:14px 0 0">Your bio is read from Roblox's public profile and must contain the code. Practice games only: no real item transfers or betting.</p></div></div>
 <div id="app" class="hid">
-<header><div class="brand" id="hb"></div><div class="pill" id="gem"></div><button class="btn" id="wal" style="height:40px;padding:0 18px;border-radius:999px">Wallet</button><div class="pill" id="up" style="cursor:pointer"></div></header>
+<header><div class="brand" id="hb"></div><div class="pill gem-pill" id="gem"></div><button class="chip chat-toggle" id="chat-toggle" aria-expanded="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-1-4.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h8M8 14h5"/></svg><span>Chat</span></button><button class="btn" id="wal" style="height:40px;padding:0 18px;border-radius:999px">Wallet</button><div class="pill" id="up" style="cursor:pointer"></div></header>
 <aside id="sb"></aside><main id="main"></main>
-<aside id="chat"><b>Community chat</b><div id="cl"></div><div class="cin"><input id="ci" maxlength="240" placeholder="Write a message"><button class="btn" id="cs">Send</button></div></aside></div>
+<aside id="chat"><b class="chat-heading"><span>Community chat</span><button class="chat-close" id="chat-close" aria-label="Hide chat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></b><div id="cl"></div><div class="cin"><input id="ci" maxlength="240" placeholder="Write a message"><button class="btn" id="cs">Send</button></div></aside></div>
 <script>
 const BRAND='ROLLFLIP',RB='https://rollflip-roblox-api.yougotproblem29.workers.dev',$=s=>document.querySelector(s),sl=ms=>new Promise(r=>setTimeout(r,ms));
 const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n},fmt=n=>Math.round(n).toLocaleString(),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const P={home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',coin:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5c-.8-.8-1.8-1.2-3.2-1.2-1.6 0-2.8.8-2.8 2s1.1 1.8 2.8 2.2 2.8 1 2.8 2.3-1.2 2.2-3 2.2c-1.3 0-2.5-.5-3.4-1.4M12 5v14"/>',dice:'<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.6 8-4.6M12 12v9"/>',up:'<circle cx="12" cy="12" r="9"/><path d="M12 17V7m-4 4 4-4 4 4"/>',gem:'<path d="m12 2 9 7-9 13L3 9z"/><path d="M3 9h18M8 9l4 13 4-13M8 9l4-7 4 7"/>',paw:'<ellipse cx="7" cy="9" rx="2" ry="2.6"/><ellipse cx="12" cy="6.5" rx="2" ry="2.6"/><ellipse cx="17" cy="9" rx="2" ry="2.6"/><path d="M12 12c-3 0-6 2-6 5 0 2 2 3 4 2l2-1 2 1c2 1 4 0 4-2 0-3-3-5-6-5z"/>'};
+const gemBadge=()=>`<svg width="25" height="25" viewBox="0 0 32 32" fill="none" aria-hidden="true"><defs><linearGradient id="rfGemBody" x1="5" y1="3" x2="27" y2="29" gradientUnits="userSpaceOnUse"><stop stop-color="#B8E7FF"/><stop offset=".42" stop-color="#55B5F5"/><stop offset="1" stop-color="#2763B7"/></linearGradient><linearGradient id="rfGemFacet" x1="10" y1="5" x2="22" y2="26" gradientUnits="userSpaceOnUse"><stop stop-color="#F1FBFF" stop-opacity=".95"/><stop offset="1" stop-color="#79C9FF" stop-opacity=".1"/></linearGradient></defs><path d="M8 4.5h16l6 8.2L16 29 2 12.7 8 4.5Z" fill="url(#rfGemBody)" stroke="#DDF5FF" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 4.5 11.1 12.7 16 29 2 12.7 8 4.5Z" fill="url(#rfGemFacet)"/><path d="M24 4.5 20.9 12.7 16 29 30 12.7 24 4.5Z" fill="#103E85" fill-opacity=".22"/><path d="M2 12.7h28M8 4.5l3.1 8.2L16 29l4.9-16.3L24 4.5" stroke="#E8F8FF" stroke-opacity=".78" stroke-width="1.1" stroke-linejoin="round"/><path d="m11 7 3-1" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".9"/></svg>`;
 const ic=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
 const toast=t=>{const n=document.createElement('div');n.className='toast';n.textContent=t;document.body.appendChild(n);setTimeout(()=>n.remove(),2400)};
 const S={user:null,id:null,img:null,token:null,bal:0,inv:[]};let pets=[],hist=[],carT=null,chatCur=0,chatT=null;
@@ -283,6 +384,12 @@ const store=k=>{try{return k?localStorage:sessionStorage}catch{return null}};
 const saveS=()=>{const v=JSON.stringify({user:S.user,id:S.id,img:S.img,token:S.token,verifiedAt:Date.now()});for(const k of[1,0]){try{store(k).setItem('rollflip_session',v);return}catch{}}};
 const readS=()=>{for(const k of[1,0]){try{const x=JSON.parse(store(k).getItem('rollflip_session')||'null');if(x&&x.token&&Date.now()-x.verifiedAt<2592e6)return x}catch{}}return null};
 const clearS=()=>{for(const k of[1,0]){try{store(k).removeItem('rollflip_session')}catch{}}};
+const avatarFor=(id,n,s=34)=>{
+ const uid=String(id||'').replace(/[^0-9]/g,'');
+ const src=String(id)===String(S.id)&&S.img?S.img:(uid?`/api/avatar-headshot/${encodeURIComponent(uid)}`:'');
+ const initial=esc((n||'?').trim().slice(0,1).toUpperCase()||'?');
+ return `<span class="rf-avatar" style="width:${s}px;height:${s}px">${src?`<img src="${esc(src)}" alt="" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">`:''}<span class="rf-avatar-fallback">${initial}</span></span>`;
+};
 const avatar=(n,s=32)=>S.img?`<img src="${esc(S.img)}" width="${s}" height="${s}" alt="" style="border-radius:50%;object-fit:cover">`:`<span style="display:grid;place-items:center;width:${s}px;height:${s}px;border-radius:50%;background:var(--o2);color:#1a0b05;font-weight:800">${esc((n||'?')[0].toUpperCase())}</span>`;
 /* ---- login ---- */
 let code='';const err=m=>{const e=$('#er');e.textContent=m;e.classList.toggle('hid',!m)};
@@ -299,21 +406,23 @@ $('#vf').onclick=async()=>{const b=$('#vf');err('');busy(b,'Checking bio...');tr
 const NAV=[['home','home','Home'],['coin','coin','Coinflip'],['dice','dice','Color Dice'],['up','up','Upgrader']];
 async function enter(){$('#login').classList.add('hid');$('#app').classList.remove('hid');
  try{const a=await call('/api/me');S.bal=Number(a.balance)||0;S.inv=a.inventory||[]}catch{}
- $('#gem').innerHTML=`<span style="color:#7cc4ff">${ic('gem',20)}</span><span id="bal">${fmt(S.bal)}</span>`;$('#up').innerHTML=avatar(S.user,28)+'<span>'+esc(S.user)+'</span>';
+ $('#gem').innerHTML=`<span class="gem-counter-icon">${gemBadge()}</span><span id="bal">${fmt(S.bal)}</span>`;
+ $('#up').innerHTML=avatarFor(S.id,S.user,28)+'<span>'+esc(S.user)+'</span>';
  $('#sb').innerHTML=NAV.map(n=>`<button class="nb" data-t="${n[0]}" title="${n[2]}" aria-label="${n[2]}">${ic(n[1])}</button>`).join('');
  $('#sb').onclick=e=>{const b=e.target.closest('[data-t]');if(b)go(b.dataset.t)};
- $('#wal').onclick=wallet;$('#up').onclick=e=>{e.stopPropagation();const o=$('.menu');if(o)return o.remove();const m=document.createElement('div');m.className='menu';m.innerHTML='<button data-a="i">Inventory</button><button data-a="l">Log out</button>';document.body.appendChild(m);m.onclick=async ev=>{const a=ev.target.dataset.a;m.remove();if(a==='l'){try{await call('/api/me/logout',{method:'POST'})}catch{}clearS();location.reload()}else if(a)wallet()};setTimeout(()=>document.addEventListener('click',()=>m.remove(),{once:true}),0)};
+ $('#wal').onclick=wallet;$('#up').onclick=()=>openProfile(S.id);
+ $('#chat-toggle').onclick=toggleChat;
+ $('#chat-close').onclick=()=>{const app=$('#app');app.classList.remove('chat-mobile-open');app.classList.add('chat-collapsed');$('#chat-toggle').setAttribute('aria-expanded','false')};
  chatInit();go('home');loadPets()}
 async function loadPets(){if(pets.length)return pets;try{const d=await call('/api/pets');pets=d.pets||[]}catch{}return pets}
 function go(t){document.querySelectorAll('#sb .nb').forEach(b=>b.classList.toggle('on',b.dataset.t===t));clearInterval(carT);({home,coin,dice,up}[t])()}
 const histHtml=()=>`<section class="panel"><h3>Recent practice</h3>${hist.slice(0,8).map(h=>`<div class="row" style="padding:9px 0;border-bottom:1px solid var(--line)"><b>${esc(h[0])}</b><span class="mut">${esc(h[1])}</span><small class="mut">${esc(h[2])}</small></div>`).join('')||'<p class="mut">Play a round to see your history.</p>'}</section>`;
 const log=(g,r,d)=>hist.unshift([g,r,d]);
 /* ---- home ---- */
-const SL=[['Play your <span>PS99</span> games.','Color Dice, Coinflip and the Upgrader. Practice play with zero stakes.'],['Toss the <span>3D dice</span>.','Pick two colours, toss four cubes and out-hit your rival.'],['Browse every <span>Huge, Titanic and Gargantuan</span>.','The full live PS99 catalogue inside your collection wallet.']];
-const clover='<svg class="art" viewBox="0 0 220 220"><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe8b9"/><stop offset=".5" stop-color="#fc6f29"/><stop offset="1" stop-color="#a72d12"/></linearGradient></defs><path d="M110 190C72 161 33 142 42 103c7-30 41-34 68-6 27-28 61-24 68 6 9 39-30 58-68 87z" fill="url(#pg)" stroke="#ffd08a" stroke-width="4"/><ellipse cx="72" cy="73" rx="19" ry="26" fill="url(#pg)" transform="rotate(-25 72 73)"/><ellipse cx="109" cy="54" rx="19" ry="27" fill="url(#pg)"/><ellipse cx="147" cy="73" rx="19" ry="26" fill="url(#pg)" transform="rotate(25 147 73)"/></svg>';
-const tile=(art,h,p,t)=>`<article class="gc"><div class="art">${art}</div><h3>${h}</h3><p>${p}</p><button class="btn" data-g="${t}">Open game</button></article>`;
+const SL=[['Play the <span>roll.</span> Keep the collection.','Coinflip, Color Dice and the Crystal Upgrader, all in one clean PS99 hub.'],['Call your <span>side.</span>','Heads or Tails. Make your call and watch the coin land.'],['Take the <span>lead.</span>','Roll four colours, build your streak and review every finished match.']];
+const clover='<svg class="art" width="260" height="230" viewBox="0 0 260 230" fill="none" aria-hidden="true"><defs><linearGradient id="heroCoin" x1="50" y1="25" x2="190" y2="194" gradientUnits="userSpaceOnUse"><stop stop-color="#FFE1A7"/><stop offset=".38" stop-color="#FB8A3D"/><stop offset="1" stop-color="#A72E15"/></linearGradient><linearGradient id="heroEdge" x1="95" y1="40" x2="155" y2="190" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF0C7"/><stop offset="1" stop-color="#9E4B17"/></linearGradient><filter id="heroShadow" x="15" y="2" width="235" height="230" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="8"/></filter></defs><ellipse cx="132" cy="190" rx="83" ry="17" fill="#000" fill-opacity=".52" filter="url(#heroShadow)"/><g transform="rotate(-17 128 112)"><ellipse cx="128" cy="117" rx="78" ry="88" fill="#64220F"/><path d="M50 111v13c0 47 35 85 78 85s78-38 78-85v-13" fill="url(#heroEdge)" stroke="#FFD99B" stroke-width="3"/><ellipse cx="128" cy="111" rx="78" ry="88" fill="url(#heroCoin)" stroke="#FFE7B4" stroke-width="5"/><ellipse cx="128" cy="111" rx="65" ry="74" stroke="#FFF4D8" stroke-opacity=".65" stroke-width="2"/><ellipse cx="128" cy="111" rx="57" ry="66" stroke="#8A3518" stroke-opacity=".38" stroke-width="1.5"/><path d="m128 57 13 34 36 2-28 22 10 36-31-20-31 20 10-36-28-22 36-2 13-34Z" fill="#FFF0CF" fill-opacity=".93"/><path d="m128 57 13 34 36 2-28 22 10 36-31-20V57Z" fill="#F7B75D" fill-opacity=".42"/></g><g transform="translate(184 126) rotate(12)"><rect x="0" y="0" width="54" height="54" rx="11" fill="#385C9E" stroke="#BBD6FF" stroke-width="3"/><circle cx="16" cy="16" r="4" fill="#E7F2FF"/><circle cx="38" cy="16" r="4" fill="#E7F2FF"/><circle cx="27" cy="27" r="4" fill="#E7F2FF"/><circle cx="16" cy="38" r="4" fill="#E7F2FF"/><circle cx="38" cy="38" r="4" fill="#E7F2FF"/></g><path d="m38 51 4-11 4 11 11 4-11 4-4 11-4-11-11-4 11-4Z" fill="#FFE5AA"/><path d="m215 35 3-8 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="#FFB16C"/><circle cx="40" cy="147" r="4" fill="#FF9B65"/><circle cx="225" cy="91" r="3" fill="#FFCE94"/></svg>';const tile=(art,h,p,t)=>`<article class="gc"><div class="art">${art}</div><h3>${h}</h3><p>${p}</p><button class="btn" data-g="${t}">Open game</button></article>`;
 function home(){$('#main').innerHTML=`<section class="hero"><div style="position:relative;z-index:2"><div style="color:#ff956e;font-size:11px;letter-spacing:2px;font-weight:700;margin-bottom:12px">${BRAND} / PET SIMULATOR 99</div><h1 id="h1"></h1><p id="hp"></p><div class="row"><button class="btn" data-g="dice">Explore games</button><button class="chip" id="hw">View collection</button></div><div class="dots" id="dots">${SL.map((_,i)=>'<i data-k="'+i+'"></i>').join('')}</div></div>${clover}</section>
- <h2 style="margin:26px 0 12px">Practice games</h2><div class="gg">${tile('<svg width="120" height="100" viewBox="0 0 120 100"><g transform="rotate(-13 60 50)"><rect x="20" y="10" width="80" height="80" rx="18" fill="#fc6f29" stroke="#ffd89b" stroke-width="3"/><g fill="#fff5df"><circle cx="40" cy="30" r="6"/><circle cx="80" cy="30" r="6"/><circle cx="60" cy="50" r="6"/><circle cx="40" cy="70" r="6"/><circle cx="80" cy="70" r="6"/></g></g></svg>','Color Dice','FOUR CUBES / PICK YOUR COLORS','dice')}${tile('<svg width="120" height="100" viewBox="0 0 120 100"><circle cx="60" cy="50" r="40" fill="#fc6f29" stroke="#ffe1a6" stroke-width="5"/><circle cx="60" cy="50" r="30" fill="none" stroke="#fff4d4" stroke-width="2" opacity=".7"/><path d="M60 26l6 15 16 1-12 10 4 16-14-9-14 9 4-16-12-10 16-1z" fill="#fff0c9"/></svg>','Coinflip','HEADS OR TAILS / 3D FLIP','coin')}${tile('<svg width="120" height="100" viewBox="0 0 120 100"><circle cx="60" cy="50" r="40" fill="#171b27" stroke="#ffbd79" stroke-width="9"/><path d="M60 10A40 40 0 0 1 98 62" fill="none" stroke="#fb4c1e" stroke-width="9" stroke-linecap="round"/><path d="M60 50l22-19" stroke="#ffe7c2" stroke-width="5" stroke-linecap="round"/></svg>','PS99 Upgrader','PET CATALOGUE / CHANCE DIAL','up')}</div>`;
+ <h2 style="margin:26px 0 12px">Games</h2><div class="gg">${tile('<svg width="120" height="100" viewBox="0 0 120 100"><g transform="rotate(-13 60 50)"><rect x="20" y="10" width="80" height="80" rx="18" fill="#fc6f29" stroke="#ffd89b" stroke-width="3"/><g fill="#fff5df"><circle cx="40" cy="30" r="6"/><circle cx="80" cy="30" r="6"/><circle cx="60" cy="50" r="6"/><circle cx="40" cy="70" r="6"/><circle cx="80" cy="70" r="6"/></g></g></svg>','Color Dice','FOUR CUBES / PICK YOUR COLORS','dice')}${tile('<svg width="120" height="100" viewBox="0 0 120 100"><circle cx="60" cy="50" r="40" fill="#fc6f29" stroke="#ffe1a6" stroke-width="5"/><circle cx="60" cy="50" r="30" fill="none" stroke="#fff4d4" stroke-width="2" opacity=".7"/><path d="M60 26l6 15 16 1-12 10 4 16-14-9-14 9 4-16-12-10 16-1z" fill="#fff0c9"/></svg>','Coinflip','HEADS OR TAILS / 3D FLIP','coin')}${tile('<svg width="120" height="100" viewBox="0 0 120 100"><circle cx="60" cy="50" r="40" fill="#171b27" stroke="#ffbd79" stroke-width="9"/><path d="M60 10A40 40 0 0 1 98 62" fill="none" stroke="#fb4c1e" stroke-width="9" stroke-linecap="round"/><path d="M60 50l22-19" stroke="#ffe7c2" stroke-width="5" stroke-linecap="round"/></svg>','PS99 Upgrader','PET CATALOGUE / CHANCE DIAL','up')}</div>`;
  document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>go(b.dataset.g));$('#hw').onclick=wallet;
  let i=0;const h=$('#h1'),p=$('#hp'),dots=document.querySelectorAll('#dots i');const set=(k,fast)=>{i=k;const d=()=>{h.innerHTML=SL[k][0];p.innerHTML=SL[k][1];h.classList.remove('fo');p.classList.remove('fo');dots.forEach((x,j)=>x.classList.toggle('on',j===k))};if(fast)return d();h.classList.add('fo');p.classList.add('fo');setTimeout(d,320)};set(0,1);
  $('#dots').onclick=e=>{const d=e.target.closest('i');if(d)set(+d.dataset.k)};carT=setInterval(()=>set((i+1)%SL.length),5200)}
@@ -327,7 +436,7 @@ function coin(){
  const shortId=id=>String(id).slice(-8);
  const renderRoom=r=>'<article class="cf-match">'+
   '<div class="cf-match-top"><span class="cf-ready"><i></i> Ready to flip</span><span class="cf-room-id">#'+esc(shortId(r.id))+'</span><span class="cf-time">'+relative(r.createdAt)+'</span></div>'+
-  '<div class="cf-match-main"><div class="cf-match-player">'+avatar(S.user,42)+'<div class="cf-player-copy"><b>'+esc(S.user)+'</b><small>Room creator</small></div><span class="cf-side-pill '+sideClass(r.side)+'">'+sideName(r.side)+'</span></div>'+
+  '<div class="cf-match-main"><div class="cf-match-player">'+avatarFor(S.id,S.user,42)+'<div class="cf-player-copy"><b>'+esc(S.user)+'</b><small>Room creator</small></div><span class="cf-side-pill '+sideClass(r.side)+'">'+sideName(r.side)+'</span></div>'+
   '<div class="cf-versus"><span>VS</span></div>'+
   '<div class="cf-match-player cf-opponent"><div class="cf-random-avatar">?</div><div class="cf-player-copy"><b>Random flip</b><small>Practice outcome</small></div><span class="cf-side-pill neutral">?</span></div></div>'+
   '<div class="cf-match-bottom"><span>Free practice room · no pets or gems used</span><div class="cf-match-buttons"><button class="btn cf-open-room" data-cf-open="'+esc(r.id)+'">Open room</button><button class="chip cf-cancel-room" data-cf-cancel="'+esc(r.id)+'">Cancel</button></div></div>'+
@@ -423,7 +532,7 @@ function coin(){
    '<div class="cf-coin-stage">'+coinMarkup()+'</div>'+
    '<div class="cf-result-slot" id="cf-flip-result" aria-live="polite"><span>Ready when you are</span><small>Tap flip coin to reveal Heads or Tails.</small></div>'+
    '<div class="cf-modal-actions" id="cf-flip-actions"><button class="btn cf-flip-button" id="cf-flip-start">Flip coin</button></div>'+
-   '<div class="cf-room-disclaimer">A random practice outcome is generated for this local demo. No live opponent or real item stake.</div>'+
+   '<div class="cf-room-disclaimer">A random no-stakes outcome is generated locally. No live opponent or real item stake.</div>'+
   '</section>';
   document.body.appendChild(overlay);
   let rotation=0,busy=false,finished=false;
@@ -447,6 +556,7 @@ function coin(){
    await sl(4650);
    flight.classList.remove('is-flipping');
    const correct=landed===room.side;
+   recordGame('coinflip',correct,{call:sideName(room.side),landed:sideName(landed),result:landed,animationMs:4650,rotations:7},correct?1:0);
    state.history.unshift({id:room.id,side:room.side,result:landed,correct:correct,at:Date.now()});
    state.rooms=state.rooms.filter(r=>r.id!==room.id);
    log('Coinflip',sideName(landed),'Picked '+sideName(room.side));
@@ -462,33 +572,47 @@ function coin(){
  draw();
 }/* ---- color dice ---- */
 const COL=[['Red','#e44d55'],['Orange','#fb762d'],['Yellow','#eabf48'],['Green','#40aa7a'],['Blue','#4c8bdc'],['Purple','#9b70d4']],ROT=[[0,0],[0,180],[0,-90],[0,90],[-90,0],[90,0]];
-function dice(){let mode=2,goal=2,round=1,lock=false,hl=[];const sp=[0,1,2,3].map(()=>[0,0]);let pl=[{n:'Player 1',c:[0,4],s:0},{n:'Player 2',c:[3,5],s:0}];
+function dice(){let mode=2,goal=2,round=1,lock=false,hl=[],replayRounds=[];const sp=[0,1,2,3].map(()=>[0,0]);let pl=[{n:'Player 1',c:[0,4],s:0},{n:'Player 2',c:[3,5],s:0}];
  const cube=k=>`<div><div class="cube" id="cb${k}" style="transform:rotateX(${sp[k][0]}deg) rotateY(${sp[k][1]}deg)">${COL.map((c,j)=>`<i class="f${j}" style="background:linear-gradient(140deg,${c[1]},${c[1]}aa)"></i>`).join('')}</div><div class="sh"></div></div>`;
  const draw=()=>{$('#main').innerHTML=`<section class="panel"><div class="mut" style="font-size:10px;letter-spacing:1px">LOCAL PASS-AND-PLAY / NO STAKES</div><h2>Color Dice</h2><p class="mut">Every cube has six colour faces. Most hits wins the roll; ties score nobody.</p><div class="row" style="margin:12px 0">${[2,3].map(m=>`<button class="chip ${mode===m?'on':''}" data-m="${m}">${m===2?'1v1':'1v1v1'}</button>`).join('')}${[1,2,3].map(g=>`<button class="chip ${goal===g?'on':''}" data-gl="${g}">First to ${g}</button>`).join('')}<button class="chip" id="rs">New match</button></div>
  <div class="gg">${pl.map((p,i)=>`<div class="panel" style="margin:0"><h3>${p.n}</h3><div style="font-size:26px;font-weight:800" class="sc">${p.s} <small class="mut" style="font-size:12px">wins</small></div><div class="row" style="gap:5px;margin-top:8px">${COL.map((c,j)=>`<button class="chip ${p.c.includes(j)?'on':''}" data-p="${i}" data-c="${j}" style="padding:5px 9px;font-size:12px">${c[0]}</button>`).join('')}</div></div>`).join('')}</div>
  <div class="stage"><div class="scene">${[0,1,2,3].map(cube).join('')}</div><button class="btn" id="tb" style="margin-top:14px">Toss four dice</button><div class="mut" id="tr" style="margin-top:10px">Pick exactly two colours each, then toss.</div></div>
  <section class="panel"><h3>Roll history</h3><div class="hr mut"><span>#</span><span>Dice</span><span>Hits</span><span>Result</span></div><div id="hl">${hl.join('')||'<p class="mut">No rolls yet.</p>'}</div></section></section>${histHtml()}`;
- document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=+b.dataset.m;pl=Array.from({length:mode},(_,i)=>pl[i]||{n:'Player '+(i+1),c:[1,2],s:0});pl.forEach(p=>p.s=0);round=1;hl=[];draw()});
- document.querySelectorAll('[data-gl]').forEach(b=>b.onclick=()=>{goal=+b.dataset.gl;draw()});$('#rs').onclick=()=>{pl.forEach(p=>p.s=0);round=1;hl=[];draw()};
+ document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=+b.dataset.m;pl=Array.from({length:mode},(_,i)=>pl[i]||{n:'Player '+(i+1),c:[1,2],s:0});pl.forEach(p=>p.s=0);round=1;hl=[];replayRounds=[];draw()});
+ document.querySelectorAll('[data-gl]').forEach(b=>b.onclick=()=>{goal=+b.dataset.gl;draw()});$('#rs').onclick=()=>{pl.forEach(p=>p.s=0);round=1;hl=[];replayRounds=[];draw()};
  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=pl[+b.dataset.p],c=+b.dataset.c;p.c=p.c.includes(c)?p.c.filter(x=>x!==c):p.c.length<2?[...p.c,c]:p.c;draw()});$('#tb').onclick=toss};
  const toss=async()=>{if(lock)return;if(pl.some(p=>p.c.length!==2))return toast('Each player needs exactly two colours');lock=true;$('#tb').disabled=true;
   const r=[0,1,2,3].map(()=>rnd(6));r.forEach((f,k)=>{const cb=$('#cb'+k);sp[k]=[ROT[f][0]-(1440+rnd(2)*360),ROT[f][1]+1080+rnd(3)*360];cb.classList.remove('toss');void cb.offsetWidth;cb.classList.add('toss');cb.style.transitionDelay=k*90+'ms';cb.style.transform=`rotateX(${sp[k][0]}deg) rotateY(${sp[k][1]}deg)`});await sl(2300);
   const hits=pl.map(p=>r.filter(f=>p.c.includes(f)).length),best=Math.max(...hits),w=hits.map((h,i)=>h===best?i:-1).filter(i=>i>=0),one=w.length===1&&best>0;if(one)pl[w[0]].s++;
   hl.unshift(`<div class="hr ${one?'w':''}"><b>${round}</b><span>${r.map(f=>`<i class="sw" style="background:${COL[f][1]}"></i>`).join('')}</span><span>${hits.join(' - ')}</span><span>${one?pl[w[0]].n+' wins':'Tie'}</span></div>`);
-  const fin=pl.find(p=>p.s>=goal);log('Color Dice',one?pl[w[0]].n+' won roll':'Tie','Round '+round+' / '+hits.join('-')+' hits');round++;$('#hl').innerHTML=hl.join('');document.querySelectorAll('.sc').forEach((s,i)=>s.firstChild.textContent=pl[i].s+' ');
-  $('#tr').textContent=(fin?fin.n+' wins the match!':one?pl[w[0]].n+' takes the roll':'Tie, no point')+' ('+hits.join(' - ')+' hits)';if(fin){toast('Match over: '+fin.n);$('#tb').textContent='New match';$('#tb').onclick=()=>{pl.forEach(p=>p.s=0);round=1;hl=[];draw()}}$('#tb').disabled=false;lock=false};draw()}
+  replayRounds.push({faces:r.slice(),hits:hits.slice(),winner:one?pl[w[0]].n:'Tie'});
+  const fin=pl.find(p=>p.s>=goal);log('Color Dice',one?pl[w[0]].n+' won roll':'Tie','Round '+round+' / '+hits.join('-')+' hits');
+  if(fin){const localWon=pl.indexOf(fin)===0;recordGame('dice',localWon,{mode:mode===2?'1v1':'1v1v1',goal:goal,players:pl.map(p=>p.n),rounds:replayRounds.slice(),finalScore:pl.map(p=>p.s)},Math.abs(pl[0].s-pl[1].s))}round++;$('#hl').innerHTML=hl.join('');document.querySelectorAll('.sc').forEach((s,i)=>s.firstChild.textContent=pl[i].s+' ');
+  $('#tr').textContent=(fin?fin.n+' wins the match!':one?pl[w[0]].n+' takes the roll':'Tie, no point')+' ('+hits.join(' - ')+' hits)';if(fin){toast('Match over: '+fin.n);$('#tb').textContent='New match';$('#tb').onclick=()=>{pl.forEach(p=>p.s=0);round=1;hl=[];replayRounds=[];draw()}}$('#tb').disabled=false;lock=false};draw()}
 /* ---- upgrader ---- */
-async function up(){let a=null,b=null,m=2,lock=false,ang=0;await loadPets();const ch=()=>50/m;
- $('#main').innerHTML=`<section class="panel"><div class="mut" style="font-size:10px;letter-spacing:1px">PS99 CATALOGUE / VISUAL PRACTICE ONLY</div><h2>PS99 Upgrader</h2><p class="mut">Pick a pet pair and a multiplier, then spin. No pets or gems are used.</p>
- <div class="gg" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))"><div><h3>Starting pet</h3><div class="pg" id="ga"></div></div><div><h3>Target pet</h3><div class="pg" id="gb"></div></div></div>
- <div class="stage"><div class="row" style="justify-content:center" id="mp">${[2,3,4,5,10].map(n=>`<button class="chip ${n===2?'on':''}" data-m="${n}">${n}x</button>`).join('')}</div>
- <svg id="dial" viewBox="0 0 300 300"><defs><linearGradient id="dg"><stop stop-color="#fb4c1e"/><stop offset="1" stop-color="#ffc15a"/></linearGradient></defs><circle cx="150" cy="150" r="116" fill="none" stroke="#30394c" stroke-width="13"/><circle id="arc" cx="150" cy="150" r="116" fill="none" stroke="url(#dg)" stroke-width="13" stroke-linecap="round" transform="rotate(-90 150 150)"/><g id="ptr"><path d="M150 14l-10 24h20z" fill="#ffe8bd"/></g><circle cx="150" cy="150" r="86" fill="#171b27" stroke="#2a3143" stroke-width="2"/><text id="dp" x="150" y="148" fill="#fff" font-size="32" font-weight="800" text-anchor="middle"></text><text id="dm" x="150" y="174" fill="#aab4c7" font-size="14" text-anchor="middle"></text></svg>
- <div class="mut" id="us">Select two pets to begin.</div><button class="btn" id="ub" style="margin-top:12px">Spin the dial</button><div id="ur"></div></div></section>${histHtml()}`;
+function crystalSvg(kind){
+ const large=kind==='large';
+ return '<svg width="'+(large?116:92)+'" height="'+(large?116:92)+'" viewBox="0 0 120 120" fill="none" aria-hidden="true"><defs><linearGradient id="crystalMain'+kind+'" x1="18" y1="12" x2="98" y2="107" gradientUnits="userSpaceOnUse"><stop stop-color="#F5D4FF"/><stop offset=".35" stop-color="#A66CF0"/><stop offset="1" stop-color="#4C2DAD"/></linearGradient><linearGradient id="crystalSide'+kind+'" x1="72" y1="22" x2="93" y2="98" gradientUnits="userSpaceOnUse"><stop stop-color="#F7B4FF"/><stop offset="1" stop-color="#6127B8"/></linearGradient></defs><path d="M60 8 96 30 105 71 60 111 15 71 24 30 60 8Z" fill="url(#crystalMain'+kind+')" stroke="#E8C8FF" stroke-width="2.5" stroke-linejoin="round"/><path d="m60 8 13 34-13 69-24-69L60 8Z" fill="#F4E3FF" fill-opacity=".45"/><path d="m60 8 36 22-23 12L60 8Z" fill="#fff" fill-opacity=".62"/><path d="m73 42 32 29-45 40 13-69Z" fill="url(#crystalSide'+kind+')"/><path d="m24 30 36-22-11 43-34 20 9-41Z" fill="#fff" fill-opacity=".12"/><path d="m36 19 11-7" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".85"/></svg>';
+}
+async function up(){
+ let m=2,lock=false;const ch=()=>50/m,source=crystalSvg('small'),target=crystalSvg('large');
+ $('#main').innerHTML='<section class="panel upgrade-page"><div class="mut upgrade-kicker">ROLLFLIP / UPGRADE</div><h2>Crystal Upgrader</h2><p class="mut">Choose a multiplier and watch the upgrade dial. No pets, gems or wallet items are used.</p>'+
+ '<div class="upgrade-flow"><div class="upgrade-slot"><div class="upgrade-crystal">'+source+'</div><b>Arcane Crystal</b><small>Starting tier</small></div><div class="upgrade-connector"><svg width="42" height="24" viewBox="0 0 42 24" fill="none"><path d="M3 12h32m-9-8 9 8-9 8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="upgrade-slot target"><div class="upgrade-crystal">'+target+'</div><b>Celestial Crystal</b><small>Target tier</small></div></div>'+
+ '<div class="stage upgrade-stage"><div class="upgrade-label">SELECT MULTIPLIER</div><div class="row" style="justify-content:center" id="mp">'+[2,3,4,5,10].map(n=>'<button class="chip '+(n===2?'on':'')+'" data-m="'+n+'">'+n+'x</button>').join('')+'</div>'+
+ '<svg id="dial" width="300" height="300" viewBox="0 0 300 300" role="img" aria-label="Upgrade chance dial"><defs><linearGradient id="dg"><stop stop-color="#fb4c1e"/><stop offset="1" stop-color="#ffc15a"/></linearGradient></defs><circle cx="150" cy="150" r="116" fill="none" stroke="#30394c" stroke-width="13"/><circle id="arc" cx="150" cy="150" r="116" fill="none" stroke="url(#dg)" stroke-width="13" stroke-linecap="round" transform="rotate(-90 150 150)"/><g id="ptr"><path d="M150 14l-10 24h20z" fill="#ffe8bd"/></g><circle cx="150" cy="150" r="86" fill="#171b27" stroke="#2a3143" stroke-width="2"/><text id="dp" x="150" y="148" fill="#fff" font-size="32" font-weight="800" text-anchor="middle"></text><text id="dm" x="150" y="174" fill="#aab4c7" font-size="14" text-anchor="middle"></text></svg>'+
+ '<div class="mut" id="us">Ready to upgrade.</div><button class="btn" id="ub" style="margin-top:12px">Upgrade</button><div id="ur"></div></div></section>'+histHtml();
  const paint=()=>{$('#arc').style.strokeDasharray=(ch()/100*729)+' 729';$('#dp').textContent=ch().toFixed(1)+'%';$('#dm').textContent=m+'x'};paint();
- const grid=(id,k)=>{const el=$(id);el.innerHTML=pets.slice(0,120).map((p,i)=>`<button class="pc" data-i="${i}"><img src="${esc(p.imageUrl||'')}" alt="" loading="lazy"><b>${esc(p.name)}</b></button>`).join('')||'<p class="mut">Catalogue unavailable. Refresh to retry.</p>';el.onclick=e=>{const c=e.target.closest('.pc');if(!c)return;el.querySelectorAll('.pc').forEach(x=>x.classList.toggle('on',x===c));const p=pets[+c.dataset.i];if(k)b=p;else a=p;$('#us').textContent=(a?a.name:'Choose a start pet')+' to '+(b?b.name:'choose a target pet')}};grid('#ga',0);grid('#gb',1);
  $('#mp').onclick=e=>{const c=e.target.closest('[data-m]');if(!c)return;m=+c.dataset.m;document.querySelectorAll('#mp .chip').forEach(x=>x.classList.toggle('on',x===c));paint()};
- $('#ub').onclick=async()=>{if(lock)return;if(!a||!b)return toast('Pick a starting and a target pet');lock=true;$('#ub').disabled=true;const win=Math.random()*100<ch(),w=ch()*3.6,t=win?4+Math.random()*(w-8):w+6+Math.random()*(350-w-6),g=$('#ptr');g.style.transition='none';g.style.transform='rotate(0)';void g.getBoundingClientRect();g.style.transition='transform 4.6s cubic-bezier(.08,.78,.13,1)';g.style.transform=`rotate(${1800+t}deg)`;$('#us').textContent='Dial spinning';await sl(4750);
-  $('#us').textContent=win?'Practice success':'Practice miss';$('#ur').innerHTML=`<div class="res"><b>${win?'Success':'Not this time'}</b><div class="mut">${esc(a.name)} to ${esc(b.name)} / ${m}x demo</div></div>`;log('Upgrader',win?'Success':'Miss',m+'x');$('#dial').style.filter=win?'drop-shadow(0 0 22px #fc6f29)':'none';$('#ub').disabled=false;lock=false}}
+ $('#ub').onclick=async()=>{
+  if(lock)return;lock=true;$('#ub').disabled=true;
+  const chance=ch(),win=rnd(10000)<chance*100,w=chance*3.6,t=win?4+rnd(Math.max(1,Math.floor(w-8))):w+6+rnd(Math.max(1,Math.floor(350-w-6))),g=$('#ptr');
+  g.style.transition='none';g.style.transform='rotate(0)';void g.getBoundingClientRect();g.style.transition='transform 4.6s cubic-bezier(.08,.78,.13,1)';g.style.transform='rotate('+(1800+t)+'deg)';
+  $('#us').textContent='Dial spinning';await sl(4750);$('#us').textContent=win?'Upgrade complete':'Upgrade missed';
+  $('#ur').innerHTML='<div class="res"><b>'+(win?'Crystal upgraded':'Upgrade missed')+'</b><div class="mut">Arcane Crystal → Celestial Crystal · '+m+'x</div></div>';
+  $('#dial').style.filter=win?'drop-shadow(0 0 22px #fc6f29)':'none';log('Upgrader',win?'Success':'Miss',m+'x');
+  recordGame('upgrader',win,{multiplier:m,chance:chance,outcome:win?'success':'miss'},win?1:0);$('#ub').disabled=false;lock=false;
+ };
+}
 /* ---- wallet ---- */
 async function wallet(){await loadPets();const o=document.createElement('div');o.className='ov';let type='All';const own=S.inv.map(p=>({...p,type:p.type||(pets.find(x=>x.name===p.name)||{}).type||'Huge'}));
  o.innerHTML=`<section class="md" role="dialog" aria-label="Wallet"><div class="row" style="justify-content:space-between"><div class="row">${avatar(S.user,40)}<div><b>${esc(S.user)}</b><div class="mut" style="font-size:12px">Practice wallet and PS99 collection</div></div></div><button class="chip" id="wc">Close</button></div>
@@ -497,9 +621,64 @@ async function wallet(){await loadPets();const o=document.createElement('div');o
  document.body.appendChild(o);o.onclick=e=>{if(e.target===o)o.remove()};$('#wc').onclick=()=>o.remove();
  const d=()=>{const q=$('#ws').value.toLowerCase(),r=pets.filter(p=>(type==='All'||p.type===type)&&p.name.toLowerCase().includes(q)).slice(0,150);$('#wg').innerHTML=r.map(p=>`<div class="pc"><img src="${esc(p.imageUrl||'')}" alt="" loading="lazy"><b>${esc(p.name)}</b><small class="mut">${esc(p.type)}</small></div>`).join('')||'<p class="mut">No matching pets.</p>'};
  $('#ws').oninput=d;o.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{type=b.dataset.t;o.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x===b));d()});d()}
-/* ---- chat (real server chat) ---- */
-async function chatLoad(){try{const d=await call('/api/chat');for(const m of d.messages||[]){if(m.id<=chatCur)continue;chatCur=m.id;const l=document.createElement('div');l.className='cm';l.innerHTML=`<b>${esc(m.username)}</b><br><span>${esc(m.text)}</span>`;$('#cl').appendChild(l)}$('#cl').scrollTop=$('#cl').scrollHeight}catch{}}
-function chatInit(){chatCur=0;chatLoad();clearInterval(chatT);chatT=setInterval(chatLoad,2500);const s=async()=>{const i=$('#ci'),t=i.value.trim();if(!t)return;$('#cs').disabled=true;try{await call('/api/chat',{method:'POST',body:JSON.stringify({text:t})});i.value='';await chatLoad()}catch(e){toast(e.message)}$('#cs').disabled=false};$('#cs').onclick=s;$('#ci').onkeydown=e=>{if(e.key==='Enter')s()}}
+/* ---- chat, profiles and replay dashboard ---- */
+let chatSignature='';
+function toggleChat(){
+ const app=$('#app');
+ if(window.innerWidth<=1000){app.classList.toggle('chat-mobile-open');$('#chat-toggle').setAttribute('aria-expanded',app.classList.contains('chat-mobile-open')?'true':'false')}
+ else{app.classList.toggle('chat-collapsed');$('#chat-toggle').setAttribute('aria-expanded',app.classList.contains('chat-collapsed')?'false':'true')}
+}
+async function recordGame(game,won,replay,score=0){
+ try{return await call('/api/games/result',{method:'POST',body:JSON.stringify({game,won:!!won,replay:replay||{},score:Number(score)||0})})}
+ catch(e){toast('Could not save this result: '+e.message);return null}
+}
+function replayTitle(g){return ({coinflip:'Coinflip',dice:'Color Dice',upgrader:'PS99 Upgrader'})[g]||'Game'}
+function watchReplay(g){
+ const r=g.replay||{},o=document.createElement('div');o.className='ov profile-overlay';
+ let body='';
+ if(g.game==='coinflip'){
+  body='<div class="replay-coin"><div class="replay-face '+(r.result==='T'?'tails':'heads')+'">'+(r.result==='T'?'T':'H')+'</div></div><div class="replay-summary"><span>Your call</span><b>'+esc(r.call||'—')+'</b><span>Result</span><b>'+esc(r.landed||'—')+'</b></div>';
+ }else if(g.game==='dice'){
+  const rounds=Array.isArray(r.rounds)?r.rounds:[];
+  body='<div class="replay-summary"><span>Match</span><b>'+esc(r.mode||'1v1')+'</b><span>Format</span><b>First to '+esc(r.goal||2)+'</b></div><div class="replay-rounds">'+rounds.map((x,i)=>'<div class="replay-round"><b>Round '+(i+1)+'</b><div class="replay-dice">'+(x.faces||[]).map(v=>'<i style="--die:'+['#e44d55','#fb762d','#eabf48','#40aa7a','#4c8bdc','#9b70d4'][Number(v)]+'"><span></span></i>').join('')+'</div><span>'+esc((x.hits||[]).join(' – '))+' hits</span></div>').join('')+'</div>';
+ }else{
+  body='<div class="replay-upgrade"><div class="upgrade-crystal small">'+crystalSvg('small')+'</div><div class="replay-up-arrow">→</div><div class="upgrade-crystal small">'+crystalSvg('large')+'</div></div><div class="replay-summary"><span>Multiplier</span><b>'+esc(r.multiplier||'—')+'x</b><span>Chance</span><b>'+esc(r.chance||'—')+'%</b><span>Outcome</span><b>'+esc(r.outcome||g.result)+'</b></div>';
+ }
+ o.innerHTML='<section class="profile-modal replay-modal"><div class="profile-modal-top"><div><div class="profile-kicker">MATCH REPLAY</div><h3>'+replayTitle(g)+'</h3><p>'+new Date(g.at).toLocaleString()+'</p></div><button class="profile-close" aria-label="Close">×</button></div><div class="replay-result '+(g.result==='win'?'win':'loss')+'">'+(g.result==='win'?'WIN':'LOSS')+'</div>'+body+'<div class="profile-modal-footer"><span>Recorded result · no stake was placed</span><button class="btn profile-close-bottom">Close replay</button></div></section>';
+ document.body.appendChild(o);o.onclick=e=>{if(e.target===o||e.target.closest('.profile-close,.profile-close-bottom'))o.remove()};
+}
+async function openProfile(id){
+ const pid=String(id||'').replace(/[^0-9]/g,'');if(!pid)return;
+ let d;try{d=await call('/api/profile/'+encodeURIComponent(pid))}catch(e){toast(e.message);return}
+ const p=d.profile||{},st=d.stats||{},games=d.games||[],recent=games.slice(0,14),activity=games.slice(0,20).reverse();
+ const total=st.played||0,wins=st.wins||0,losses=st.losses||0,o=document.createElement('div');o.className='ov profile-overlay';
+ const blocks=activity.map(x=>'<span class="profile-activity '+(x.result==='win'?'win':'loss')+'" title="'+esc(replayTitle(x.game)+' · '+x.result+' · '+new Date(x.at).toLocaleString())+'"></span>').join('');
+ const gameRows=recent.map(g=>'<div class="profile-game-row"><span class="profile-game-mark '+(g.result==='win'?'win':'loss')+'"></span><div class="profile-game-copy"><b>'+replayTitle(g.game)+'</b><small>'+new Date(g.at).toLocaleString()+'</small></div><strong class="'+(g.result==='win'?'text-win':'text-loss')+'">'+g.result.toUpperCase()+'</strong><button class="chip replay-watch" data-replay="'+esc(g.id)+'">Watch replay</button></div>').join('');
+ o.innerHTML='<section class="profile-modal"><div class="profile-cover"><div class="profile-modal-top"><div class="profile-kicker">PLAYER PROFILE</div><button class="profile-close" aria-label="Close">×</button></div></div><div class="profile-identity">'+avatarFor(p.robloxId,p.username,82)+'<div class="profile-name"><h3>'+esc(p.username)+'</h3><span><i></i> Roblox account</span><small>Player ID · '+esc(p.robloxId)+'</small></div><div class="profile-join">Joined<br><b>'+(p.createdAt?new Date(p.createdAt).toLocaleDateString():'—')+'</b></div></div>'+
+  '<div class="profile-stats"><div><small>Games played</small><b>'+total+'</b></div><div><small>Wins</small><b class="text-win">'+wins+'</b></div><div><small>Losses</small><b class="text-loss">'+losses+'</b></div><div><small>Best streak</small><b>'+(st.bestStreak||0)+'</b></div></div>'+
+  '<section class="profile-section"><div class="profile-section-head"><div><h4>Performance</h4><p>'+(st.winRate||0)+'% win rate · green wins · red losses</p></div><b>'+wins+'W / '+losses+'L</b></div><div class="profile-activity-bar">'+(blocks||'<span class="profile-no-games">Play a game to start building your history.</span>')+'</div></section>'+
+  '<section class="profile-section"><div class="profile-section-head"><div><h4>Recent games</h4><p>Completed games recorded to this Roblox account</p></div><b>'+total+' total</b></div><div class="profile-games">'+(gameRows||'<div class="profile-empty">No completed games yet.</div>')+'</div></section>'+
+  '<div class="profile-modal-footer"><span>'+(d.persistent?'Stats saved to your account':'Session history only until the Supabase migration is run')+'</span>'+(String(p.robloxId)===String(S.id)?'<button class="chip" id="profile-logout">Log out</button>':'')+'</div></section>';
+ document.body.appendChild(o);o.onclick=e=>{if(e.target===o||e.target.closest('.profile-close'))o.remove()};
+ o.querySelectorAll('[data-replay]').forEach(b=>b.onclick=()=>{const g=games.find(x=>String(x.id)===b.dataset.replay);if(g)watchReplay(g)});
+ const logout=o.querySelector('#profile-logout');if(logout)logout.onclick=async()=>{try{await call('/api/me/logout',{method:'POST'})}catch{}clearS();location.reload()};
+}
+async function chatLoad(){
+ try{
+  const d=await call('/api/chat'),messages=d.messages||[],sig=messages.map(m=>m.id).join('|');if(sig===chatSignature)return;chatSignature=sig;
+  const list=$('#cl');if(!list)return;
+  list.innerHTML=messages.map(m=>{
+   const id=m.robloxId||m.roblox_id||m.userId||'',name=m.username||'Roblox player',message=m.text||m.message||'';
+   return '<article class="cm"><button class="chat-avatar-button" data-profile="'+esc(id)+'" aria-label="Open '+esc(name)+' profile">'+avatarFor(id,name,34)+'</button><div class="chat-message-content"><button class="chat-user" data-profile="'+esc(id)+'">'+esc(name)+'</button><span>'+esc(message)+'</span></div></article>';
+  }).join('')||'<div class="chat-empty">No messages yet. Start the conversation.</div>';
+  list.querySelectorAll('[data-profile]').forEach(b=>b.onclick=()=>openProfile(b.dataset.profile));list.scrollTop=list.scrollHeight;
+ }catch{}
+}
+function chatInit(){
+ chatSignature='';chatLoad();clearInterval(chatT);chatT=setInterval(chatLoad,3500);
+ const sendMessage=async()=>{const i=$('#ci'),t=i.value.trim();if(!t)return;$('#cs').disabled=true;try{await call('/api/chat',{method:'POST',body:JSON.stringify({text:t})});i.value='';await chatLoad()}catch(e){toast(e.message)}finally{$('#cs').disabled=false}};
+ $('#cs').onclick=sendMessage;$('#ci').onkeydown=e=>{if(e.key==='Enter')sendMessage()};
+}
 /* ---- boot: restore a saved session ---- */
 (async()=>{const s=readS();if(!s)return;Object.assign(S,{user:s.user,id:s.id,img:s.img,token:s.token});$('#go').disabled=true;$('#go').textContent='Restoring...';try{const a=await call('/api/me');if(a.banned)throw Error('banned');enter()}catch{clearS();S.token=null;$('#go').disabled=false;$('#go').textContent='Continue'}})();
 </script></body></html>
