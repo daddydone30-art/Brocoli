@@ -351,7 +351,46 @@ async function renderCollection(){
  try{const response=await fetch('/api/pets');const data=await response.json();if(!response.ok)throw new Error(data.error||'Catalogue unavailable');petCatalog=Array.isArray(data.pets)?data.pets:[];draw()}catch(e){$('#petGrid').innerHTML='<p>Pet catalogue could not load. Please refresh in a moment.</p>';console.error(e)}
  $('#walletBtn').onclick=()=>{const p=$('#walletPanel');p.style.display=p.style.display==='none'?'block':'none'};
 }
-function sidebar(){}
-function chatInit(){}
+function sidebar(){
+ const items=[['home','⌂','Home'],['coin','◉','Coinflip'],['dice','⚄','Dice'],['up','🚀','Upgrader'],['fair','⚖','Fairness']];
+ $('#sb').innerHTML='<small>MENU</small>'+items.map(x=>'<button class="sbb" data-t="'+x[0]+'" title="'+x[2]+'">'+x[1]+'</button>').join('');
+ $('#sb').classList.remove('hid');
+ $('#sb').onclick=e=>{const b=e.target.closest('[data-t]');if(b)showGame(b.dataset.t)};
+}
+function showGame(t){
+ document.querySelectorAll('#sb [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+ if(t==='home')return home();
+ if(t==='coin')return coinGame();
+ if(t==='dice')return diceGame();
+ if(t==='up')return upgradeGame();
+ if(t==='fair')return main.innerHTML='<section class="panel"><h2>Fairness</h2><p>These free practice games use browser randomness. No wagers, deposits or item transfers.</p></section>';
+}
+function home(){
+ main.innerHTML='<section class="banner"><h1>Welcome to RollFlip!</h1><p>Free mini-games, community chat and your collection.</p><button class="wb" data-open="coin">Play Coinflip</button></section><h2 style="margin:24px 0 12px">Games</h2><div class="gg"><div class="gc"><h3>Coinflip</h3><p>Heads or tails — just for fun.</p><button class="btn" data-open="coin">Play</button></div><div class="gc"><h3>Dice</h3><p>Roll a six-sided die.</p><button class="btn" data-open="dice">Play</button></div><div class="gc"><h3>Upgrader practice</h3><p>Try a free probability challenge.</p><button class="btn" data-open="up">Play</button></div></div><section class="panel" style="margin-top:18px"><h2>Wallet</h2><p>Recorded gems: <b>'+fmt(S.bal)+'</b></p><p>Recorded collection items: <b>'+INV.length+'</b></p></section>';
+ main.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>showGame(b.dataset.open));
+}
+function coinGame(){
+ main.innerHTML='<section class="panel"><h2>Coinflip</h2><p class="sub">Free practice only. Nothing is staked or awarded.</p><div class="stage"><div class="coinwrap"><div id="freeCoin" class="coin"><div class="h">HEADS</div><div class="t">TAILS</div></div></div></div><div class="row"><button class="btn" id="freeH">Heads</button><button class="btn b2" id="freeT">Tails</button></div><div class="msg" id="freeResult"></div></section>';
+ const flip=choice=>{const result=Math.random()<.5?'Heads':'Tails';$('#freeCoin').classList.remove('go');void $('#freeCoin').offsetWidth;$('#freeCoin').style.setProperty('--r',result==='Heads'?'0deg':'180deg');$('#freeCoin').classList.add('go');setTimeout(()=>{$('#freeResult').textContent='Result: '+result+(choice===result?' — correct!':' — try again!')},900)};
+ $('#freeH').onclick=()=>flip('Heads');$('#freeT').onclick=()=>flip('Tails');
+}
+function diceGame(){
+ main.innerHTML='<section class="panel"><h2>Dice</h2><p class="sub">Roll for fun. No wagers or payouts.</p><div class="stage"><div class="score" id="freeDice">⚄</div></div><button class="btn" id="rollFree">Roll dice</button></section>';
+ $('#rollFree').onclick=()=>$('#freeDice').textContent=String(1+Math.floor(Math.random()*6));
+}
+function upgradeGame(){
+ main.innerHTML='<section class="panel"><h2>Upgrader practice</h2><p class="sub">Free probability demo. No gems or pets are consumed.</p><select id="freeChance" class="chip"><option value=".5">Easy · 50%</option><option value=".25">Medium · 25%</option><option value=".1">Hard · 10%</option></select><div class="stage"><div class="score" id="freeUpgrade">Ready?</div></div><button class="btn" id="tryFree">Try free upgrade</button></section>';
+ $('#tryFree').onclick=()=>{$('#freeUpgrade').textContent=Math.random()<Number($('#freeChance').value)?'SUCCESS!':'Not this time'};
+}
+let chatCursor=0,chatPoll=null;
+async function chatLoad(){
+ try{const d=await siteApi('/api/chat');for(const m of d.messages||[]){if(m.id<=chatCursor)continue;chatCursor=m.id;const line=document.createElement('div');line.className='cm';line.innerHTML='<div><b>'+esc(m.username)+'</b><p>'+esc(m.text)+'</p></div>';$('#cl').appendChild(line)}$('#cl').scrollTop=$('#cl').scrollHeight}catch(e){console.warn(e)}
+}
+function chatInit(){
+ $('#chat').innerHTML='<div style="font-weight:800;padding:8px">Community chat</div><div id="cl" style="flex:1;overflow:auto"></div><div class="cin"><input id="ci" maxlength="240" placeholder="Message the community"><button class="btn" id="csd">Send</button></div><div class="cft"><span id="on">Live chat</span></div>';
+ $('#chat').classList.remove('hid');chatCursor=0;chatLoad();clearInterval(chatPoll);chatPoll=setInterval(chatLoad,2500);
+ const send=async()=>{const input=$('#ci'),text=input.value.trim();if(!text)return;$('#csd').disabled=true;try{await siteApi('/api/chat',{method:'POST',body:JSON.stringify({text})});input.value='';await chatLoad()}catch(e){$('#on').textContent=e.message}finally{$('#csd').disabled=false}};
+ $('#csd').onclick=send;$('#ci').onkeydown=e=>{if(e.key==='Enter')send()};
+}
 loginView();
 </script></body></html>
