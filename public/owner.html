@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RollFlip Owner Panel</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1024;--panel:#151d3b;--line:#29345e;--text:#eef2ff;--muted:#9aa8d4;--accent:#8b7cff;--red:#ff657d;--green:#4ade9a}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 10% 0,#28205c,transparent 35%),var(--bg);color:var(--text);font:15px Inter,system-ui,sans-serif}
+main{max-width:1200px;margin:35px auto;padding:0 18px}
+h1{margin:0 0 6px;font-size:30px}
+.muted{color:var(--muted)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input,textarea,button{font:inherit;border-radius:10px;border:1px solid var(--line);padding:11px;background:#0e1530;color:var(--text)}
+input,textarea{width:100%}
+button{cursor:pointer;background:#6555dc;border:0;font-weight:700}
+button.secondary{background:#26345e}
+button.danger{background:#a93450}
+.hidden{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.user{padding:14px;background:#101832;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.user:hover{border-color:var(--accent)}
+.tag{font-size:12px;padding:3px 7px;border-radius:20px;background:#28345d;color:#dce4ff}
+.tag.red{background:#63273a}
+.tag.green{background:#164c3b}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:10px;border-bottom:1px solid var(--line)}
+pre{white-space:pre-wrap;word-break:break-word;color:#ffc6ce}
+.editor{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:700px){.editor{grid-template-columns:1fr}}
+.notice{padding:12px;border-radius:10px;background:#392d1a;color:#ffe2a1}
+</style>
+</head>
+<body>
+<main>
+<div class="row" style="justify-content:space-between">
+<div>
+<h1>ROLLFLIP · OWNER PANEL</h1>
+<div class="muted">Registered accounts, balances, inventory and moderation</div>
+</div>
+<a href="/" style="color:#c7c0ff">← Back to site</a>
+</div>
+
+<section id="login" class="panel" style="max-width:460px;margin:40px auto">
+<h2>Owner sign in</h2>
+<p class="muted">Use the OWNER_PASSWORD environment variable configured in your hosting dashboard.</p>
+<input id="password" type="password" placeholder="Owner password" autocomplete="current-password">
+<div class="row" style="margin-top:12px">
+<button id="loginBtn">Sign in</button>
+</div>
+<p id="loginError" class="muted"></p>
+</section>
+
+<section id="dashboard" class="hidden">
+<div class="notice">
+Owner actions are recorded in the audit log. Balance and inventory changes affect the server-side account record. View-as-user / impersonation is intentionally not provided; use the read-only user details here for support.
+</div>
+
+<div class="row" style="justify-content:space-between;margin:16px 0">
+<div id="count" class="muted"></div>
+<div class="row">
+<input id="search" placeholder="Search username or Roblox ID" style="width:260px">
+<button id="refresh" class="secondary">Refresh</button>
+<button id="logout" class="danger">Log out</button>
+</div>
+</div>
+
+<div class="grid" id="users"></div>
+
+<div id="detail" class="panel hidden">
+<div class="row" style="justify-content:space-between">
+<div>
+<h2 id="title">User</h2>
+<div id="meta" class="muted"></div>
+</div>
+<button id="close" class="secondary">Close</button>
+</div>
+
+<div class="editor" style="margin-top:16px">
+<label>Balance<input id="balance" type="number" min="0" step="1"></label>
+<label>Inventory JSON<textarea id="inventory" rows="9" spellcheck="false"></textarea></label>
+</div>
+
+<p class="muted">Inventory format: an array of objects such as [{"name":"Blue Fox","val":400,"c":"#6cc3ff"}].</p>
+
+<div class="row">
+<button id="save">Save balance + inventory</button>
+<button id="ban" class="danger">Ban user</button>
+<button id="unban" class="secondary">Unban</button>
+<button id="mute" class="danger">Mute chat</button>
+<button id="unmute" class="secondary">Unmute</button>
+</div>
+<div id="saveMsg" class="muted" style="margin-top:10px"></div>
+</div>
+
+<div class="panel">
+<h2>Recent owner audit log</h2>
+<div style="overflow:auto">
+<table>
+<thead>
+<tr><th>Time</th><th>Action</th><th>User ID</th><th>Details</th></tr>
+</thead>
+<tbody id="audit"></tbody>
+</table>
+</div>
+</div>
+</section>
+</main>
+
+<script>
+let token='',users=[],selected=null;
+const $=s=>document.querySelector(s);
+
+async function api(path,opts={}){
+ const r=await fetch(path,{
+  ...opts,
+  headers:{
+   'Content-Type':'application/json',
+   ...(token?{Authorization:'Bearer '+token}:{}),
+   ...(opts.headers||{})
+  }
+ });
+ let d={};
+ try{d=await r.json()}catch{}
+ if(!r.ok)throw Error(d.error||'Request failed');
+ return d;
+}
+
+$('#loginBtn').onclick=async()=>{
+ try{
+  const d=await api('/api/admin/login',{
+   method:'POST',
+   body:JSON.stringify({password:$('#password').value})
+  });
+  token=d.token;
+  $('#login').classList.add('hidden');
+  $('#dashboard').classList.remove('hidden');
+  await refresh();
+ }catch(e){
+  $('#loginError').textContent=e.message;
+ }
+};
+
+$('#password').onkeydown=e=>{
+ if(e.key==='Enter')$('#loginBtn').click();
+};
+
+$('#logout').onclick=()=>{
+ token='';
+ $('#dashboard').classList.add('hidden');
+ $('#login').classList.remove('hidden');
+ $('#password').value='';
+};
+
+$('#refresh').onclick=refresh;
+$('#search').oninput=draw;
+$('#close').onclick=()=>$('#detail').classList.add('hidden');
+
+async function refresh(){
+ const d=await api('/api/admin/users');
+ users=d.users||[];
+ $('#count').textContent=users.length+' registered users';
+
+ $('#audit').innerHTML=(d.audit||[]).map(a=>`
+ <tr>
+ <td>${new Date(a.at).toLocaleString()}</td>
+ <td>${esc(a.action)}</td>
+ <td>${esc(a.target)}</td>
+ <td>${esc(JSON.stringify(a.details))}</td>
+ </tr>`).join('')||'<tr><td colspan="4">No actions yet</td></tr>';
+
+ draw();
+}
+
+function esc(x){
+ return String(x??'').replace(/[&<>"']/g,c=>({
+  '&':'&amp;',
+  '<':'&lt;',
+  '>':'&gt;',
+  '"':'&quot;',
+  "'":'&#39;'
+ }[c]));
+}
+
+function draw(){
+ const q=$('#search').value.toLowerCase();
+ const a=users.filter(u=>(u.username+' '+u.id).toLowerCase().includes(q));
+
+ $('#users').innerHTML=a.map(u=>`
+ <div class="user" data-id="${esc(u.id)}">
+ <b>@${esc(u.username)}</b>
+ <div class="muted" style="font-size:12px">Roblox ID: ${esc(u.id)}</div>
+ <div style="margin:9px 0">
+ Balance: <b>${Number(u.balance).toLocaleString()}</b>
+ · Inventory: ${u.inventory?.length||0}
+ </div>
+ <span class="tag ${u.banned?'red':'green'}">${u.banned?'BANNED':'ACTIVE'}</span>
+ <span class="tag ${u.muted?'red':''}">${u.muted?'MUTED':'CHAT OK'}</span>
+ </div>`).join('')||'<p class="muted">No users found.</p>';
+
+ document.querySelectorAll('[data-id]').forEach(el=>{
+  el.onclick=()=>openUser(el.dataset.id);
+ });
+}
+
+function openUser(id){
+ selected=users.find(u=>u.id===id);
+ if(!selected)return;
+
+ $('#detail').classList.remove('hidden');
+ $('#title').textContent='@'+selected.username;
+
+ $('#meta').textContent=
+ 'Roblox ID '+selected.id+
+ ' · Registered '+new Date(selected.createdAt).toLocaleString()+
+ ' · Last login '+
+ (selected.lastLogin?new Date(selected.lastLogin).toLocaleString():'—');
+
+ $('#balance').value=selected.balance;
+ $('#inventory').value=JSON.stringify(selected.inventory||[],null,2);
+ $('#saveMsg').textContent='';
+ $('#detail').scrollIntoView({behavior:'smooth'});
+}
+
+async function update(data){
+ if(!selected)return;
+
+ try{
+  const d=await api('/api/admin/users/'+selected.id,{
+   method:'PATCH',
+   body:JSON.stringify(data)
+  });
+
+  selected=d.user;
+  $('#saveMsg').textContent='Saved successfully.';
+  await refresh();
+  openUser(selected.id);
+ }catch(e){
+  $('#saveMsg').textContent=e.message;
+ }
+}
+
+$('#save').onclick=()=>{
+ let inventory;
+
+ try{
+  inventory=JSON.parse($('#inventory').value);
+  if(!Array.isArray(inventory))throw Error('Inventory must be a JSON array');
+ }catch(e){
+  $('#saveMsg').textContent='Invalid inventory JSON: '+e.message;
+  return;
+ }
+
+ update({
+  balance:Number($('#balance').value),
+  inventory
+ });
+};
+
+$('#ban').onclick=()=>{
+ const reason=prompt('Ban reason (optional):','');
+ if(reason!==null)update({banned:true,banReason:reason});
+};
+
+$('#unban').onclick=()=>update({banned:false,banReason:''});
+
+$('#mute').onclick=()=>{
+ const reason=prompt('Mute reason (optional):','');
+ if(reason!==null)update({muted:true,muteReason:reason});
+};
+
+$('#unmute').onclick=()=>update({muted:false,muteReason:''});
+</script>
+</body>
+</html>
