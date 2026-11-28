@@ -155,7 +155,7 @@ returns table(sender_balance numeric, recipient_balance numeric)
 language plpgsql
 security definer
 set search_path = public
-as $
+as $rollflip_tip$
 declare
   v_sender_balance numeric;
   v_recipient_balance numeric;
@@ -193,7 +193,7 @@ begin
 
   return query select v_sender_after, v_recipient_after;
 end;
-$;
+$rollflip_tip$;
 
 revoke all on function public.rollflip_tip_gems(text, text, numeric) from public, anon, authenticated;
 grant execute on function public.rollflip_tip_gems(text, text, numeric) to service_role;
