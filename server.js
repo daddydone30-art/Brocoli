@@ -45,6 +45,8 @@ async function api(req,res,url){
    return send(res,502,{error:e&&e.name==='AbortError'?'Roblox verification service timed out. Please try again.':'Could not reach the Roblox verification service. Please try again.'});
   }finally{clearTimeout(verifyTimer)}
   if(!vr||!vr.verified)return send(res,403,{error:vr?.filtered?'Roblox filtered the verification text in your About section. Use the short code and make sure it appears exactly as shown.':(vr?.error||'Roblox bio verification failed. Make sure the exact short code is visible in your About section, then try again.')});
+  // Never allow a valid code on one Roblox profile to register under another username.
+  if(String(vr.userId||'')!==userId||String(vr.username||'').toLowerCase()!==username.toLowerCase())return send(res,403,{error:'The Roblox username and user ID do not match. Please restart verification with your current Roblox username.'});
   let u=db.users[userId];if(!u)u=db.users[userId]={id:userId,username,balance:1000,inventory:[],createdAt:new Date().toISOString(),banned:false,muted:false,banReason:'',muteReason:''};
   u.username=username;u.lastLogin=new Date().toISOString();try{await persistUser(u)}catch(e){console.error('[supabase] User save failed:',e.message);return send(res,503,{error:'Could not save your account. Please try again.'})}console.log('[register] user saved', {userId,elapsedMs:Date.now()-startedAt});if(u.banned)return send(res,403,{banned:true,banReason:u.banReason,error:'This account is banned'});
   const token=crypto.randomBytes(32).toString('hex');sessions.set(token,userId);return send(res,200,{token,balance:u.balance,inventory:u.inventory});
