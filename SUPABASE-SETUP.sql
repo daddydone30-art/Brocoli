@@ -104,7 +104,7 @@ create index if not exists dice_rooms_host_idx
 create table if not exists public.upgrader_stock (
   item_key text primary key,
   label text not null,
-  quantity bigint not null default 0 check (quantity >= 0),
+  quantity numeric not null default 0 check (quantity >= 0),
   updated_by text not null default 'owner',
   updated_at timestamptz not null default now()
 );
@@ -130,6 +130,7 @@ create table if not exists public.upgrader_house_stock (
   updated_by text not null default 'owner',
   updated_at timestamptz not null default now()
 );
+alter table public.upgrader_house_stock alter column quantity type numeric using quantity::numeric;
 alter table public.upgrader_house_stock add column if not exists value_source text not null default 'Manual';
 alter table public.upgrader_house_stock enable row level security;
 grant select, insert, update, delete on public.upgrader_house_stock to service_role;
@@ -739,14 +740,15 @@ drop function if exists public.rollflip_upgrader_roll(text,text,text,numeric,tex
 -- Drop the exact seven-argument signature before recreating it. The parameter
 -- order is (text, text, text, numeric, text, numeric, text).
 drop function if exists public.rollflip_upgrader_roll(text,text,text,numeric,text,numeric,text);
+drop function if exists public.rollflip_upgrader_roll(text,text,text,numeric,text,numeric,text,numeric);
 create function public.rollflip_upgrader_roll(
- p_player_id text,p_start_kind text,p_start_item_id text,p_start_gems numeric,p_target_key text,p_chance numeric,p_reward_id text
-) returns table(won boolean,remaining_stock bigint,new_balance numeric,new_inventory jsonb,tax_percent numeric,tax_amount numeric,net_value numeric,owner_balance numeric)
+ p_player_id text,p_start_kind text,p_start_item_id text,p_start_gems numeric,p_target_key text,p_chance numeric,p_reward_id text,p_target_gems numeric
+) returns table(won boolean,remaining_stock numeric,new_balance numeric,new_inventory jsonb,tax_percent numeric,tax_amount numeric,net_value numeric,owner_balance numeric)
 language plpgsql security definer set search_path=public
 as $rollflip_upgrader_roll$
 declare
  v_user public.users%rowtype;v_owner public.users%rowtype;v_stock public.upgrader_house_stock%rowtype;v_inventory jsonb;v_balance numeric;
- v_start_item jsonb;v_start_value numeric;v_tax_percent numeric:=0;v_owner_id text:='12068706175';v_tax_amount numeric:=0;v_net_value numeric:=0;
+ v_start_item jsonb;v_start_value numeric;v_target_value numeric;v_tax_percent numeric:=0;v_owner_id text:='12068706175';v_tax_amount numeric:=0;v_net_value numeric:=0;
  v_owner_balance numeric:=null;v_expected_chance numeric;v_won boolean;
 begin
  if p_player_id is null or p_start_kind not in ('pet','gems') or p_target_key is null or p_target_key='' or p_reward_id is null or p_reward_id=''
@@ -775,22 +777,34 @@ begin
   select coalesce(jsonb_agg(e.item),'[]'::jsonb) into v_inventory from jsonb_array_elements(v_inventory) e(item) where e.item->>'id'<>p_start_item_id;
  end if;
  select * into v_stock from public.upgrader_house_stock where item_key=p_target_key for update;
- if not found or v_stock.quantity<1 then raise exception using errcode='P0002',message='Target is out of stock';end if;
- if v_stock.value<=v_start_value then raise exception using errcode='22023',message='The target must be worth more than the starting item';end if;
- v_expected_chance:=least(66,95*v_start_value/v_stock.value);
+ if not found or v_stock.quantity<=0 then raise exception using errcode='P0002',message='Target is out of stock';end if;
+ if v_stock.category='Gems' then
+  if p_target_gems is null or p_target_gems<>trunc(p_target_gems) or p_target_gems<1 or p_target_gems>v_stock.value*v_stock.quantity then
+   raise exception using errcode='22023',message='Choose a whole gem prize within the available house stock';
+  end if;
+  v_target_value:=p_target_gems;
+ else
+  v_target_value:=v_stock.value;
+ end if;
+ if v_target_value<=v_start_value then raise exception using errcode='22023',message='The target must be worth more than the starting item';end if;
+ v_expected_chance:=least(66,95*v_start_value/v_target_value);
  if abs(p_chance-v_expected_chance)>0.01 then raise exception using errcode='22023',message='Upgrade odds do not match the item values; refresh and try again';end if;
  if v_stock.category='Huge' and p_chance>60 then raise exception using errcode='22023',message='Huge target odds cannot exceed 60 percent';end if;
- v_net_value:=v_stock.value;v_won:=random()*100<p_chance;
+ v_net_value:=v_target_value;v_won:=random()*100<p_chance;
  if v_won then
-  if p_player_id<>v_owner_id and v_tax_percent>0 then v_tax_amount:=floor(v_stock.value*v_tax_percent/100);end if;
-  v_net_value:=v_stock.value-v_tax_amount;
+  if p_player_id<>v_owner_id and v_tax_percent>0 then v_tax_amount:=floor(v_target_value*v_tax_percent/100);end if;
+  v_net_value:=v_target_value-v_tax_amount;
   if v_stock.category='Gems' then v_balance:=v_balance+v_net_value;
   else v_inventory:=v_inventory||jsonb_build_array(jsonb_build_object('id',p_reward_id,'name',v_stock.item_name,'type',v_stock.category,'val',v_net_value,'imageUrl',v_stock.image_url));end if;
   if v_tax_amount>0 then update public.users set balance=balance+v_tax_amount where roblox_id=v_owner_id returning balance into v_owner_balance;
   elsif p_player_id=v_owner_id then v_owner_balance:=v_balance;end if;
   insert into public.upgrader_tax_events(roll_id,player_roblox_id,player_username,owner_roblox_id,target_name,target_category,gross_value,tax_percent,tax_amount,net_value)
-   values(p_reward_id,p_player_id,v_user.username,v_owner_id,v_stock.item_name,v_stock.category,v_stock.value,case when p_player_id=v_owner_id then 0 else v_tax_percent end,v_tax_amount,v_net_value);
-  update public.upgrader_house_stock set quantity=quantity-1,updated_at=now() where item_key=p_target_key returning quantity into remaining_stock;
+   values(p_reward_id,p_player_id,v_user.username,v_owner_id,v_stock.item_name,v_stock.category,v_target_value,case when p_player_id=v_owner_id then 0 else v_tax_percent end,v_tax_amount,v_net_value);
+  if v_stock.category='Gems' then
+   update public.upgrader_house_stock set quantity=quantity-(v_target_value/v_stock.value),updated_at=now() where item_key=p_target_key returning quantity into remaining_stock;
+  else
+   update public.upgrader_house_stock set quantity=quantity-1,updated_at=now() where item_key=p_target_key returning quantity into remaining_stock;
+  end if;
  else remaining_stock:=v_stock.quantity;if p_player_id=v_owner_id then v_owner_balance:=v_balance;end if;end if;
  update public.users set inventory=v_inventory,balance=v_balance where roblox_id=p_player_id;
  if p_player_id=v_owner_id then v_owner_balance:=v_balance;end if;
@@ -811,6 +825,7 @@ grant execute on function public.rollflip_join_room(text,text,text,jsonb,text,nu
 grant execute on function public.rollflip_exit_room(text,text,text) to service_role;
 grant execute on function public.rollflip_settle_room(text,text,text,text,jsonb,jsonb,jsonb) to service_role;
 revoke all on function public.rollflip_upgrader_roll(text,text,text,numeric,text,numeric,text) from public,anon,authenticated;
-grant execute on function public.rollflip_upgrader_roll(text,text,text,numeric,text,numeric,text) to service_role;
+revoke all on function public.rollflip_upgrader_roll(text,text,text,numeric,text,numeric,text,numeric) from public,anon,authenticated;
+grant execute on function public.rollflip_upgrader_roll(text,text,text,numeric,text,numeric,text,numeric) to service_role;
 
 notify pgrst, 'reload schema';
