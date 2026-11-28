@@ -152,7 +152,8 @@ tr:hover td{background:#ffffff04}
       <label for="dial-position">Position around the dial</label>
       <div class="form-row"><input id="dial-position" type="range" min="0" max="359" step="1" value="0" style="width:100%;padding:0"><strong id="dial-position-value" style="min-width:54px;text-align:right">0°</strong></div>
       <div class="helper">0° = top · 90° = right · 180° = bottom · 270° = left. Moves clockwise.</div>
-      <div style="margin-top:14px"><button class="btn" id="dial-position-save">Save win-zone position</button></div>
+      <div class="helper" id="dial-position-status">Loading saved position…</div>
+      <div style="margin-top:14px"><button class="btn" id="dial-position-save" disabled>Save win-zone position</button></div>
      </div>
      <div class="note">This is only the visual landing position. The server still rolls the result, and the 66% maximum win chance stays unchanged.</div>
     </div>
@@ -276,9 +277,18 @@ function dialPositionLabel(value){
  $('#dial-position-value').textContent=n+'°'+direction;
 }
 async function refreshDialPosition(){
- const data=await request('/api/admin/upgrader/dial-position');
- $('#dial-position').value=Number(data.offsetDegrees)||0;
- dialPositionLabel($('#dial-position').value);
+ const input=$('#dial-position'),save=$('#dial-position-save');
+ try{
+  const data=await request('/api/admin/upgrader/dial-position');
+  input.value=Number(data.offsetDegrees)||0;
+  input.disabled=false;save.disabled=false;
+  dialPositionLabel(input.value);
+  $('#dial-position-status').textContent='Saved position loaded. The win-zone size and odds are unchanged.';
+ }catch(e){
+  input.disabled=true;save.disabled=true;
+  $('#dial-position-status').textContent='Position control unavailable: '+e.message+' Run the latest SUPABASE-SETUP.sql and redeploy Railway.';
+  throw e;
+ }
 }
 async function saveDialPosition(){
  const offset=Number($('#dial-position').value);
@@ -416,8 +426,17 @@ function renderAudit(){
  $('#audit-body').innerHTML=audit.map(x=>'<tr><td>'+new Date(x.at).toLocaleString()+'</td><td>'+escapeHtml(x.action)+'</td><td>'+escapeHtml(x.target)+'</td><td>'+escapeHtml(JSON.stringify(x.details||{}))+'</td></tr>').join('')||'<tr><td colspan="4" class="empty">No audit activity yet.</td></tr>';
 }
 async function refreshAll(){
- try{await Promise.all([refreshHouseStock(),refreshTaxSettings(),refreshDialPosition(),loadPlayers()])}
- catch(e){showMessage('#app-message',e.message,true)}
+ const core=[
+  ['House stock',refreshHouseStock()],
+  ['Tax settings',refreshTaxSettings()],
+  ['Player list',loadPlayers()]
+ ];
+ const results=await Promise.allSettled(core.map(x=>x[1]));
+ const errors=[];
+ results.forEach((result,index)=>{if(result.status==='rejected')errors.push(core[index][0]+': '+result.reason.message)});
+ try{await refreshDialPosition()}catch(e){errors.push('Win-zone setting: '+e.message)}
+ if(errors.length)showMessage('#app-message','Some owner tools could not load. '+errors.join(' | '),true);
+ else showMessage('#app-message','Owner panel data refreshed.');
 }
 function setTab(tab){
  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
