@@ -240,7 +240,7 @@ async function up(){
   <div class="stage">
    <svg id="dial" viewBox="0 0 300 300"><defs><linearGradient id="dg"><stop stop-color="#fb4c1e"/><stop offset="1" stop-color="#ffc15a"/></linearGradient></defs><circle cx="150" cy="150" r="116" fill="none" stroke="#30394c" stroke-width="13"/><circle id="arc" cx="150" cy="150" r="116" fill="none" stroke="url(#dg)" stroke-width="13" stroke-linecap="round" stroke-dasharray="0 729" transform="rotate(-90 150 150)"/><g id="ptr"><path d="M150 14l-10 24h20z" fill="#ffe8bd"/></g><circle cx="150" cy="150" r="86" fill="#171b27" stroke="#2a3143" stroke-width="2"/><text id="dp" x="150" y="148" fill="#fff" font-size="32" font-weight="800" text-anchor="middle">--</text><text id="dm" x="150" y="174" fill="#aab4c7" font-size="14" text-anchor="middle">WIN CHANCE</text></svg>
    <div class="mut" id="us">Select a starting item and a house-stock target.</div>
-   <div class="mut" id="stk" style="margin-top:6px">A failed attempt consumes the selected starting item. A win awards the target.</div>
+   <div class="mut" id="stk" style="margin-top:6px">Every attempt consumes the starting item. A win awards the target.</div>
    <button class="btn" id="ub" style="margin-top:12px" disabled>Upgrade</button><div id="ur"></div>
   </div>
  </section>
@@ -304,7 +304,7 @@ async function up(){
   $('#ur').innerHTML=`<div class="res"><b>${win?'Success':'Not this time'}</b><div class="mut">${esc(a.name)} → ${esc(b.name)} · ${Number(chance).toFixed(1)}% chance (${info.ratio.toFixed(2)}×)</div><div class="mut">${win?(b.category==='Gems'?'You received '+fmt(b.value)+' gems.':'You received '+esc(b.name)+'.'):'Your starting item was consumed.'}</div></div>`;
   log('Upgrader',win?'Success':'Miss',info.ratio.toFixed(2)+'x');
   call('/api/games/result',{method:'POST',body:JSON.stringify({game:'upgrader',won:win,score:info.ratio,replay:{from:a.name,to:b.name,mult:info.ratio,chance}})}).catch(()=>{});
-  $('#dial').style.filter=win?'drop-shadow(0 0 22px #fc6f29)':'none';lock=false;
+  $('#dial').style.filter=win?'drop-shadow(0 0 22px #fc6f29)':'none';lock=false;a=null;b=null;
   await loadHouseStock().catch(()=>{});renderStart();paint();
  };
 }
