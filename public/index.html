@@ -255,7 +255,7 @@ async function profile(id){
 document.addEventListener('click',e=>{const p=e.target.closest('[data-u]');if(p)profile(p.dataset.u)});
 /* ---- upgrader ---- */
 async function up(){
- let a=null,b=null,lock=false,houseStock=[],taxPercent=0,isOwner=false,startKind='gems',startGemsText='1B';const v0=VIEW;
+ let a=null,b=null,lock=false,houseStock=[],taxPercent=0,isOwner=false,dialOffset=0,startKind='gems',startGemsText='1B';const v0=VIEW;
  await loadPets();if(v0!==VIEW)return;
  const categoryOrder=['Gems','Gargantuan','Titanic','Huge'];
  const sortStock=list=>[...list].sort((x,y)=>categoryOrder.indexOf(x.category)-categoryOrder.indexOf(y.category)||Number(y.value)-Number(x.value)||x.name.localeCompare(y.name));
@@ -289,6 +289,7 @@ async function up(){
  };
  const paint=()=>{
   const info=chanceInfo(),pct=info.valid?info.chance:0;
+  $('#arc').setAttribute('transform','rotate('+(dialOffset-90)+' 150 150)');
   $('#arc').style.strokeDasharray=(pct/100*729)+' 729';
   $('#dp').textContent=info.valid?pct.toFixed(1)+'%':'--';
   $('#dm').textContent=info.valid?info.ratio.toFixed(2)+'x':'WIN CHANCE';
@@ -321,7 +322,7 @@ async function up(){
   }).join('');
  };
  const loadHouseStock=async()=>{
-  const d=await call('/api/upgrader/house-stock');houseStock=sortStock(d.stock||[]);taxPercent=Number(d.taxPercent)||0;isOwner=!!d.isOwner;
+  const d=await call('/api/upgrader/house-stock');houseStock=sortStock(d.stock||[]);taxPercent=Number(d.taxPercent)||0;isOwner=!!d.isOwner;dialOffset=((Math.trunc(Number(d.winZoneOffset)||0)%360)+360)%360;
   renderTargets();renderHouseStock();paint();
  };
  $('#start-gems-tab').onclick=()=>{startKind='gems';a=null;renderStart();paint()};
@@ -337,7 +338,7 @@ async function up(){
   try{
    result=await call('/api/upgrader/roll',{method:'POST',body:JSON.stringify({startKind,startItemId:startKind==='pet'?String(a.id||''):'',startGems:startKind==='gems'?parseGemAmount(startGemsText):0,targetKey:b.item_key})});
   }catch(e){lock=false;paint();toast(e.message);return}
-  const chance=Number(result.chance)||info.chance,win=!!result.won,w=chance*3.6,t=win?4+Math.random()*Math.max(1,w-8):w+6+Math.random()*(350-w-6),g=$('#ptr');
+  const chance=Number(result.chance)||info.chance,win=!!result.won,w=chance*3.6,baseT=win?4+Math.random()*Math.max(1,w-8):w+6+Math.random()*(350-w-6),t=(dialOffset+baseT)%360,g=$('#ptr');
   g.style.transition='none';g.style.transform='rotate(0)';void g.getBoundingClientRect();g.style.transition='transform 4.6s cubic-bezier(.08,.78,.13,1)';g.style.transform=`rotate(${1800+t}deg)`;
   $('#us').textContent='Dial spinning';await sl(4750);if(v0!==VIEW)return;
   S.inv=Array.isArray(result.inventory)?result.inventory:S.inv;S.bal=Number(result.balance??S.bal)||0;
