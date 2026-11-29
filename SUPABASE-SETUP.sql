@@ -132,7 +132,7 @@ create table if not exists public.upgrader_house_stock (
 );
 alter table public.upgrader_house_stock alter column quantity type numeric using quantity::numeric;
 -- Upgrade older installations too: their original CHECK constraint may reject Titanic/Gargantuan.
-do $
+do $$
 declare
  c record;
 begin
@@ -145,7 +145,7 @@ begin
  loop
   execute format('alter table public.upgrader_house_stock drop constraint %I',c.conname);
  end loop;
-end $;
+end $$;
 alter table public.upgrader_house_stock
  add constraint upgrader_house_stock_category_check
  check (category in ('Gems','Gargantuan','Titanic','Huge'));
