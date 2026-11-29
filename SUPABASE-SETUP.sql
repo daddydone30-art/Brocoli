@@ -556,7 +556,7 @@ begin
  v_balance:=v_user.balance;v_inventory:=coalesce(v_user.inventory,'[]'::jsonb);
  if p_kind='gems' then
   if p_amount is null or p_amount<>trunc(p_amount) or p_amount<1 or p_amount>1000000000 then raise exception using errcode='22023',message='Enter a whole gem stake from 1 to 1,000,000,000'; end if;
-  if p_expected_value is not null and p_amount<>p_expected_value then raise exception using errcode='22023',message='Your gem stake must exactly match the room stake value'; end if;
+  if p_expected_value is not null and (p_amount<ceil(p_expected_value*0.85) or p_amount>floor(p_expected_value*1.15)) then raise exception using errcode='22023',message='Your gem stake must be within 85% to 115% of the room stake value'; end if;
   if v_balance<p_amount then raise exception using errcode='22023',message='You do not have enough gems for that stake'; end if;
   v_value:=p_amount;v_balance:=v_balance-p_amount;v_stake:=jsonb_build_object('kind','gems','value',v_value);
  elsif p_kind='pet' then
@@ -565,7 +565,7 @@ begin
   if v_item is null then raise exception using errcode='P0002',message='That pet is no longer in your inventory'; end if;
   v_value:=coalesce(nullif(v_item->>'val','')::numeric,nullif(v_item->>'value','')::numeric,0);
   if v_value<=0 then raise exception using errcode='22023',message='That pet needs a positive gem value before it can be staked'; end if;
-  if p_expected_value is not null and v_value<>p_expected_value then raise exception using errcode='22023',message='Choose a pet with exactly the same gem value as this room stake'; end if;
+  if p_expected_value is not null and (v_value<ceil(p_expected_value*0.85) or v_value>floor(p_expected_value*1.15)) then raise exception using errcode='22023',message='Choose a pet valued within 85% to 115% of this room stake'; end if;
   select coalesce(jsonb_agg(e.item),'[]'::jsonb) into v_inventory from jsonb_array_elements(v_inventory) e(item) where e.item->>'id'<>p_item_id;
   v_stake:=jsonb_build_object('kind','pet','value',v_value,'item',v_item);
  else raise exception using errcode='22023',message='Choose Gems or Pet as your stake'; end if;
