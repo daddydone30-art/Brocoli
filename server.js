@@ -229,7 +229,7 @@ async function api(req,res,url){
    const own=u?playable.filter(x=>x.players.some(p=>String(p.robloxId)===String(u.id))):[];
    const current=own.find(x=>x.status==='waiting'||x.status==='active')||own.find(x=>x.status==='finished')||null;
    for(const activeRoom of playable.filter(x=>x.status==='active'))queueMatchAutoPlay('coinflip',activeRoom.code);
-   return send(res,200,{rooms:playable.filter(x=>x.status==='waiting'),active:current});
+   return send(res,200,{rooms:playable.filter(x=>x.status==='waiting'||x.status==='active'),active:current});
   }catch(e){console.error('[coinflip] room list failed:',e.message);return send(res,503,{error:'Coinflip rooms are unavailable: '+coinflipSupabaseHint(e)})}
  }
  if(req.method==='POST'&&url.pathname==='/api/coinflip/rooms'){
@@ -306,7 +306,7 @@ const diceRoomPath=url.pathname.match(/^\/api\/dice\/rooms\/([A-F0-9]{8})(?:\/(j
    const playable=visible.filter(x=>Number(x.stake?.value)>0);
    const active=u?playable.find(x=>x.players.some(p=>String(p.robloxId)===String(u.id)))||null:null;
    for(const activeRoom of playable.filter(x=>x.status==='active'))queueMatchAutoPlay('dice',activeRoom.code);
-   return send(res,200,{rooms:playable.filter(x=>x.status==='waiting'),active});
+   return send(res,200,{rooms:playable.filter(x=>x.status==='waiting'||x.status==='active'),active});
   }catch(e){console.error('[dice] room list failed:',e.message);return send(res,503,{error:'Dice rooms are not ready yet. Run the updated SUPABASE-SETUP.sql.'})}
  }
  if(req.method==='POST'&&url.pathname==='/api/dice/rooms'){
