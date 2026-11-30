@@ -615,7 +615,7 @@ async function up(){
    const tax=(!isOwner?Math.floor(info.targetValue*taxPercent/100):0),net=info.targetValue-tax;
    $('#stk').textContent=tax>0?('On win: '+fmt(tax)+' gems tax to owner · '+fmt(net)+' gems net prize value.'):('On win: '+fmt(net)+' gems prize value · '+taxPercent.toFixed(2)+'% tax'+(isOwner?' (owner account exempt)':''));
   }else $('#stk').textContent='A failed attempt consumes the selected starting item. Tax only applies to successful wins.';
-  $('#ub').disabled=!info.valid||lock;
+  $('#ub').textContent=S.token?'Upgrade':'Sign in to upgrade';$('#ub').disabled=S.token?(!info.valid||lock):lock;
  };
  const renderStart=()=>{
   const el=$('#ga'),gemBox=$('#start-gems-box');
@@ -652,6 +652,7 @@ async function up(){
  $('#hs-refresh').onclick=()=>loadHouseStock().catch(e=>toast(e.message));
  try{await loadHouseStock()}catch(e){$('#gb').innerHTML='<p class="mut">House stock could not load. '+esc(e.message)+'</p>';$('#house-stock-list').textContent='House stock unavailable.'}
  $('#ub').onclick=async()=>{
+  if(!S.token){openLogin();return}
   if(lock)return;const info=chanceInfo();if(!info.valid)return toast(info.reason);
   lock=true;paint();let result;
   try{
