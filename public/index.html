@@ -453,24 +453,24 @@ function lobby(g){const G=GM[g],v0=VIEW;let tab='open',data={rooms:[],active:nul
  let t;const poll=async()=>{if(v0!==VIEW||!$('#ml'))return clearInterval(t);try{data=await call(G.api);paint()}catch(e){if($('#ml')&&!data.rooms.length)$('#ml').innerHTML='<p class="mut" style="text-align:center;padding:30px">'+esc(e.message)+'</p>'}};
  t=setInterval(poll,2500);poll();
  const loadH=async()=>{try{const d=await call('/api/profile/'+S.id);hist=(d.games||[]).filter(x=>x.game===G.hk);paint()}catch{}};
- document.querySelectorAll('[data-tb]').forEach(b=>b.onclick=()=>{tab=b.dataset.tb;document.querySelectorAll('[data-tb]').forEach(x=>x.classList.toggle('on',x===b));if(tab==='done')loadH();paint()});
- const after=code=>{poll();openRoom(g,code)};$('#cr').onclick=()=>createM(g,after);$('#rf').onclick=()=>poll();
- $('#ml').onclick=e=>{const btn=e.target.closest('[data-o]');if(!btn)return;const r=list().find(x=>x.code===btn.dataset.o);if(!r)return;if(mine(r)){openRoom(g,r.code);return}if(r.status!=='waiting'){toast('This room is no longer open. Refresh the list.');poll();return}joinM(g,r,after)}}
-function createM(g,cb){const o={side:'H',mode:2,n:2,cols:[0,4],goal:2};
+ document.querySelectorAll('[data-tb]').forEach(b=>b.onclick=()=>{if(b.dataset.tb==='done'&&!S.token){openLogin();return}tab=b.dataset.tb;document.querySelectorAll('[data-tb]').forEach(x=>x.classList.toggle('on',x===b));if(tab==='done')loadH();paint()});
+ const after=code=>{poll();openRoom(g,code)};$('#cr').onclick=()=>S.token?createM(g,after):openLogin();$('#rf').onclick=()=>poll();
+ $('#ml').onclick=e=>{const btn=e.target.closest('[data-o]');if(!btn)return;const r=list().find(x=>x.code===btn.dataset.o);if(!r)return;if(!S.token){openRoom(g,r.code);return}if(mine(r)){openRoom(g,r.code);return}if(r.status!=='waiting'){toast('This room is no longer open. Refresh the list.');poll();return}joinM(g,r,after)}}
+function createM(g,cb){if(!S.token){openLogin();return}const o={side:'H',mode:2,n:2,cols:[0,4],goal:2};
  const mo=modal(`<div class="row" style="justify-content:space-between"><h3>Create ${GM[g].n}</h3><button class="chip" data-x>Close</button></div><div id="co" style="margin-top:14px"></div>
  <div class="panel" style="margin:14px 0;padding:14px"><b>Choose your stake</b><p class="mut" style="font-size:12px">Your contribution is held while the room is waiting. The other players must match its gem value.</p><input id="stake-kind" type="hidden" value="gems"><div class="stake-kind-tabs"><button type="button" class="chip on" data-stake-kind="gems">Gems</button><button type="button" class="chip" data-stake-kind="pet">My pets</button></div><div id="stake-fields" style="margin-top:10px"></div></div>
  <button class="btn" id="mk" style="width:100%;margin-top:14px">Create game</button>`);
  const q=s=>mo.querySelector(s),readStake=bindStakePicker(mo);
- const draw=()=>{q('#co').innerHTML=g==='coin'?'<div class="row">'+['H','T'].map(x=>`<button class="chip ${o.side===x?'on':''}" data-s="${x}">${x==='H'?'Heads':'Tails'}</button>`).join('')+'</div>':`<div class="row">${[2,3].map(m=>`<button class="chip ${o.mode===m?'on':''}" data-m="${m}">${m===2?'1v1':'1v1v1'}</button>`).join('')}${[1,2,3].map(n=>`<button class="chip ${o.n===n?'on':''}" data-n="${n}">${n} colour${n>1?'s':''}</button>`).join('')}${[2,3].map(n=>`<button class="chip ${o.goal===n?'on':''}" data-gl="${n}">First to ${n}</button>`).join('')}</div><div class="row" style="margin-top:10px">${COL.map((c,j)=>`<button class="chip ${o.cols.includes(j)?'on':''}" data-c="${j}" style="border-color:${c[1]}88">${c[0]}</button>`).join('')}</div><p class="mut" style="font-size:12px">Pick exactly ${o.n} colour${o.n>1?'s':''}.</p>`};
+ const draw=()=>{q('#co').innerHTML=g==='coin'?'<div class="row coin-side-picker">'+['H','T'].map(x=>`<button class="side-choice ${o.side===x?'on':''}" data-s="${x}">${x==='H'?'HEADS':'TAILS'}<small>${x==='H'?'Star side':'Flip side'}</small></button>`).join('')+'</div>':`<div class="row">${[2,3].map(m=>`<button class="chip ${o.mode===m?'on':''}" data-m="${m}">${m===2?'1v1':'1v1v1'}</button>`).join('')}${[1,2].map(n=>`<button class="chip ${o.n===n?'on':''}" data-n="${n}">${n} colour${n>1?'s':''}</button>`).join('')}${[2,3].map(n=>`<button class="chip ${o.goal===n?'on':''}" data-gl="${n}">First to ${n}</button>`).join('')}</div><div class="row" style="margin-top:10px">${COL.map((c,j)=>`<button class="color-choice ${o.cols.includes(j)?'on':''}" data-c="${j}" style="--swatch:${c[1]}"><i></i>${c[0]}</button>`).join('')}</div><p class="mut" style="font-size:12px">Pick exactly ${o.n} colour${o.n>1?'s':''}.</p>`};
  q('#co').onclick=e=>{const btn=e.target.closest('button');if(!btn)return;const d=btn.dataset;if(d.s)o.side=d.s;if(d.m)o.mode=+d.m;if(d.n){o.n=+d.n;o.cols=o.cols.slice(0,o.n)}if(d.gl)o.goal=+d.gl;if(d.c!==undefined){const c=+d.c;o.cols=o.cols.includes(c)?o.cols.filter(x=>x!==c):o.cols.length<o.n?[...o.cols,c]:o.cols}draw()};draw();
  q('#mk').onclick=async()=>{const btn=q('#mk'),stake=readStake();if(g==='dice'&&o.cols.length!==o.n)return toast('Pick exactly '+o.n+' colour'+(o.n>1?'s':''));if(stake.stakeKind==='gems'&&(!Number.isSafeInteger(stake.stakeAmount)||stake.stakeAmount<1||stake.stakeAmount>S.bal))return toast('Choose a gem amount you can afford');if(stake.stakeKind==='pet'&&!stake.stakeItemId)return toast('Choose a pet to stake');btn.disabled=true;
   try{const body=g==='coin'?{side:o.side,...stake}:{mode:o.mode,colorCount:o.n,colors:o.cols,goal:o.goal,...stake};const d=await call(GM[g].api,{method:'POST',body:JSON.stringify(body)});await syncSelf();mo.remove();cb(d.room.code)}
   catch(e){toast(e.message);btn.disabled=false}}}
-function joinM(g,r,cb){const need=r.color_count,cols=[],hp=r.players[0],expected=Number(r.stake?.value||hp.stake?.value||0),minAccept=Math.ceil(expected*0.85),maxAccept=Math.floor(expected*1.15);
+function joinM(g,r,cb){if(!S.token){openLogin();return}const need=r.color_count,cols=[],hp=r.players[0],expected=Number(r.stake?.value||hp.stake?.value||0),minAccept=Math.ceil(expected*0.85),maxAccept=Math.floor(expected*1.15);
  const mo=modal(`<div class="row" style="justify-content:space-between"><h3>Join ${GM[g].n}</h3><button class="chip" data-x>Close</button></div><div class="vsb"><div class="vp">${pa(hp)}<b>${esc(hp.username)}</b></div><b class="vs">VS</b><div class="vp"><span class="pa wait"></span><b>You</b></div></div><p class="mut">${g==='coin'?'You take '+(hp.side==='H'?'Tails':'Heads')+'.':esc(detail(g,r))}</p>
  <div class="panel" style="margin:14px 0;padding:14px"><b>Match the stake</b><p class="mut" style="font-size:12px">This room accepts a stake worth ${fmt(Math.ceil(expected*0.85))}–${fmt(Math.floor(expected*1.15))} gems (85%–115% of the host stake). Choose gems or one of your pets.</p><input id="stake-kind" type="hidden" value="gems"><div class="stake-kind-tabs"><button type="button" class="chip on" data-stake-kind="gems">Gems</button><button type="button" class="chip" data-stake-kind="pet">My pets</button></div><div id="stake-fields" style="margin-top:10px"></div></div>
  <div id="jc"></div><button class="btn" id="jb" style="width:100%;margin-top:14px">Join game</button>`);
- const q=s=>mo.querySelector(s),readStake=bindStakePicker(mo,expected),dr=()=>{if(g==='dice')q('#jc').innerHTML=`<div class="row">${COL.map((c,j)=>`<button class="chip ${cols.includes(j)?'on':''}" data-c="${j}" style="border-color:${c[1]}88">${c[0]}</button>`).join('')}</div><p class="mut" style="font-size:12px">Pick exactly ${need} colour${need>1?'s':''}.</p>`};
+ const q=s=>mo.querySelector(s),readStake=bindStakePicker(mo,expected),dr=()=>{if(g==='dice')q('#jc').innerHTML=`<div class="row color-picker">${COL.map((c,j)=>`<button class="color-choice ${cols.includes(j)?'on':''}" data-c="${j}" style="--swatch:${c[1]}"><i></i>${c[0]}</button>`).join('')}</div><p class="mut" style="font-size:12px">Pick exactly ${need} colour${need>1?'s':''}. Your chosen colours appear on your dice.</p>`};
  dr();q('#jc').onclick=e=>{const btn=e.target.closest('[data-c]');if(!btn)return;const c=+btn.dataset.c,i=cols.indexOf(c);if(i>=0)cols.splice(i,1);else if(cols.length<need)cols.push(c);dr()};
  q('#jb').onclick=async()=>{if(g==='dice'&&cols.length!==need)return toast('Pick exactly '+need+' colour'+(need>1?'s':''));const stake=readStake();if(stake.stakeKind==='gems'&&(!Number.isSafeInteger(stake.stakeAmount)||stake.stakeAmount<minAccept||stake.stakeAmount>maxAccept))return toast('Choose a whole gem amount between '+fmt(minAccept)+' and '+fmt(maxAccept));if(stake.stakeKind==='gems'&&stake.stakeAmount>S.bal)return toast('You do not have enough gems for that contribution.');if(stake.stakeKind==='pet'&&!stake.stakeItemId)return toast('Choose a pet valued between '+fmt(minAccept)+' and '+fmt(maxAccept)+' gems');
   const body={...(g==='dice'?{colors:cols}:{}),...stake};q('#jb').disabled=true;
@@ -478,13 +478,28 @@ function joinM(g,r,cb){const need=r.color_count,cols=[],hp=r.players[0],expected
   catch(e){toast(e.message);q('#jb').disabled=false}}}
 async function openRoom(g,code){const G=GM[g];let room;try{room=(await call(G.api+'/'+code)).room}catch(e){return toast(e.message)}
  const mo=modal(`<div class="row" style="justify-content:space-between"><b>${G.n} #${esc(code)}</b><button class="chip" data-x>Close</button></div><div class="vsb" id="rp"></div><div class="stage" id="rs"></div><div id="rc" style="text-align:center"></div><div id="rr"></div>`);
- const q=s=>mo.querySelector(s),host=()=>String(room.host_roblox_id)===String(S.id);let played=false,seen=0,busy=false,animating=false,sp=[0,1,2,3].map(()=>[0,0]);
- const hdr=()=>{const need=g==='dice'?room.mode:2;q('#rp').innerHTML=room.players.map(p=>`<div class="vp">${pa(p)}<b>${esc(p.username)}</b><small class="mut">${g==='coin'?(p.side==='H'?'Heads':'Tails'):p.colors.map(c=>COL[c][0]).join(' + ')+' / '+(p.score||0)}</small>${showc(p)}</div>`).join('<b class="vs">VS</b>')+(room.players.length<need?'<b class="vs">VS</b><div class="vp"><span class="pa wait"></span><b>Waiting...</b></div>':'')};
+ const q=s=>mo.querySelector(s),host=()=>!!S.id&&String(room.host_roblox_id)===String(S.id);let played=false,seen=0,busy=false,animating=false,sp=[0,1,2,3].map(()=>[0,0]);
+ const hdr=()=>{const need=g==='dice'?room.mode:2;q('#rp').innerHTML=room.players.map(p=>`<div class="vp">${pa(p)}<b>${esc(p.username)}</b><small class="mut">${g==='coin'?(p.side==='H'?'Heads':'Tails'):(colorTags(p.colors)+' / '+(p.score||0))}</small>${showc(p)}</div>`).join('<b class="vs">VS</b>')+(room.players.length<need?'<b class="vs">VS</b><div class="vp"><span class="pa wait"></span><b>Waiting...</b></div>':'')};
  const initStage=()=>{q('#rs').innerHTML=g==='coin'?(room.status==='waiting'?'<div class="match-wait">Waiting for an opponent to join...</div>':COINH):`<div class="roll-state" id="roll-state"><i class="live-dot"></i> ${room.rounds?.length?'ROUND '+room.rounds.length:'AUTO ROLL'} · LIVE MATCH</div><div class="scene">${[0,1,2,3].map(cubeH).join('')}</div><div class="roll-caption">Four dice · automatic rounds · first to ${room.goal}</div>`};
  const flipTo=(r,anim)=>{const cn=q('#cn');if(!cn)return;if(!anim){cn.style.transition='none';cn.style.transform=`rotateX(${r==='H'?0:180}deg)`;return}void cn.offsetWidth;cn.classList.add('fl');cn.style.transform=`translateY(-10px) rotateX(${1800+(r==='H'?0:180)}deg)`};
  const toss=(faces,anim)=>faces.forEach((f,k)=>{const cb=q('#cb'+k);if(!cb)return;if(!anim){cb.style.transition='none';cb.style.transform=`rotateX(${ROT[f][0]}deg) rotateY(${ROT[f][1]}deg)`;return}sp[k]=[ROT[f][0]-(1440+rnd(2)*360),ROT[f][1]+1080+rnd(3)*360];cb.style.transition='';cb.classList.remove('toss');void cb.offsetWidth;cb.classList.add('toss');cb.style.transitionDelay=k*90+'ms';cb.style.transform=`rotateX(${sp[k][0]}deg) rotateY(${sp[k][1]}deg)`});
  const act=async()=>{if(busy)return;busy=true;const b=q('#ac');if(b)b.disabled=true;try{const d=await call(G.api+'/'+code+(g==='coin'?'/flip':'/roll'),{method:'POST'});await apply(d.room)}catch(e){toast(e.message)}busy=false;if(b)b.disabled=false};
- const ctl=()=>{let h='';if(room.status==='waiting')h=host()?'<p class="mut">Waiting for another player to join...</p><button class="chip" id="cx">Cancel game</button>':'<p class="mut">Waiting for the room to fill...</p><button class="chip" id="cx">Leave game</button>';else if(room.status==='active')h=`<div class="auto-state"><i class="live-dot"></i><b>${g==='coin'?'COIN FLIP STARTING AUTOMATICALLY':'DICE ROLLING AUTOMATICALLY'}</b><span>${g==='coin'?'The result is being generated for both players.':'Round '+((room.rounds||[]).length+1)+' is on its way. No manual roll needed.'}</span></div>`;q('#rc').innerHTML=h;const cx=q('#cx');if(cx)cx.onclick=async()=>{try{await call(G.api+'/'+code+(host()?'/cancel':'/leave'),{method:'POST'});await syncSelf();mo.remove()}catch(e){toast(e.message)}}};
+ const ctl=()=>{
+  let h='';
+  if(!S.token){
+   h=room.status==='waiting'
+    ?'<div class="auto-state"><b>PUBLIC ROOM PREVIEW</b><span>Sign in when you are ready to join this match.</span><button class="btn" id="guest-join">Sign in to play</button></div>'
+    :'<div class="auto-state"><i class="live-dot"></i><b>LIVE MATCH PREVIEW</b><span>You are watching this game. Sign in to join future matches.</span></div>';
+  }else if(room.status==='waiting'){
+   h=host()?'<p class="mut">Waiting for another player to join...</p><button class="chip" id="cx">Cancel game</button>':'<p class="mut">Waiting for the room to fill...</p><button class="chip" id="cx">Leave game</button>';
+  }else if(room.status==='active'){
+   h=`<div class="auto-state"><i class="live-dot"></i><b>${g==='coin'?'COIN FLIP STARTING AUTOMATICALLY':'DICE ROLLING AUTOMATICALLY'}</b><span>${g==='coin'?'The result is being generated for both players.':'Round '+((room.rounds||[]).length+1)+' is on its way. No manual roll needed.'}</span></div>`;
+  }
+  q('#rc').innerHTML=h;
+  const cx=q('#cx'),guestJoin=q('#guest-join');
+  if(guestJoin)guestJoin.onclick=openLogin;
+  if(cx)cx.onclick=async()=>{try{await call(G.api+'/'+code+(host()?'/cancel':'/leave'),{method:'POST'});await syncSelf();mo.remove()}catch(e){toast(e.message)}};
+ };
  const histH=()=>room.rounds.length?'<h3 style="margin:12px 0 4px">Roll history</h3>'+room.rounds.slice().reverse().map(r=>`<div class="hr ${r.winner?'w':''}" style="grid-template-columns:34px 1fr 70px 1fr"><b>${r.number}</b><span>${swatches(r.faces)}</span><span>${r.hits.join(' - ')}</span><span>${esc(r.winner||'Tie')}</span></div>`).join(''):'';
  const rsl=()=>{if(room.status!=='finished'){q('#rr').innerHTML=g==='dice'?histH():'';return}const w=room.players.find(p=>g==='coin'?String(p.robloxId)===String(room.winner_roblox_id):(p.score||0)>=room.goal),me=w&&String(w.robloxId)===String(S.id),settlement=room.settlement||{};q('#rr').innerHTML=`<div class="res"><b>${w?esc(w.username)+' wins':'Finished'}${me?' - you won':''}</b><div class="mut">${g==='coin'?'The coin landed '+(room.result==='H'?'Heads':'Tails')+'.':'Final score '+room.players.map(p=>p.score).join(' - ')+'.'}</div><div class="mut">Pot: ${shortGems(settlement.grossValue||0)} gems · Owner tax: ${shortGems(settlement.taxAmount||0)} gems (${Number(settlement.taxPercent||0).toFixed(2)}%) · Winner net: ${shortGems(settlement.netValue||0)} gems</div></div>`+(g==='dice'?histH():'');if(me)toast('You won the match')};
  const apply=async r=>{const becameFinished=room.status!=='finished'&&r.status==='finished',oldRoundCount=seen;room=r;hdr();if(becameFinished)await syncSelf();if(g==='coin'){if(!q('#cn')&&r.status!=='waiting')initStage();if(r.status==='finished'&&!played){played=true;animating=true;flipTo(r.result,true);await sl(3650);animating=false}}else if((r.rounds||[]).length>seen){const pending=r.rounds.slice(seen);for(const round of pending){if(!mo.isConnected)break;const state=q('#roll-state');if(state)state.innerHTML='<i class="live-dot"></i> ROUND '+round.number+' · ROLLING';animating=true;toss(round.faces,true);await sl(2050);animating=false;seen=round.number;if(state)state.textContent=round.winner?round.winner+' SCORES · '+(round.number):'NO SCORE · ROUND '+round.number}seen=Math.max(seen,(r.rounds||[]).length)}if(!mo.isConnected)return;ctl();rsl()};
@@ -492,6 +507,7 @@ async function openRoom(g,code){const G=GM[g];let room;try{room=(await call(G.ap
  const t=setInterval(async()=>{if(!mo.isConnected)return clearInterval(t);if(animating||busy)return;try{const r=(await call(G.api+'/'+code)).room;if([r.status,r.players.length,(r.rounds||[]).length,r.updated_at].join('|')!==[room.status,room.players.length,(room.rounds||[]).length,room.updated_at].join('|'))await apply(r)}catch(e){if(/not found/i.test(e.message)){clearInterval(t);toast('This game was cancelled');mo.remove()}}},1500)}
 /* ---- player profile (yours, or click any avatar) ---- */
 async function profile(id){
+ if(!S.token){openLogin();return}
  id=String(id||S.id);
  let d;try{d=await call('/api/profile/'+encodeURIComponent(id))}catch(e){return toast(e.message)}
  const st=d.stats,gs=d.games.slice().reverse();let c=0;
@@ -627,6 +643,7 @@ async function up(){
 }
 /* ---- wallet ---- */
 async function wallet(){
+ if(!S.token){openLogin();return}
  await loadPets();
  const o=document.createElement('div');o.className='ov';
  let type='All',view='owned';
@@ -653,6 +670,10 @@ async function wallet(){
 /* ---- owner spotlight and real server chat ---- */
 async function renderOwnerFeature(){
  const box=$('#owner-feature');if(!box)return;
+ if(!S.token){
+  box.innerHTML=`<div class="owner-card"><div class="owner-row"><img class="owner-avatar" src="/api/avatar-headshot/${OWNER_ID}" alt="" onerror="this.remove()"><div class="owner-meta"><b>RollFlip owner</b><small>Official site account</small></div></div><div class="owner-actions"><a class="chip" href="https://www.roblox.com/users/${OWNER_ID}/profile" target="_blank" rel="noopener noreferrer">Roblox profile</a></div></div>`;
+  return;
+ }
  box.innerHTML='<div class="owner-card"><div class="owner-row"><img class="owner-avatar" src="/api/avatar-headshot/'+OWNER_ID+'" alt=""><div class="owner-meta"><b>RollFlip owner</b><small>Loading Roblox profile…</small></div></div></div>';
  try{
   const d=await call('/api/profile/'+OWNER_ID);if(!box.isConnected)return;const p=d.profile||{};
@@ -677,7 +698,10 @@ async function chatLoad(){
 }
 let chatCooldownUntil=0,chatSending=false,chatCooldownTimer=null;
 function paintChatCooldown(){
- const button=$('#cs');if(!button)return;const left=Math.max(0,chatCooldownUntil-Date.now());
+ const button=$('#cs');if(!button)return;
+ if(!S.token){button.disabled=false;button.textContent='Sign in';$('#ci').placeholder='Sign in to join the conversation';return}
+ $('#ci').placeholder='Write a message · 3s cooldown';
+ const left=Math.max(0,chatCooldownUntil-Date.now());
  button.disabled=chatSending||left>0;button.textContent=chatSending?'Sending…':left>0?'Wait '+Math.ceil(left/1000)+'s':'Send';
  if(left<=0&&chatCooldownTimer){clearInterval(chatCooldownTimer);chatCooldownTimer=null}
 }
@@ -685,6 +709,7 @@ function startChatCooldown(ms=3000){chatCooldownUntil=Math.max(chatCooldownUntil
 function chatInit(){
  chatCur=0;chatLoad();clearInterval(chatT);chatT=setInterval(chatLoad,2500);
  const send=async()=>{
+  if(!S.token){openLogin();return}
   const i=$('#ci'),t=i.value.trim();if(!t||chatSending)return;
   const remaining=chatCooldownUntil-Date.now();if(remaining>0){toast('Chat cooldown: '+Math.ceil(remaining/1000)+'s');return}
   chatSending=true;paintChatCooldown();
@@ -694,6 +719,12 @@ function chatInit(){
  };
  $('#cs').onclick=send;$('#ci').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();send()}};paintChatCooldown();
 }
-/* ---- boot: restore a saved session ---- */
-(async()=>{const s=readS();if(!s)return;Object.assign(S,{user:s.user,id:s.id,img:s.img,token:s.token});$('#go').disabled=true;$('#go').textContent='Restoring...';try{const a=await call('/api/me');if(a.banned)throw Error('banned');enter()}catch{clearS();S.token=null;$('#go').disabled=false;$('#go').textContent='Continue'}})();
+/* ---- boot: public preview first, restore a session only when one exists ---- */
+(async()=>{
+ const saved=readS();
+ if(!saved){enter();return}
+ Object.assign(S,{user:saved.user,id:saved.id,img:saved.img,token:saved.token});
+ try{const account=await call('/api/me');if(account.banned)throw Error('This account is banned');enter()}
+ catch{clearS();S.user=null;S.id=null;S.img=null;S.token=null;S.bal=0;S.inv=[];enter()}
+})();
 </script></body></html>
