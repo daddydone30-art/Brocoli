@@ -221,14 +221,14 @@ async function api(req,res,url){
  
   const coinRoomPath=url.pathname.match(/^\/api\/coinflip\/rooms\/([A-F0-9]{8})(?:\/(join|flip|cancel|leave))?$/);
  if(req.method==='GET'&&url.pathname==='/api/coinflip/rooms'){
-  const u=userFor(req);if(!u)return send(res,401,{error:'Sign in to browse Coinflip rooms'});
+  const u=userFor(req);
   try{
    const rows=await supabase('coinflip_rooms?select=*&status=in.(waiting,active,finished)&order=created_at.desc&limit=100')||[];
    const visible=rows.map(x=>({...x,players:x.players||[]}));
    const playable=visible.filter(x=>Number(x.stake?.value)>0);
-   const own=playable.filter(x=>x.players.some(p=>String(p.robloxId)===String(u.id)));
+   const own=u?playable.filter(x=>x.players.some(p=>String(p.robloxId)===String(u.id))):[];
    const current=own.find(x=>x.status==='waiting'||x.status==='active')||own.find(x=>x.status==='finished')||null;
-   if(current?.status==='active')queueMatchAutoPlay('coinflip',current.code);
+   for(const activeRoom of playable.filter(x=>x.status==='active'))queueMatchAutoPlay('coinflip',activeRoom.code);
    return send(res,200,{rooms:playable.filter(x=>x.status==='waiting'),active:current});
   }catch(e){console.error('[coinflip] room list failed:',e.message);return send(res,503,{error:'Coinflip rooms are unavailable: '+coinflipSupabaseHint(e)})}
  }
@@ -248,14 +248,15 @@ async function api(req,res,url){
   }catch(e){return send(res,400,{error:rpcErrorMessage(e,'Could not create room. Check the latest Supabase setup SQL.')})}
  }
  if(coinRoomPath){
-  const u=userFor(req);if(!u)return send(res,401,{error:'Sign in to open this Coinflip room'});
+  const u=userFor(req);
   const code=coinRoomPath[1],action=coinRoomPath[2]||'view';let room;
+  if(!u&&!(req.method==='GET'&&action==='view'))return send(res,401,{error:'Sign in to join or manage this Coinflip room'});
   try{const rows=await supabase('coinflip_rooms?select=*&code=eq.'+code+'&limit=1');room=rows?.[0]}
   catch(e){console.error('[coinflip] room read failed:',e.message);return send(res,503,{error:'Coinflip rooms are unavailable: '+coinflipSupabaseHint(e)})}
   if(!room)return send(res,404,{error:'Coinflip room not found'});
   room.players=room.players||[];const myIndex=room.players.findIndex(p=>String(p.robloxId)===String(u.id));
   if(action==='view'){
-   if(myIndex<0)return send(res,403,{error:'Join this room to view it'});
+   if(u&&myIndex<0)return send(res,403,{error:'Join this room to view it'});
    if(room.status==='active')queueMatchAutoPlay('coinflip',code);
    return send(res,200,{room});
   }
@@ -298,13 +299,13 @@ async function api(req,res,url){
 
 const diceRoomPath=url.pathname.match(/^\/api\/dice\/rooms\/([A-F0-9]{8})(?:\/(join|roll|cancel|leave))?$/);
  if(req.method==='GET'&&url.pathname==='/api/dice/rooms'){
-  const u=userFor(req);if(!u)return send(res,401,{error:'Sign in to browse Dice rooms'});
+  const u=userFor(req);
   try{
    const rows=await supabase('dice_rooms?select=code,host_roblox_id,host_username,mode,color_count,goal,players,status,rounds,scores,stake,settlement,created_at,updated_at&status=in.(waiting,active)&order=created_at.desc&limit=100')||[];
    const visible=rows.map(x=>({...x,players:x.players||[],rounds:x.rounds||[],scores:x.scores||[]}));
    const playable=visible.filter(x=>Number(x.stake?.value)>0);
-   const active=playable.find(x=>x.players.some(p=>String(p.robloxId)===String(u.id)))||null;
-   if(active?.status==='active')queueMatchAutoPlay('dice',active.code);
+   const active=u?playable.find(x=>x.players.some(p=>String(p.robloxId)===String(u.id)))||null:null;
+   for(const activeRoom of playable.filter(x=>x.status==='active'))queueMatchAutoPlay('dice',activeRoom.code);
    return send(res,200,{rooms:playable.filter(x=>x.status==='waiting'),active});
   }catch(e){console.error('[dice] room list failed:',e.message);return send(res,503,{error:'Dice rooms are not ready yet. Run the updated SUPABASE-SETUP.sql.'})}
  }
@@ -313,7 +314,7 @@ const diceRoomPath=url.pathname.match(/^\/api\/dice\/rooms\/([A-F0-9]{8})(?:\/(j
   const b=await body(req),mode=Number(b.mode),count=Number(b.colorCount),goal=Number(b.goal||2);
   const stakeKind=String(b.stakeKind||''),stakeAmount=Number(b.stakeAmount)||0,stakeItemId=String(b.stakeItemId||'');
   if(![2,3].includes(mode))return send(res,400,{error:'Choose 1v1 or 1v1v1'});
-  if(!Number.isInteger(count)||count<1||count>3||!validDiceColors(b.colors,count))return send(res,400,{error:'Choose 1, 2 or 3 different colours'});
+  if(!Number.isInteger(count)||count<1||count>2||!validDiceColors(b.colors,count))return send(res,400,{error:'Choose 1 or 2 different colours'});
   if(![2,3].includes(goal))return send(res,400,{error:'Choose First to 2 or First to 3'});
   if(!['gems','pet'].includes(stakeKind))return send(res,400,{error:'Choose Gems or Pet as your stake'});
   if(stakeKind==='gems'&&(!Number.isSafeInteger(stakeAmount)||stakeAmount<1||stakeAmount>u.balance))return send(res,400,{error:'Choose a gem stake you can afford'});
@@ -329,15 +330,16 @@ const diceRoomPath=url.pathname.match(/^\/api\/dice\/rooms\/([A-F0-9]{8})(?:\/(j
   }catch(e){return send(res,400,{error:rpcErrorMessage(e,'Could not create Dice room. Check the latest database migration.')})}
  }
  if(diceRoomPath){
-  const u=userFor(req);if(!u)return send(res,401,{error:'Sign in to open this Dice room'});
+  const u=userFor(req);
   const code=diceRoomPath[1],action=diceRoomPath[2]||'view';let room;
+  if(!u&&!(req.method==='GET'&&action==='view'))return send(res,401,{error:'Sign in to join or manage this Dice room'});
   try{const rows=await supabase('dice_rooms?select=*&code=eq.'+code+'&limit=1');room=rows?.[0]}
   catch(e){return send(res,503,{error:'Dice rooms are not ready yet. Run the updated SUPABASE-SETUP.sql.'})}
   if(!room)return send(res,404,{error:'Dice room not found'});
   room.players=room.players||[];room.rounds=room.rounds||[];
   const myIndex=room.players.findIndex(p=>String(p.robloxId)===String(u.id));
   if(action==='view'){
-   if(myIndex<0)return send(res,403,{error:'Join this room to view its match'});if(room.status==='active')queueMatchAutoPlay('dice',code);return send(res,200,{room});
+   if(u&&myIndex<0)return send(res,403,{error:'Join this room to view its match'});if(room.status==='active')queueMatchAutoPlay('dice',code);return send(res,200,{room});
   }
   if(action==='join'&&req.method==='POST'){
    const b=await body(req),stakeKind=String(b.stakeKind||''),stakeAmount=Number(b.stakeAmount)||0,stakeItemId=String(b.stakeItemId||'');
@@ -388,7 +390,7 @@ const diceRoomPath=url.pathname.match(/^\/api\/dice\/rooms\/([A-F0-9]{8})(?:\/(j
   return send(res,405,{error:'Unsupported Dice room action'});
  }
  if(req.method==='GET'&&url.pathname==='/api/upgrader/house-stock'){
-  const u=userFor(req);if(!u)return send(res,401,{error:'Sign in to view house stock'});
+  const u=userFor(req);
   try{
    const [rows,settings]=await Promise.all([
     supabase('upgrader_house_stock?select=item_key,item_name,category,value,quantity,image_url,updated_at&quantity=gt.0'),
@@ -396,7 +398,7 @@ const diceRoomPath=url.pathname.match(/^\/api\/dice\/rooms\/([A-F0-9]{8})(?:\/(j
    ]);
    const order={Gems:0,Gargantuan:1,Titanic:2,Huge:3};
    rows.sort((a,b)=>(order[a.category]??9)-(order[b.category]??9)||Number(b.value)-Number(a.value)||a.item_name.localeCompare(b.item_name));
-   return send(res,200,{taxPercent:Number(settings?.[0]?.tax_percent)||0,winZoneOffset:Number(settings?.[0]?.win_zone_offset)||0,isOwner:String(u.id)===SITE_OWNER_ID,stock:rows.map(x=>({item_key:x.item_key,name:x.item_name,category:x.category,value:Number(x.value),quantity:x.category==='Gems'?(Number(x.quantity)>0?1:0):Number(x.quantity),image_url:x.image_url,updated_at:x.updated_at}))});
+   return send(res,200,{taxPercent:Number(settings?.[0]?.tax_percent)||0,winZoneOffset:Number(settings?.[0]?.win_zone_offset)||0,isOwner:!!u&&String(u.id)===SITE_OWNER_ID,stock:rows.map(x=>({item_key:x.item_key,name:x.item_name,category:x.category,value:Number(x.value),quantity:x.category==='Gems'?(Number(x.quantity)>0?1:0):Number(x.quantity),image_url:x.image_url,updated_at:x.updated_at}))});
   }catch(e){console.error('[upgrader] House stock load failed:',e.message);return send(res,503,{error:'House stock or tax settings are not set up yet. Run the latest SUPABASE-SETUP.sql.'})}
  }
  
@@ -567,7 +569,6 @@ const diceRoomPath=url.pathname.match(/^\/api\/dice\/rooms\/([A-F0-9]{8})(?:\/(j
   }
  }
  if(url.pathname==='/api/chat'){
-  const u=userFor(req);if(!u)return send(res,401,{error:'Sign in to use chat'});
   if(req.method==='GET'){
    try{
     const rows=await supabase('chat_messages?select=id,roblox_id,username,message,created_at&order=created_at.desc&limit=80')||[];
@@ -578,6 +579,7 @@ const diceRoomPath=url.pathname.match(/^\/api\/dice\/rooms\/([A-F0-9]{8})(?:\/(j
    }
   }
   if(req.method==='POST'){
+   const u=userFor(req);if(!u)return send(res,401,{error:'Sign in to send a chat message'});
    if(u.muted)return send(res,403,{error:u.muteReason||'You are muted'});
    const now=Date.now(),last=chatRate.get(String(u.id))||0;if(now-last<3000)return send(res,429,{error:'Please wait before sending another message',retryAfterMs:3000-(now-last)});
    const b=await body(req),text=String(b.text||'').trim();if(!text||text.length>240)return send(res,400,{error:'Message must be 1–240 characters'});
