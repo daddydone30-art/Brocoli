@@ -254,7 +254,7 @@ async function api(req,res,url){
   try{const rows=await supabase('coinflip_rooms?select=*&code=eq.'+code+'&limit=1');room=rows?.[0]}
   catch(e){console.error('[coinflip] room read failed:',e.message);return send(res,503,{error:'Coinflip rooms are unavailable: '+coinflipSupabaseHint(e)})}
   if(!room)return send(res,404,{error:'Coinflip room not found'});
-  room.players=room.players||[];const myIndex=room.players.findIndex(p=>String(p.robloxId)===String(u.id));
+  room.players=room.players||[];const myIndex=u?room.players.findIndex(p=>String(p.robloxId)===String(u.id)):-1;
   if(action==='view'){
    if(u&&myIndex<0)return send(res,403,{error:'Join this room to view it'});
    if(room.status==='active')queueMatchAutoPlay('coinflip',code);
@@ -337,7 +337,7 @@ const diceRoomPath=url.pathname.match(/^\/api\/dice\/rooms\/([A-F0-9]{8})(?:\/(j
   catch(e){return send(res,503,{error:'Dice rooms are not ready yet. Run the updated SUPABASE-SETUP.sql.'})}
   if(!room)return send(res,404,{error:'Dice room not found'});
   room.players=room.players||[];room.rounds=room.rounds||[];
-  const myIndex=room.players.findIndex(p=>String(p.robloxId)===String(u.id));
+  const myIndex=u?room.players.findIndex(p=>String(p.robloxId)===String(u.id)):-1;
   if(action==='view'){
    if(u&&myIndex<0)return send(res,403,{error:'Join this room to view its match'});if(room.status==='active')queueMatchAutoPlay('dice',code);return send(res,200,{room});
   }
