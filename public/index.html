@@ -475,7 +475,7 @@ function lobby(g){const G=GM[g],v0=VIEW;let tab='open',data={rooms:[],active:nul
    <div class="room-info"><b>${esc(detail(g,r))}</b><div>${pick}</div>
     <small>${state} · ${(r.players||[]).length}/${required} players</small>
     <span class="room-stake"><img src="/img/gem.png" alt=""> ${shortGems(stake)} <small>per player</small></span></div>
-   <button type="button" class="btn join-room-btn" data-o="${esc(r.code)}" ${S.token&&!me&&r.status===\'waiting\'&&!canJoin?\'disabled\':\'\'}>${action}</button>
+   <button type="button" class="btn join-room-btn" data-o="${esc(r.code)}" ${S.token&&!me&&r.status==='waiting'&&!canJoin?'disabled':''}>${action}</button>
   </article>`;
  };
  const list=()=>{const a=data.active&&data.active.status!=='finished'&&!data.rooms.some(r=>r.code===data.active.code)?[data.active]:[];return [...a,...data.rooms]};
