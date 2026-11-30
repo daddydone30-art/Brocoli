@@ -70,12 +70,13 @@ function rpcErrorMessage(error,fallback){
  return fallback;
 }
 
-const autoMatchTimers=new Map(),autoMatchAttempts=new Map();
+const autoMatchTimers=new Map(),autoMatchRunning=new Set(),autoMatchAttempts=new Map();
 function queueMatchAutoPlay(game,code,delay=1700){
  const key=game+':'+code;
- if(autoMatchTimers.has(key)||!['coinflip','dice'].includes(game))return;
+ if(autoMatchTimers.has(key)||autoMatchRunning.has(key)||!['coinflip','dice'].includes(game))return;
  const timer=setTimeout(async()=>{
-  autoMatchTimers.delete(key);
+  autoMatchTimers.delete(key);autoMatchRunning.add(key);
+  let nextDelay=null;
   try{
    const table=game==='coinflip'?'coinflip_rooms':'dice_rooms';
    const rows=await supabase(table+'?select=*&code=eq.'+encodeURIComponent(code)+'&limit=1');
@@ -109,12 +110,15 @@ function queueMatchAutoPlay(game,code,delay=1700){
     autoMatchAttempts.delete(key);console.log('[dice] Automatic match finished:',code);return;
    }
    const changed=await supabase('dice_rooms?code=eq.'+encodeURIComponent(code)+'&status=eq.active&updated_at=eq.'+encodeURIComponent(room.updated_at),{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({players,rounds,scores:players.map(p=>p.score),updated_at:new Date().toISOString()})});
-   if(!changed?.length){queueMatchAutoPlay(game,code,900);return}
-   autoMatchAttempts.delete(key);queueMatchAutoPlay(game,code,3200);
+   nextDelay=changed?.length?3200:900;
+   autoMatchAttempts.delete(key);
   }catch(e){
    const tries=(autoMatchAttempts.get(key)||0)+1;autoMatchAttempts.set(key,tries);
    console.error('['+game+'] automatic match step failed for '+code+' (attempt '+tries+'):',e.message);
-   if(tries<4)queueMatchAutoPlay(game,code,2200);
+   if(tries<4)nextDelay=2200;
+  }finally{
+   autoMatchRunning.delete(key);
+   if(nextDelay!==null)queueMatchAutoPlay(game,code,nextDelay);
   }
  },delay);
  if(typeof timer.unref==='function')timer.unref();
