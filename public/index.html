@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>RollFlip</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='19' fill='%2317251C' stroke='%23D6B36B' stroke-width='2'/%3E%3Cellipse cx='24' cy='24' rx='11' ry='17' fill='none' stroke='%2335B77A' stroke-width='2'/%3E%3Cpath d='M17 32V16h8a4 4 0 0 1 0 8h-8m7 0 7 8' fill='none' stroke='%23F5EDDC' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='19' fill='%230B1B35' stroke='%2360A5FA' stroke-width='2'/%3E%3Cellipse cx='24' cy='24' rx='11' ry='17' fill='none' stroke='%232563EB' stroke-width='2'/%3E%3Cpath d='M17 32V16h8a4 4 0 0 1 0 8h-8m7 0 7 8' fill='none' stroke='%23F4F8FF' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0e1116;--card:#10141d;--raised:#1a1f2d;--line:#2a3143;--o1:#2563eb;--o2:#60a5fa;--cream:#f4f8ff;--mut:#9fb2d1;--txt:#f4f8ff;color-scheme:dark}
@@ -233,17 +233,98 @@ input:focus{border-color:#60a5fa;box-shadow:0 0 0 3px #2563eb20}
 .match-wait{padding:34px 12px;color:#94a8c7;font-size:13px}
 @media(max-width:520px){.scene{gap:12px;min-height:132px;padding:18px 4px 10px}.dice-unit{min-width:58px}.cube{width:58px;height:58px}.f0{transform:translateZ(29px)}.f1{transform:rotateY(180deg) translateZ(29px)}.f2{transform:rotateY(90deg) translateZ(29px)}.f3{transform:rotateY(-90deg) translateZ(29px)}.f4{transform:rotateX(90deg) translateZ(29px)}.f5{transform:rotateX(-90deg) translateZ(29px)}.coin-aura{width:170px;height:170px}.coin{width:132px;height:132px}}
 
+
+/* Public-first RollFlip shell: one consistent royal-blue palette */
+:root{--bg:#071225;--card:#0d1b31;--raised:#142744;--line:#263f65;--o1:#2563eb;--o2:#60a5fa;--cream:#eff6ff;--mut:#9db3d3;--txt:#f4f8ff;color-scheme:dark}
+body{background:radial-gradient(ellipse at 50% -12%,#2563eb35,transparent 43%),radial-gradient(ellipse at 100% 68%,#1d4ed813,transparent 38%),#071225;color:#f4f8ff}
+header,#sb,#chat{background:#0b172b;border-color:#1d3455}
+header{box-shadow:0 8px 28px #02081755}
+#sb{border-right-color:#1d3455}
+#chat{border-left-color:#1d3455}
+#chat>b{display:flex;justify-content:space-between;align-items:center;color:#eff6ff}
+.chat-live{display:flex;align-items:center;gap:6px;color:#8fb3e6;font-size:9px;letter-spacing:1.1px}
+.chat-live i{width:7px;height:7px;border-radius:50%;background:#60a5fa;box-shadow:0 0 12px #60a5fa}
+.owner-card{background:linear-gradient(135deg,#14294b,#0d1b31);border-color:#31527f}
+.gc{background:linear-gradient(145deg,#142b4d 0%,#0d1b31 75%);border-color:#294a76}
+.gc:hover{border-color:#60a5fa;box-shadow:0 16px 36px #2563eb30}
+.hero{background:radial-gradient(ellipse at 82% 46%,#2563eb44,transparent 47%),linear-gradient(120deg,#122747,#0b172b 74%);border-color:#294a76}
+.hero.lob{background:radial-gradient(ellipse at 84% 48%,#2563eb52,transparent 45%),linear-gradient(120deg,#142b4d,#0b172b 76%)}
+.panel,.mrow,.md{background-color:#0d1b31;border-color:#263f65}
+.st div,.menu{background:#0b172b;border-color:#263f65}
+.res{background:linear-gradient(135deg,#17325a,#0d1b31);border-color:#60a5fa66}
+.ch{background:radial-gradient(circle at 30% 22%,#eff6ff,#60a5fa 40%,#1d4ed8 72%,#10264a)}
+.ct{background:radial-gradient(circle at 30% 22%,#dbeafe,#3b82f6 40%,#1e40af 72%,#0b1734)}
+.cf{border-color:#dbeafe;box-shadow:inset 0 0 0 3px #ffffff66,inset 0 -10px 17px #071a3d99,0 0 25px #60a5fa33}
+.lobby-instructions{background:linear-gradient(120deg,#142b4d,#0d1b31);border-color:#60a5fa55}
+#login:not(.hid){position:fixed;inset:0;z-index:100;display:grid!important;place-items:center;max-width:none;margin:0;padding:18px;background:#030a16df;backdrop-filter:blur(14px)}
+#login .login-panel{width:min(460px,100%);max-height:92dvh;overflow:auto;padding:25px;background:linear-gradient(155deg,#132747,#0b172b 70%);border-color:#40699e;box-shadow:0 28px 100px #000a}
+.login-head{justify-content:space-between;margin-bottom:15px}
+#login .brand{justify-content:flex-start;font-size:28px;margin:0}
+#login-close{padding:6px 10px}
+#app{background:transparent}
+#wal{min-width:92px}
+#up{cursor:pointer}
+#chat-toggle{display:none}
+.guest-banner{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 16px;margin:0 0 16px;border:1px solid #3b65a0;border-radius:14px;background:linear-gradient(105deg,#17345e,#0e1e35)}
+.guest-banner b{display:block;font-size:13px;color:#eff6ff}
+.guest-banner span{display:block;font-size:11px;color:#a9c2e5;margin-top:3px;line-height:1.45}
+.guest-banner .chip{white-space:nowrap;border-color:#60a5fa;color:#dbeafe}
+.room-card{display:grid;grid-template-columns:minmax(190px,1.1fr) minmax(180px,1fr) minmax(112px,auto);align-items:center;gap:16px;padding:16px;border:1px solid #263f65;border-radius:15px;background:linear-gradient(110deg,#122540,#0c192c);margin:10px 0;transition:border-color .18s,transform .18s,box-shadow .18s}
+.room-card:hover{border-color:#5385c5;transform:translateY(-2px);box-shadow:0 12px 30px #02081777}
+.room-players{display:flex;align-items:center;gap:10px;min-width:0}
+.room-player{display:grid;justify-items:center;gap:4px;min-width:52px}
+.room-player b{max-width:95px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+.room-vs{font-size:10px;font-weight:900;letter-spacing:1px;color:#7f9fc8}
+.room-empty{width:42px;height:42px;border-radius:50%;border:1px dashed #59749a;background:#0b172b;display:grid;place-items:center;color:#6d8bb4;font-size:18px}
+.room-info{min-width:0;display:grid;gap:6px}
+.room-info>b{font-size:13px;line-height:1.35}
+.room-info small{font-size:11px;color:#9db3d3}
+.room-stake{display:flex;align-items:center;gap:6px;color:#cfe4ff;font-weight:800;font-size:13px}
+.room-stake img{width:19px;height:19px;object-fit:contain}
+.color-tags{display:flex;gap:5px;flex-wrap:wrap}
+.color-tag{display:inline-flex;align-items:center;gap:5px;padding:4px 7px;border:1px solid #ffffff20;border-radius:7px;background:#09172a;color:#dbeafe;font-size:10px;font-weight:700}
+.color-tag i{width:8px;height:8px;border-radius:50%;background:var(--swatch);box-shadow:0 0 8px color-mix(in srgb,var(--swatch),transparent 45%)}
+.color-choice{display:inline-flex;align-items:center;gap:7px;padding:9px 11px;border:1px solid #ffffff20;border-radius:10px;background:#101f35;color:#e8f1ff;font-size:12px;font-weight:800;transition:.16s}
+.color-choice>i{width:13px;height:13px;border-radius:50%;background:var(--swatch);box-shadow:0 0 11px color-mix(in srgb,var(--swatch),transparent 35%)}
+.color-choice.on{border-color:var(--swatch);background:color-mix(in srgb,var(--swatch),#101f35 86%);box-shadow:0 0 0 1px var(--swatch),0 0 18px color-mix(in srgb,var(--swatch),transparent 78%)}
+.side-choice{min-width:120px;min-height:54px;border:1px solid #4d75a8;border-radius:12px;background:linear-gradient(135deg,#1c3d69,#10213a);color:#eff6ff;font-weight:900;font-size:14px}
+.side-choice.on{border-color:#93c5fd;box-shadow:0 0 0 2px #3b82f655,0 10px 22px #2563eb30;background:linear-gradient(135deg,#2563eb,#1e40af)}
+.cube{filter:drop-shadow(0 8px 12px #0008)}
+.cube i{overflow:hidden;display:grid;place-items:center}
+.cube i>span{font-size:10px;line-height:1;font-weight:1000;letter-spacing:.5px;text-transform:uppercase;color:#fff;text-shadow:0 1px 3px #0009;transform:translateZ(1px)}
+.cube i:after{width:8px;height:8px;opacity:.82;box-shadow:0 0 9px #fff9}
+.mrow .join-room-btn{min-height:43px}
+@media(max-width:700px){
+ #chat{display:none;position:fixed;z-index:75;left:10px;right:10px;bottom:calc(78px + env(safe-area-inset-bottom));height:min(66dvh,540px);border:1px solid #416da5;border-radius:16px;box-shadow:0 24px 70px #000b;overflow:hidden}
+ #chat.chat-open{display:flex!important}
+ #chat-toggle{display:block;position:fixed;right:14px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:74;border:1px solid #7ab3ff;background:linear-gradient(135deg,#2563eb,#1e40af);color:#fff;border-radius:999px;padding:11px 17px;font-size:12px;font-weight:900;box-shadow:0 8px 24px #02081788}
+ #chat.chat-open+#chat-toggle{display:none}
+ .room-card{grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:13px}
+ .room-players{grid-column:1;grid-row:1}
+ .room-info{grid-column:1/-1;grid-row:2}
+ .room-card .join-room-btn{grid-column:2;grid-row:1;min-width:100px}
+ #wal{font-size:0;min-width:40px;width:40px;padding:0!important}
+ #wal:before{content:"↗";font-size:19px}
+ .guest-banner{align-items:flex-start}
+}
+@media(max-width:420px){
+ .room-card{grid-template-columns:minmax(0,1fr)}
+ .room-players{grid-column:1;grid-row:1}
+ .room-card .join-room-btn{grid-column:1;grid-row:3;width:100%}
+ .room-info{grid-row:2}
+}
+
 </style></head><body>
-<div id="login"><div class="panel"><div class="brand" id="lb"></div><p class="mut" style="text-align:center;margin:0 0 16px">Sign in with Roblox. No password, ever.</p>
+<div id="login" class="hid"><div class="panel login-panel"><div class="row login-head"><div class="brand" id="lb"></div><button class="chip" id="login-close" type="button">Close</button></div><p class="mut" style="text-align:center;margin:0 0 16px">Sign in with Roblox. No password, ever.</p>
 <div id="l1" class="row"><input id="ru" placeholder="Roblox username" maxlength="20" style="flex:1"><button class="btn" id="go">Continue</button></div>
 <div id="l2" class="hid"><div class="who" id="who"></div><p class="mut">Paste this code into your Roblox <b>About</b> section, save, then verify:</p><div class="code" id="cd"></div>
 <div class="row"><button class="chip" id="cp">Copy</button><button class="btn" id="vf" style="flex:1">Verify my bio</button></div><button class="chip" id="bk" style="margin-top:10px">Change username</button></div>
 <div id="pv" class="hid"></div><div id="er" class="err hid" role="alert"></div>
 <p class="mut" style="font-size:12px;line-height:1.5;margin:14px 0 0">Your bio is read from Roblox's public profile and must contain the code.</p></div></div>
-<div id="app" class="hid">
-<header><div class="brand" id="hb"></div><div class="pill" id="gem"></div><button class="btn" id="wal" style="height:40px;padding:0 18px;border-radius:999px">Wallet</button><div class="pill" id="up" style="cursor:pointer"></div></header>
+<div id="app">
+<header><div class="brand" id="hb"></div><div class="pill" id="gem"></div><button class="btn" id="wal" style="height:40px;padding:0 18px;border-radius:999px">Sign in</button><div class="pill" id="up" style="cursor:pointer"></div></header>
 <aside id="sb"></aside><main id="main"></main>
-<aside id="chat"><b>Community chat</b><div id="owner-feature"></div><div id="cl"></div><div class="cin"><input id="ci" maxlength="240" placeholder="Write a message · 3s cooldown"><button class="btn" id="cs">Send</button></div></aside></div>
+<aside id="chat"><b>Community chat <span class="chat-live"><i></i> LIVE</span></b><div id="owner-feature"></div><div id="cl"></div><div class="cin"><input id="ci" maxlength="240" placeholder="Sign in to chat · 3s cooldown"><button class="btn" id="cs">Sign in</button></div></aside><button id="chat-toggle" type="button" aria-label="Open community chat">Chat</button></div>
 <script>
 const BRAND='ROLLFLIP',OWNER_ID='12068706175',RB='https://rollflip-roblox-api.yougotproblem29.workers.dev',$=s=>document.querySelector(s),sl=ms=>new Promise(r=>setTimeout(r,ms));
 const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n},fmt=n=>Math.round(n).toLocaleString(),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
