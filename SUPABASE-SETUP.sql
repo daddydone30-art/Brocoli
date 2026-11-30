@@ -555,7 +555,7 @@ begin
  if not found then raise exception using errcode='P0002',message='RollFlip account not found'; end if;
  v_balance:=v_user.balance;v_inventory:=coalesce(v_user.inventory,'[]'::jsonb);
  if p_kind='gems' then
-  if p_amount is null or p_amount<>trunc(p_amount) or p_amount<1 or p_amount>1000000000 then raise exception using errcode='22023',message='Enter a whole gem stake from 1 to 1,000,000,000'; end if;
+  if p_amount is null or p_amount<>trunc(p_amount) or p_amount<1 or p_amount>9007199254740991 then raise exception using errcode='22023',message='Enter a whole gem stake no larger than 9,007,199,254,740,991'; end if;
   if p_expected_value is not null and (p_amount<ceil(p_expected_value*0.85) or p_amount>floor(p_expected_value*1.15)) then raise exception using errcode='22023',message='Your gem stake must be within 85% to 115% of the room stake value'; end if;
   if v_balance<p_amount then raise exception using errcode='22023',message='You do not have enough gems for that stake'; end if;
   v_value:=p_amount;v_balance:=v_balance-p_amount;v_stake:=jsonb_build_object('kind','gems','value',v_value);
