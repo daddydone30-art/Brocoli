@@ -359,6 +359,9 @@ const avatar=(n,s=32)=>S.img?`<img src="${esc(S.img)}" width="${s}" height="${s}
 /* ---- login ---- */
 let code='';const err=m=>{const e=$('#er');e.textContent=m;e.classList.toggle('hid',!m)};
 const busy=(b,t)=>{b.dataset.o=b.textContent;b.disabled=true;b.textContent=t},free=b=>{b.disabled=false;b.textContent=b.dataset.o||b.textContent};
+const openLogin=()=>{$('#login').classList.remove('hid');$('#er').classList.add('hid');setTimeout(()=>$('#ru').focus(),40)};
+$('#login-close').onclick=()=>$('#login').classList.add('hid');
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#login').classList.add('hid')});
 $('#go').onclick=async()=>{const n=$('#ru').value.trim();err('');if(!/^[A-Za-z0-9_]{3,20}$/.test(n))return err('Enter a valid Roblox username (3-20 letters, numbers or underscores).');const b=$('#go');busy(b,'Looking up...');
  try{const u=await rb('/api/lookup',{username:n});free(b);if(!u||!u.id||!u.name)return err('Roblox user "'+n+'" was not found.');S.user=u.name;S.id=String(u.id);code='RF-'+[...crypto.getRandomValues(new Uint8Array(3))].map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();
  $('#cd').textContent=code;$('#who').innerHTML=`<span id="wa">${avatar(u.name,52)}</span><b>@${esc(u.name)}</b>`;$('#l1').classList.add('hid');$('#l2').classList.remove('hid');rb('/api/avatar?userId='+u.id).then(d=>{if(d.imageUrl){S.img=d.imageUrl;$('#wa').innerHTML=avatar(u.name,52)}}).catch(()=>{})}catch(e){free(b);err(e.message)}};
@@ -372,13 +375,24 @@ $('#vf').onclick=async()=>{const b=$('#vf');err('');busy(b,'Checking bio...');tr
  b.textContent='Creating account...';const a=await call('/api/register',{method:'POST',body:JSON.stringify({username:S.user,userId:S.id,code})});if(a.banned)throw Error('This account is banned.'+(a.banReason?' Reason: '+a.banReason:''));S.token=a.token;S.bal=Number(a.balance)||0;S.inv=a.inventory||[];saveS();enter()}catch(e){free(b);err(e.message)}};
 /* ---- shell ---- */
 const NAV=[['home','home','Home'],['coin','coin','Coinflip'],['dice','dice','Color Dice'],['up','up','Upgrader']];
-async function enter(){$('#login').classList.add('hid');$('#app').classList.remove('hid');
- try{const a=await call('/api/me');S.bal=Number(a.balance)||0;S.inv=a.inventory||[]}catch{}
- $('#gem').innerHTML=`<img src="/img/gem.png" width="24" height="22" alt="" style="object-fit:contain"><span id="bal">${shortGems(S.bal)}</span>`;$('#up').innerHTML=avatar(S.user,28)+'<span>'+esc(S.user)+'</span>';
+async function enter(){
+ $('#login').classList.add('hid');$('#app').classList.remove('hid');
+ if(S.token){
+  try{const a=await call('/api/me');S.user=a.username||S.user;S.bal=Number(a.balance)||0;S.inv=Array.isArray(a.inventory)?a.inventory:[]}
+  catch{clearS();S.token=null;S.user=null;S.id=null;S.bal=0;S.inv=[]}
+ }
+ if(S.token){
+  $('#gem').innerHTML=`<img src="/img/gem.png" width="24" height="22" alt="" style="object-fit:contain"><span id="bal">${shortGems(S.bal)}</span>`;
+  $('#wal').textContent='Wallet';$('#up').innerHTML=avatar(S.user,28)+'<span>'+esc(S.user)+'</span>';
+ }else{
+  $('#gem').textContent='PUBLIC PREVIEW';$('#wal').textContent='Sign in';$('#up').textContent='Guest';
+ }
  $('#sb').innerHTML=NAV.map(n=>`<button class="nb" data-t="${n[0]}" title="${n[2]}" aria-label="${n[2]}">${ic(n[1])}</button>`).join('');
  $('#sb').onclick=e=>{const b=e.target.closest('[data-t]');if(b)go(b.dataset.t)};
- $('#wal').onclick=wallet;$('#up').onclick=()=>profile();
- chatInit();renderOwnerFeature();go('home');loadPets()}
+ $('#wal').onclick=()=>S.token?wallet():openLogin();$('#up').onclick=()=>S.token?profile():openLogin();
+ $('#chat-toggle').onclick=()=>$('#chat').classList.toggle('chat-open');
+ chatInit();renderOwnerFeature();go('home');loadPets()
+}
 async function loadPets(){if(pets.length)return pets;try{const d=await call('/api/pets');pets=d.pets||[]}catch{}return pets}
 let VIEW=0,LOB=null;function go(t){VIEW++;LOB=null;document.querySelectorAll('#sb .nb').forEach(b=>b.classList.toggle('on',b.dataset.t===t));clearInterval(carT);const m=$('#main');m.scrollTop=0;Promise.resolve().then(()=>({home,coin,dice,up}[t])()).catch(e=>{console.error(e);toast('Something went wrong. Try again.')})}
 const histHtml=()=>`<section class="panel"><h3>Recent upgrades</h3>${hist.slice(0,8).map(h=>`<div class="row" style="padding:9px 0;border-bottom:1px solid var(--line)"><b>${esc(h[0])}</b><span class="mut">${esc(h[1])}</span><small class="mut">${esc(h[2])}</small></div>`).join('')||'<p class="mut">Play a round to see your history.</p>'}</section>`;
@@ -387,19 +401,19 @@ const log=(g,r,d)=>hist.unshift([g,r,d]);
 const SL=[['Play your <span>PS99</span> games.','Create a Coinflip or Color Dice game, wait for another player to join, and watch it play out live.'],['Toss the <span>3D dice</span>.','Pick two colours, toss four cubes and out-hit your rival.'],['Browse every <span>Huge, Titanic and Gargantuan</span>.','The full live PS99 catalogue inside your collection wallet.']];
 const clover=artIcon('gem',210,'art');
 const tile=(art,h,p,t)=>`<article class="gc"><div class="art">${art}</div><h3>${h}</h3><p>${p}</p><button class="btn" data-g="${t}">Open game</button></article>`;
-function home(){$('#main').innerHTML=`<section class="hero"><div style="position:relative;z-index:2"><div style="color:#dbeafe;font-size:11px;letter-spacing:2px;font-weight:700;margin-bottom:12px">${BRAND} / PET SIMULATOR 99</div><h1 id="h1"></h1><p id="hp"></p><div class="row"><button class="btn" data-g="dice">Explore games</button><button class="chip" id="hw">View collection</button></div><div class="dots" id="dots">${SL.map((_,i)=>'<i data-k="'+i+'"></i>').join('')}</div></div>${clover}</section>
+function home(){$('#main').innerHTML=`${!S.token?'<div class="guest-banner"><div><b>Welcome to RollFlip — explore before you sign in</b><span>Browse Coinflip, Color Dice, public rooms and community chat. Sign-in is only needed to play, stake or send messages.</span></div><button class="chip" type="button" id="home-login">Sign in</button></div>':''}<section class="hero"><div style="position:relative;z-index:2"><div style="color:#dbeafe;font-size:11px;letter-spacing:2px;font-weight:700;margin-bottom:12px">${BRAND} / PET SIMULATOR 99</div><h1 id="h1"></h1><p id="hp"></p><div class="row"><button class="btn" data-g="dice">Explore games</button><button class="chip" id="hw">View collection</button></div><div class="dots" id="dots">${SL.map((_,i)=>'<i data-k="'+i+'"></i>').join('')}</div></div>${clover}</section>
  <h2 style="margin:26px 0 12px">Games</h2><div class="gg">${tile(artIcon('dice',112),'Color Dice','FOUR CUBES / PICK YOUR COLORS','dice')}${tile(artIcon('coin',112),'Coinflip','HEADS OR TAILS / 3D FLIP','coin')}${tile(artIcon('upgrade',112),'PS99 Upgrader','PET CATALOGUE / CHANCE DIAL','up')}</div>`;
- document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>go(b.dataset.g));$('#hw').onclick=wallet;
+ document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>go(b.dataset.g));$('#hw').onclick=()=>S.token?wallet():openLogin();$('#home-login')?.addEventListener('click',openLogin);
  let i=0;const h=$('#h1'),p=$('#hp'),dots=document.querySelectorAll('#dots i');const set=(k,fast)=>{i=k;const d=()=>{h.innerHTML=SL[k][0];p.innerHTML=SL[k][1];h.classList.remove('fo');p.classList.remove('fo');dots.forEach((x,j)=>x.classList.toggle('on',j===k))};if(fast)return d();h.classList.add('fo');p.classList.add('fo');setTimeout(d,320)};set(0,1);
  $('#dots').onclick=e=>{const d=e.target.closest('i');if(d)set(+d.dataset.k)};carT=setInterval(()=>set((i+1)%SL.length),5200)}
 /* ---- real-player lobbies: server rooms (create, join, host flips or rolls) ---- */
-const COL=[['Red','#e44d55'],['Orange','#fb762d'],['Yellow','#eabf48'],['Green','#40aa7a'],['Blue','#4c8bdc'],['Purple','#9b70d4']],ROT=[[0,0],[0,180],[0,-90],[0,90],[-90,0],[90,0]];
+const COL=[['Red','#ff405b'],['Orange','#ff8a32'],['Yellow','#ffd43b'],['Green','#20c987'],['Blue','#328cff'],['Purple','#a875ff']],ROT=[[0,0],[0,180],[0,-90],[0,90],[-90,0],[90,0]];
 const GM={coin:{n:'Coinflip',api:'/api/coinflip/rooms',s:'PLAYER VERSUS PLAYER',img:'coinflip',hk:'coinflip',how:'Create a game and call your side. When another player joins, the host flips the coin.'},dice:{n:'Color Dice',api:'/api/dice/rooms',s:'PVP MATCHES',img:'color-dice',hk:'dice',how:'Pick your colours and a target. When players join, the host rolls four dice each round. Most hits wins the round.'}};
 const pa=p=>`<span class="pa" data-u="${esc(p.robloxId)}" title="${esc(p.username)}">${esc((p.username||'?')[0].toUpperCase())}<img src="/api/avatar-headshot/${esc(p.robloxId)}" alt="" onerror="this.remove()"></span>`;
 const showc=p=>p&&p.showcase&&p.showcase.imageUrl?`<img class="shc" src="${esc(p.showcase.imageUrl)}" alt="${esc(p.showcase.name)}" title="${esc(p.showcase.name)}">`:'';
 const modal=h=>{const o=document.createElement('div');o.className='ov';o.innerHTML=`<section class="md" style="width:min(600px,96vw)" role="dialog">${h}</section>`;document.body.appendChild(o);o.onclick=e=>{if(e.target===o)o.remove()};const x=o.querySelector('[data-x]');if(x)x.onclick=()=>o.remove();return o};
 const COINH='<div class="coin-board"><div class="roll-state"><i class="live-dot"></i> AUTO FLIP · LIVE MATCH</div><div class="coin-aura"><div class="coin" id="cn"><div class="cf ch"><svg width="70" height="70" viewBox="0 0 100 100"><path d="m50 12 10 26 28 2-21 18 7 28-24-15-24 15 7-28-21-18 28-2z" fill="#fff0c9"/></svg></div><div class="cf ct"><svg width="70" height="70" viewBox="0 0 100 100"><path d="M65 29H44c-17 0-17 23 0 23h12c17 0 17 23 0 23H34" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/></svg></div></div></div></div><div class="cs"></div></div>';
-const cubeH=k=>`<div class="dice-unit"><div class="cube" id="cb${k}">${COL.map((c,j)=>`<i class="f${j}" style="background:linear-gradient(140deg,${c[1]},${c[1]}aa)"></i>`).join('')}</div><div class="sh"></div></div>`;
+const cubeH=k=>`<div class="dice-unit"><div class="cube" id="cb${k}">${COL.map((c,j)=>`<i class="f${j}" data-col="${c[0]}" style="background:linear-gradient(140deg,${c[1]},${c[1]}dd)"><span>${c[0].slice(0,1)}</span></i>`).join('')}</div><div class="sh"></div></div>`;
 const detail=(g,r)=>(g==='coin'?'Host: '+(r.players[0].side==='H'?'Heads':'Tails'):`${r.mode===2?'1v1':'1v1v1'} / first to ${r.goal} / ${r.color_count} colour${r.color_count>1?'s':''}`)+(Number(r.stake?.value)>0?' · '+fmt(r.stake.value)+' gem stake each':'');
 const stakeValue=p=>{const n=Number(p?.val??p?.value);return Number.isFinite(n)&&n>0?n:0};
 async function syncSelf(){try{const d=await call('/api/me');S.bal=Number(d.balance)||0;S.inv=Array.isArray(d.inventory)?d.inventory:[];const b=$('#bal');if(b)b.textContent=shortGems(S.bal);const g=$('#gem');if(g)g.innerHTML=`<img src="/img/gem.png" width="24" height="22" alt="" style="object-fit:contain"><span id="bal">${shortGems(S.bal)}</span>`}catch{}}
@@ -425,8 +439,9 @@ function bindStakePicker(mo,expectedValue=null){
  kind.onchange=draw;draw();
  return ()=>kind.value==='gems'?{stakeKind:'gems',stakeAmount:parseGemAmount(q('#stake-amount')?.value),stakeItemId:''}:{stakeKind:'pet',stakeAmount:0,stakeItemId:selectedPet};
 }
-const mine=r=>(r.players||[]).some(p=>String(p.robloxId)===String(S.id));
-const swatches=a=>a.map(f=>`<i class="sw" style="background:${COL[f][1]}"></i>`).join('');
+const mine=r=>!!S.id&&(r.players||[]).some(p=>String(p.robloxId)===String(S.id));
+const swatches=a=>(a||[]).map(f=>COL[f]?`<i class="sw" title="${COL[f][0]}" style="background:${COL[f][1]}"></i>`:'').join('');
+const colorTags=a=>`<span class="color-tags">${(a||[]).map(i=>COL[i]?`<span class="color-tag" style="--swatch:${COL[i][1]}"><i></i>${COL[i][0]}</span>`:'').join('')}</span>`;
 const shSel=()=>S.inv.length?`<div class="mut" style="font-size:12px;margin-top:14px">Showcase pet (optional)</div><select id="sc" class="sel"><option value="">None</option>${S.inv.map(i=>`<option value="${esc(i.id)}">${esc(i.name)}</option>`).join('')}</select>`:'';
 function coin(){lobby('coin')}function dice(){lobby('dice')}
 function lobby(g){const G=GM[g],v0=VIEW;let tab='open',data={rooms:[],active:null},hist=[];
