@@ -314,6 +314,20 @@ header{box-shadow:0 8px 28px #02081755}
  .room-info{grid-row:2}
 }
 
+
+/* Bright, legible game-choice accents */
+.side-choice{display:grid;justify-items:center;gap:4px;min-width:132px;min-height:66px;padding:10px 18px;border:1px solid #4e76ab;border-radius:13px;background:linear-gradient(145deg,#19375f,#10213a);color:#eff6ff;font-size:15px;font-weight:900;letter-spacing:1px;transition:transform .16s,border-color .16s,box-shadow .16s}
+.side-choice small{display:block;color:#b5ccec;font-size:10px;font-weight:600;letter-spacing:.3px}
+.side-choice:hover{transform:translateY(-2px);border-color:#93c5fd}
+.side-choice.on{border-color:#93c5fd;background:linear-gradient(145deg,#2563eb,#1e40af);box-shadow:0 0 0 2px #60a5fa44,0 10px 24px #2563eb33}
+.side-pill{display:inline-flex;align-items:center;padding:5px 9px;border:1px solid #93c5fd55;border-radius:8px;background:#12315a;color:#dbeafe;font-size:10px;font-weight:900;letter-spacing:1px}
+.side-pill.tails{background:#182e51;border-color:#6da5ef66}
+.color-picker{gap:8px;margin:8px 0}
+.color-choice{min-width:88px;justify-content:center}
+.color-choice.on{transform:translateY(-1px)}
+.room-card .room-info{align-items:start}
+.room-card .room-info .color-tags{margin-top:1px}
+@media(max-width:520px){.side-choice{flex:1;min-width:0}.color-choice{flex:1;min-width:78px}}
 </style></head><body>
 <div id="login" class="hid"><div class="panel login-panel"><div class="row login-head"><div class="brand" id="lb"></div><button class="chip" id="login-close" type="button">Close</button></div><p class="mut" style="text-align:center;margin:0 0 16px">Sign in with Roblox. No password, ever.</p>
 <div id="l1" class="row"><input id="ru" placeholder="Roblox username" maxlength="20" style="flex:1"><button class="btn" id="go">Continue</button></div>
@@ -446,7 +460,24 @@ const shSel=()=>S.inv.length?`<div class="mut" style="font-size:12px;margin-top:
 function coin(){lobby('coin')}function dice(){lobby('dice')}
 function lobby(g){const G=GM[g],v0=VIEW;let tab='open',data={rooms:[],active:null},hist=[];
  $('#main').innerHTML=`<section class="hero lob"><div style="position:relative;z-index:2"><div class="mut" style="font-size:10px;letter-spacing:1.5px">${G.s}</div><h2 style="font-size:34px">${G.n}</h2><p>${G.how}</p></div><img class="art" src="/img/${G.img}.png" alt=""></section><div class="lobby-instructions"><b>How to join a match</b><span>Create a room, then your friends open this same game and tap <strong>JOIN GAME</strong> on your room below.</span></div><div id="sx"></div><div class="row lobby-toolbar" style="margin:14px 0"><button class="btn" id="cr">Create game</button><button class="chip on" data-tb="open">Open matches</button><button class="chip" data-tb="done">History</button><button class="chip" id="rf" type="button" title="Refresh open matches">Refresh</button></div><section class="panel" id="ml"></section>`;
- const rowH=r=>{const me=mine(r),hp=(r.players||[])[0]||{username:'Room host',robloxId:''},required=g==='coin'?2:Number(r.mode||2),canJoin=!me&&r.status==='waiting'&&(r.players||[]).length<required;return `<article class="mrow"><div class="avs">${pa(hp)}<b class="vs">VS</b>${r.players?.[1]?pa(r.players[1]):'<span class="pa wait"></span>'}</div><div class="mw">${showc(hp)}<b>${esc(detail(g,r))}</b><small class="mut">${r.status==='waiting'?'Waiting for an opponent':'Ready to '+(g==='coin'?'flip':'roll')}</small></div><button type="button" class="btn join-room-btn" data-o="${esc(r.code)}" ${!me&&!canJoin?'disabled':''}>${me?'Open Game':canJoin?'JOIN GAME':'Room Full'}</button></article>`};
+ const rowH=r=>{
+  const me=mine(r),host=(r.players||[])[0]||{username:'Room host',robloxId:''},opponent=r.players?.[1],
+   required=g==='coin'?2:Number(r.mode||2),canJoin=!me&&r.status==='waiting'&&(r.players||[]).length<required,
+   state=r.status==='waiting'?'WAITING FOR PLAYER':r.status==='active'?'LIVE MATCH':'FINISHED',
+   pick=g==='coin'?'<span class="side-pill '+(host.side==='H'?'heads':'tails')+'">'+(host.side==='H'?'HEADS':'TAILS')+'</span>':colorTags(host.colors),
+   stake=Number(r.stake?.value)||0,action=me?'OPEN MATCH':!S.token?'VIEW MATCH':canJoin?'JOIN GAME':'ROOM FULL';
+  return `<article class="room-card mrow">
+   <div class="room-players">
+    <div class="room-player">${pa(host)}<b>${esc(host.username||'Host')}</b></div>
+    <div class="room-vs">VS</div>
+    <div class="room-player">${opponent?pa(opponent):'<span class="room-empty">+</span>'}<b>${esc(opponent?.username||'Waiting')}</b></div>
+   </div>
+   <div class="room-info"><b>${esc(detail(g,r))}</b><div>${pick}</div>
+    <small>${state} · ${(r.players||[]).length}/${required} players</small>
+    <span class="room-stake"><img src="/img/gem.png" alt=""> ${shortGems(stake)} <small>per player</small></span></div>
+   <button type="button" class="btn join-room-btn" data-o="${esc(r.code)}" ${S.token&&!me&&!canJoin?'disabled':''}>${action}</button>
+  </article>`;
+ };
  const list=()=>{const a=data.active&&data.active.status!=='finished'&&!data.rooms.some(r=>r.code===data.active.code)?[data.active]:[];return [...a,...data.rooms]};
  const paint=()=>{const ml=$('#ml');if(!ml)return;const l=list();$('#sx').innerHTML=`<div class="st"><div><small>Open matches</small><b>${data.rooms.length}</b></div><div><small>Players waiting</small><b>${data.rooms.reduce((a,r)=>a+r.players.length,0)}</b></div><div><small>Your game</small><b>${data.active&&data.active.status!=='finished'?(data.active.status==='waiting'?'Waiting':'Ready'):'None'}</b></div></div>`;
   ml.innerHTML=tab==='open'?(l.map(rowH).join('')||'<p class="mut" style="text-align:center;padding:30px">No active games. Create one!</p>'):(hist.map(h=>`<div class="hr" style="grid-template-columns:1fr 1fr 1fr 1fr"><b>${G.n}</b><span style="color:${h.result==='win'?'#7ae0a0':'#ff8a8a'}">${h.result==='win'?'Won':'Lost'}</span><span class="mut">Score ${h.score}</span><span class="mut">${new Date(h.at).toLocaleDateString()}</span></div>`).join('')||'<p class="mut" style="text-align:center;padding:30px">No finished games yet.</p>')};
