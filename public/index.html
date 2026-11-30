@@ -465,7 +465,7 @@ function lobby(g){const G=GM[g],v0=VIEW;let tab='open',data={rooms:[],active:nul
    required=g==='coin'?2:Number(r.mode||2),canJoin=!me&&r.status==='waiting'&&(r.players||[]).length<required,
    state=r.status==='waiting'?'WAITING FOR PLAYER':r.status==='active'?'LIVE MATCH':'FINISHED',
    pick=g==='coin'?'<span class="side-pill '+(host.side==='H'?'heads':'tails')+'">'+(host.side==='H'?'HEADS':'TAILS')+'</span>':colorTags(host.colors),
-   stake=Number(r.stake?.value)||0,action=me?'OPEN MATCH':!S.token?'VIEW MATCH':canJoin?'JOIN GAME':'ROOM FULL';
+   stake=Number(r.stake?.value)||0,action=me?'OPEN MATCH':!S.token||r.status==='active'?'VIEW MATCH':canJoin?'JOIN GAME':'ROOM FULL';
   return `<article class="room-card mrow">
    <div class="room-players">
     <div class="room-player">${pa(host)}<b>${esc(host.username||'Host')}</b></div>
@@ -475,7 +475,7 @@ function lobby(g){const G=GM[g],v0=VIEW;let tab='open',data={rooms:[],active:nul
    <div class="room-info"><b>${esc(detail(g,r))}</b><div>${pick}</div>
     <small>${state} · ${(r.players||[]).length}/${required} players</small>
     <span class="room-stake"><img src="/img/gem.png" alt=""> ${shortGems(stake)} <small>per player</small></span></div>
-   <button type="button" class="btn join-room-btn" data-o="${esc(r.code)}" ${S.token&&!me&&!canJoin?'disabled':''}>${action}</button>
+   <button type="button" class="btn join-room-btn" data-o="${esc(r.code)}" ${S.token&&!me&&r.status===\'waiting\'&&!canJoin?\'disabled\':\'\'}>${action}</button>
   </article>`;
  };
  const list=()=>{const a=data.active&&data.active.status!=='finished'&&!data.rooms.some(r=>r.code===data.active.code)?[data.active]:[];return [...a,...data.rooms]};
@@ -486,7 +486,7 @@ function lobby(g){const G=GM[g],v0=VIEW;let tab='open',data={rooms:[],active:nul
  const loadH=async()=>{try{const d=await call('/api/profile/'+S.id);hist=(d.games||[]).filter(x=>x.game===G.hk);paint()}catch{}};
  document.querySelectorAll('[data-tb]').forEach(b=>b.onclick=()=>{if(b.dataset.tb==='done'&&!S.token){openLogin();return}tab=b.dataset.tb;document.querySelectorAll('[data-tb]').forEach(x=>x.classList.toggle('on',x===b));if(tab==='done')loadH();paint()});
  const after=code=>{poll();openRoom(g,code)};$('#cr').onclick=()=>S.token?createM(g,after):openLogin();$('#rf').onclick=()=>poll();
- $('#ml').onclick=e=>{const btn=e.target.closest('[data-o]');if(!btn)return;const r=list().find(x=>x.code===btn.dataset.o);if(!r)return;if(!S.token){openRoom(g,r.code);return}if(mine(r)){openRoom(g,r.code);return}if(r.status!=='waiting'){toast('This room is no longer open. Refresh the list.');poll();return}joinM(g,r,after)}}
+ $('#ml').onclick=e=>{const btn=e.target.closest('[data-o]');if(!btn)return;const r=list().find(x=>x.code===btn.dataset.o);if(!r)return;if(!S.token){openRoom(g,r.code);return}if(mine(r)){openRoom(g,r.code);return}if(r.status!=='waiting'){openRoom(g,r.code);return}joinM(g,r,after)}}
 function createM(g,cb){if(!S.token){openLogin();return}const o={side:'H',mode:2,n:2,cols:[0,4],goal:2};
  const mo=modal(`<div class="row" style="justify-content:space-between"><h3>Create ${GM[g].n}</h3><button class="chip" data-x>Close</button></div><div id="co" style="margin-top:14px"></div>
  <div class="panel" style="margin:14px 0;padding:14px"><b>Choose your stake</b><p class="mut" style="font-size:12px">Your contribution is held while the room is waiting. The other players must match its gem value.</p><input id="stake-kind" type="hidden" value="gems"><div class="stake-kind-tabs"><button type="button" class="chip on" data-stake-kind="gems">Gems</button><button type="button" class="chip" data-stake-kind="pet">My pets</button></div><div id="stake-fields" style="margin-top:10px"></div></div>
