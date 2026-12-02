@@ -646,7 +646,6 @@ const diceRoomPath=url.pathname.match(/^\/api\/dice\/rooms\/([A-F0-9]{8})(?:\/(j
  }
  if(url.pathname.startsWith('/api/admin/')){
   if(!adminFor(req))return send(res,401,{error:'Owner login required'});
-  if(!adminFor(req))return send(res,401,{error:'Owner login required'});
   if(req.method==='GET'&&url.pathname==='/api/admin/site-launch'){
    try{return send(res,200,await getSiteLaunchControl(true))}
    catch(e){console.error('[owner] Site launch status failed:',e.message);return send(res,503,{error:e.message})}
@@ -819,8 +818,6 @@ const server=http.createServer(async(req,res)=>{
  if((req.method==='GET'||req.method==='HEAD')&&url.pathname==='/healthz')return send(res,200,{ok:true,service:'rollflip',status:'ready'});
  if(url.pathname.startsWith('/api/')){try{return await api(req,res,url)}catch(e){console.error('[api error]',e);if(!res.headersSent)return send(res,500,{error:'Server error'});res.destroy();return}}
  let pathname;try{pathname=decodeURIComponent(url.pathname)}catch{return send(res,400,{error:'Bad path'})}
- if(pathname==='/')pathname='/index.html';if(pathname==='/owner')pathname='/owner.html';
-
  if(pathname==='/')pathname='/index.html';if(pathname==='/owner')pathname='/owner.html';
  if(pathname!=='/owner.html'&&pathname!=='/launch-locked.html'){
   try{const launch=await getSiteLaunchControl();if(launch.locked)return sendLaunchLock(res,423)}
