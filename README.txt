@@ -28,3 +28,10 @@ RAILWAY NOTES:
 - The server starts listening immediately; Supabase initialization happens in the background. This avoids platform cold-start timeouts caused by waiting for the database before opening the HTTP port.
 - GET /healthz reports database=connecting until Supabase is ready. Registration returns HTTP 503 until the database connection succeeds.
 - Use a Railway Node service from this GitHub repository. Do not commit secrets or .env files.
+
+SITE LAUNCH CONTROL:
+- Deploy the launch-countdown branch, then run SITE-LAUNCH-MIGRATION.sql in the SAME Supabase project configured for this server.
+- The migration stamps a permanent launch start time. The public countdown runs for exactly 7 days from that timestamp.
+- After 7 days, the Node server blocks public pages and public APIs until the authenticated owner approves release in /owner > Launch control.
+- The site does not auto-publish or auto-unlock when the countdown reaches zero. Owner approval is required.
+- Re-locking the site is also available from the owner panel.
