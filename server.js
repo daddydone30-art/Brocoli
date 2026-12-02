@@ -40,8 +40,7 @@ async function supabase(pathname,options={}){
  const response=await fetch(SUPABASE_URL+'/rest/v1/'+pathname,{...options,headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'application/json',Prefer:'return=minimal',...(options.headers||{})}});
  const raw=await response.text();if(!response.ok)throw new Error('Supabase HTTP '+response.status+': '+raw.slice(0,500));return raw?JSON.parse(raw):null;
 }
-function rowToUser
-
+function rowToUser(r){return {id:r.roblox_id,username:r.username,balance:Number(r.balance)||0,inventory:Array.isArray(r.inventory)?r.inventory:[],createdAt:r.created_at,lastLogin:r.last_login,banned:!!r.banned,muted:!!r.muted,banReason:r.ban_reason||'',muteReason:r.mute_reason||'',banUntil:r.ban_until||null,muteUntil:r.mute_until||null,kickUntil:r.kick_until||null,kickReason:r.kick_reason||''}}
 const SITE_LAUNCH_WINDOW_MS=7*24*60*60*1000;
 let siteLaunchCache={expiresAt:0,value:null};
 async function getSiteLaunchControl(force=false){
@@ -65,7 +64,6 @@ function sendLaunchLock(res,status=423){
  });
 }
 
-function rowToUser(r){return {id:r.roblox_id,username:r.username,balance:Number(r.balance)||0,inventory:Array.isArray(r.inventory)?r.inventory:[],createdAt:r.created_at,lastLogin:r.last_login,banned:!!r.banned,muted:!!r.muted,banReason:r.ban_reason||'',muteReason:r.mute_reason||'',banUntil:r.ban_until||null,muteUntil:r.mute_until||null,kickUntil:r.kick_until||null,kickReason:r.kick_reason||''}}
 async function persistUser(u){await supabase('users?on_conflict=roblox_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({roblox_id:String(u.id),username:u.username,balance:u.balance,inventory:u.inventory,banned:!!u.banned,muted:!!u.muted,ban_reason:u.banReason||'',mute_reason:u.muteReason||'',ban_until:u.banUntil||null,mute_until:u.muteUntil||null,kick_until:u.kickUntil||null,kick_reason:u.kickReason||'',created_at:u.createdAt,last_login:u.lastLogin||null})})}
 async function initDatabase(){if(!SUPABASE_URL||!SUPABASE_KEY)throw new Error('Missing SUPABASE_URL or SUPABASE_SECRET_KEY environment variable');const rows=await supabase('users?select=roblox_id,username,balance,inventory,banned,muted,ban_reason,mute_reason,ban_until,mute_until,kick_until,kick_reason,created_at,last_login');for(const r of rows||[]){const u=rowToUser(r);db.users[u.id]=u;}try{const logs=await supabase('audit?select=at,action,by,target,details&order=at.desc&limit=100');db.audit=logs||[]}catch(e){console.warn('[supabase] Audit table unavailable:',e.message)}console.log('[supabase] Loaded',Object.keys(db.users).length,'users')}
 function send(res,status,data,headers={}){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store',...headers});res.end(JSON.stringify(data))}
