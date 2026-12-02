@@ -40,6 +40,31 @@ async function supabase(pathname,options={}){
  const response=await fetch(SUPABASE_URL+'/rest/v1/'+pathname,{...options,headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'application/json',Prefer:'return=minimal',...(options.headers||{})}});
  const raw=await response.text();if(!response.ok)throw new Error('Supabase HTTP '+response.status+': '+raw.slice(0,500));return raw?JSON.parse(raw):null;
 }
+function rowToUser
+
+const SITE_LAUNCH_WINDOW_MS=7*24*60*60*1000;
+let siteLaunchCache={expiresAt:0,value:null};
+async function getSiteLaunchControl(force=false){
+ if(!force&&siteLaunchCache.value&&siteLaunchCache.expiresAt>Date.now())return siteLaunchCache.value;
+ const rows=await supabase('upgrader_tax_settings?select=site_launch_at,site_release_approved,site_release_approved_at&id=eq.1&limit=1');
+ const row=rows?.[0];
+ if(!row||!row.site_launch_at)throw new Error('Site launch controls are not configured. Run SITE-LAUNCH-MIGRATION.sql in the Supabase project used by this server.');
+ const startMs=Date.parse(row.site_launch_at);
+ if(!Number.isFinite(startMs))throw new Error('The saved site launch timestamp is invalid. Check SITE-LAUNCH-MIGRATION.sql.');
+ const deadlineMs=startMs+SITE_LAUNCH_WINDOW_MS,now=Date.now(),released=row.site_release_approved===true||row.site_release_approved==='true';
+ const value={launchAt:new Date(startMs).toISOString(),deadlineAt:new Date(deadlineMs).toISOString(),serverNow:new Date(now).toISOString(),released,expired:now>=deadlineMs,locked:now>=deadlineMs&&!released};
+ siteLaunchCache={value,expiresAt:now+1000};
+ return value;
+}
+function sendLaunchLock(res,status=423){
+ const file=path.join(ROOT,'launch-locked.html');
+ fs.readFile(file,'utf8',(err,html)=>{
+  if(err){res.writeHead(status,{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'});return res.end('This site is locked until its owner approves the release.')}
+  res.writeHead(status,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow'});
+  res.end(html);
+ });
+}
+
 function rowToUser(r){return {id:r.roblox_id,username:r.username,balance:Number(r.balance)||0,inventory:Array.isArray(r.inventory)?r.inventory:[],createdAt:r.created_at,lastLogin:r.last_login,banned:!!r.banned,muted:!!r.muted,banReason:r.ban_reason||'',muteReason:r.mute_reason||'',banUntil:r.ban_until||null,muteUntil:r.mute_until||null,kickUntil:r.kick_until||null,kickReason:r.kick_reason||''}}
 async function persistUser(u){await supabase('users?on_conflict=roblox_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({roblox_id:String(u.id),username:u.username,balance:u.balance,inventory:u.inventory,banned:!!u.banned,muted:!!u.muted,ban_reason:u.banReason||'',mute_reason:u.muteReason||'',ban_until:u.banUntil||null,mute_until:u.muteUntil||null,kick_until:u.kickUntil||null,kick_reason:u.kickReason||'',created_at:u.createdAt,last_login:u.lastLogin||null})})}
 async function initDatabase(){if(!SUPABASE_URL||!SUPABASE_KEY)throw new Error('Missing SUPABASE_URL or SUPABASE_SECRET_KEY environment variable');const rows=await supabase('users?select=roblox_id,username,balance,inventory,banned,muted,ban_reason,mute_reason,ban_until,mute_until,kick_until,kick_reason,created_at,last_login');for(const r of rows||[]){const u=rowToUser(r);db.users[u.id]=u;}try{const logs=await supabase('audit?select=at,action,by,target,details&order=at.desc&limit=100');db.audit=logs||[]}catch(e){console.warn('[supabase] Audit table unavailable:',e.message)}console.log('[supabase] Loaded',Object.keys(db.users).length,'users')}
@@ -194,6 +219,15 @@ function showcaseFromInventory(u,itemId){
 }
 
 async function api(req,res,url){
+  if(req.method==='GET'&&url.pathname==='/api/site-launch'){
+   try{return send(res,200,await getSiteLaunchControl())}
+   catch(e){console.error('[launch] Public status unavailable:',e.message);return send(res,503,{error:e.message})}
+  }
+  if(!url.pathname.startsWith('/api/admin/')){
+   try{const launch=await getSiteLaunchControl();if(launch.locked)return send(res,423,{error:'The seven-day launch window has ended. Site access is waiting for owner approval.'})}
+   catch(e){console.error('[launch] Public API blocked until launch controls are configured:',e.message);return send(res,503,{error:'Site launch controls are not configured. The owner must run SITE-LAUNCH-MIGRATION.sql in Supabase.'})}
+  }
+
  const avatarMatch=url.pathname.match(new RegExp('^/api/avatar-headshot/([0-9]{1,20})$'));
  if(req.method==='GET'&&avatarMatch){
   const userId=avatarMatch[1],cached=avatarCache.get(userId);
@@ -614,6 +648,25 @@ const diceRoomPath=url.pathname.match(/^\/api\/dice\/rooms\/([A-F0-9]{8})(?:\/(j
  }
  if(url.pathname.startsWith('/api/admin/')){
   if(!adminFor(req))return send(res,401,{error:'Owner login required'});
+  if(!adminFor(req))return send(res,401,{error:'Owner login required'});
+  if(req.method==='GET'&&url.pathname==='/api/admin/site-launch'){
+   try{return send(res,200,await getSiteLaunchControl(true))}
+   catch(e){console.error('[owner] Site launch status failed:',e.message);return send(res,503,{error:e.message})}
+  }
+  if(req.method==='POST'&&url.pathname==='/api/admin/site-launch'){
+   const b=await body(req);if(typeof b.approved!=='boolean')return send(res,400,{error:'Set approved to true or false.'});
+   try{
+    const current=await getSiteLaunchControl(true);
+    if(b.approved&&!current.expired)return send(res,409,{error:'The seven-day countdown has not finished yet. Release approval becomes available after '+current.deadlineAt+'.'});
+    const now=new Date().toISOString();
+    const saved=await supabase('upgrader_tax_settings?id=eq.1',{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({site_release_approved:b.approved,site_release_approved_at:b.approved?now:null,site_release_approved_by:b.approved?String(SITE_OWNER_ID):null,updated_by:String(SITE_OWNER_ID),updated_at:now})});
+    if(!saved?.length)return send(res,503,{error:'The site settings row is missing. Run SITE-LAUNCH-MIGRATION.sql in Supabase.'});
+    siteLaunchCache={expiresAt:0,value:null};
+    const updated=await getSiteLaunchControl(true);
+    audit('site_release_approval','owner','site',{approved:b.approved,approvedAt:b.approved?now:null});
+    return send(res,200,updated);
+   }catch(e){console.error('[owner] Site release update failed:',e.message);return send(res,503,{error:e.message||'Could not update site release approval.'})}
+  }
   if(req.method==='GET'&&url.pathname==='/api/admin/upgrader/dial-position'){
    try{
     const rows=await supabase('upgrader_tax_settings?select=win_zone_offset&id=eq.1&limit=1');
@@ -769,6 +822,12 @@ const server=http.createServer(async(req,res)=>{
  if(url.pathname.startsWith('/api/')){try{return await api(req,res,url)}catch(e){console.error('[api error]',e);if(!res.headersSent)return send(res,500,{error:'Server error'});res.destroy();return}}
  let pathname;try{pathname=decodeURIComponent(url.pathname)}catch{return send(res,400,{error:'Bad path'})}
  if(pathname==='/')pathname='/index.html';if(pathname==='/owner')pathname='/owner.html';
+
+ if(pathname==='/')pathname='/index.html';if(pathname==='/owner')pathname='/owner.html';
+ if(pathname!=='/owner.html'&&pathname!=='/launch-locked.html'){
+  try{const launch=await getSiteLaunchControl();if(launch.locked)return sendLaunchLock(res,423)}
+  catch(e){console.error('[launch] Public site blocked until launch controls are configured:',e.message);return sendLaunchLock(res,503)}
+ }
  const file=path.resolve(ROOT,'.'+pathname);if(!file.startsWith(ROOT+path.sep))return send(res,403,{error:'Forbidden'});
  fs.stat(file,(err,st)=>{if(err||!st.isFile()){res.writeHead(404);return res.end('Not found')}res.writeHead(200,{'Content-Type':TYPES[path.extname(file)]||'application/octet-stream','Cache-Control':'no-cache'});if(req.method==='HEAD')return res.end();fs.createReadStream(file).on('error',e=>{console.error('[static file error]',e);if(!res.headersSent)res.writeHead(500);res.end()}).pipe(res)})
 });
