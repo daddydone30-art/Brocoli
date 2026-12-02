@@ -156,7 +156,20 @@ input:focus,select:focus,textarea:focus{border-color:#c084fc;box-shadow:0 0 0 3p
    <div class="metric"><small>STOCKED TARGETS</small><b id="metric-stock">—</b></div>
    <div class="metric"><small>PLAYER INVENTORY ITEMS</small><b id="metric-inventory">—</b></div>
   </section>
-  <nav class="tabs" aria-label="Owner sections"><button class="tab active" data-tab="stock">House stock</button><button class="tab" data-tab="players">Player inventories</button><button class="tab" data-tab="activity">Audit activity</button></nav>
+  <nav class="tabs" aria-label="Owner sections"><button class="tab" data-tab="launch">Launch control</button><button class="tab active" data-tab="stock">House stock</button><button class="tab" data-tab="players">Player inventories</button><button class="tab" data-tab="activity">Audit activity</button></nav>
+  <section id="section-launch" class="hid">
+   <div class="panel">
+    <div class="eyebrow">OWNER-ONLY RELEASE PERMISSION</div><h2>Seven-day launch control</h2>
+    <p>The public site locks automatically when the seven-day timer ends. It will not unlock by itself. Only this authenticated owner panel can approve the release.</p>
+    <div class="cards" style="margin-top:16px">
+     <div class="metric"><small>PUBLIC SITE STATUS</small><b id="launch-admin-status">Loading…</b></div>
+     <div class="metric"><small>COUNTDOWN STARTED</small><b id="launch-admin-start">—</b></div>
+     <div class="metric"><small>OWNER APPROVAL AVAILABLE</small><b id="launch-admin-deadline">—</b></div>
+    </div>
+    <div class="action-row" style="margin-top:16px"><button class="ghost" id="launch-refresh">Refresh launch status</button><button class="btn" id="launch-approve" disabled>Approve site release</button><button class="danger" id="launch-relock" disabled>Re-lock site</button></div>
+    <div class="note" id="launch-control-message" style="margin-top:12px">Loading the saved release schedule…</div>
+   </div>
+  </section>
   <section id="section-stock">
    <div class="panel">
     <div class="eyebrow">OWNER-MANAGED TARGETS</div><h2>House stock manager</h2>
@@ -504,11 +517,31 @@ async function loadAudit(){
 function renderAudit(){
  $('#audit-body').innerHTML=audit.map(x=>'<tr><td>'+new Date(x.at).toLocaleString()+'</td><td>'+escapeHtml(x.action)+'</td><td>'+escapeHtml(x.target)+'</td><td>'+escapeHtml(JSON.stringify(x.details||{}))+'</td></tr>').join('')||'<tr><td colspan="4" class="empty">No audit activity yet.</td></tr>';
 }
+
+async function refreshLaunchControl(){
+ const data=await request('/api/admin/site-launch');
+ $('#launch-admin-status').textContent=data.released?'LIVE — OWNER APPROVED':data.locked?'LOCKED — APPROVAL REQUIRED':'COUNTDOWN ACTIVE';
+ $('#launch-admin-start').textContent=new Date(data.launchAt).toLocaleString();
+ $('#launch-admin-deadline').textContent=new Date(data.deadlineAt).toLocaleString();
+ $('#launch-approve').disabled=!data.expired||data.released;
+ $('#launch-relock').disabled=!data.released;
+ $('#launch-control-message').textContent=data.released?'You approved this release. The public site is accessible. You can re-lock it at any time.':data.locked?'The seven-day window has ended. The public site is blocked. Approve release here when you are ready.':'The timer is still running. Release approval is disabled until the full seven days have passed.';
+ return data;
+}
+async function setLaunchApproval(approved){
+ const prompt=approved?'Approve the public release of RollFlip? This will unlock the site for everyone.':'Re-lock the public RollFlip site? Visitors will be blocked again.';
+ if(!confirm(prompt))return;
+ const button=approved?$('#launch-approve'):$('#launch-relock');button.disabled=true;
+ try{await request('/api/admin/site-launch',{method:'POST',body:JSON.stringify({approved})});toast(approved?'Site release approved. RollFlip is live.':'Site locked again.');await refreshLaunchControl();await loadAudit()}
+ catch(e){showMessage('#launch-control-message',e.message,true);button.disabled=false}
+}
+
 async function refreshAll(){
  const core=[
   ['House stock',refreshHouseStock()],
   ['Tax settings',refreshTaxSettings()],
-  ['Player list',loadPlayers()]
+  ['Player list',loadPlayers()],
+  ['Launch control',refreshLaunchControl()]
  ];
  const results=await Promise.allSettled(core.map(x=>x[1]));
  const errors=[];
@@ -519,7 +552,7 @@ async function refreshAll(){
 }
 function setTab(tab){
  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
- ['stock','players','activity'].forEach(name=>$('#section-'+name).classList.toggle('hid',name!==tab));
+ ['stock','players','activity','launch'].forEach(name=>$('#section-'+name).classList.toggle('hid',name!==tab));
 }
 $('#owner-login').onclick=login;$('#use-roblox').onclick=login;
 $('#owner-password').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#owner-login').click()}};
@@ -537,6 +570,9 @@ $('#house-sync-rap').onclick=async()=>{
  finally{button.disabled=false}
 };
 $('#tax-save').onclick=saveTaxSettings;
+$('#launch-refresh').onclick=()=>refreshLaunchControl().catch(e=>showMessage('#launch-control-message',e.message,true));
+$('#launch-approve').onclick=()=>setLaunchApproval(true);
+$('#launch-relock').onclick=()=>setLaunchApproval(false);
 $('#dial-position').oninput=()=>dialPositionLabel($('#dial-position').value);
 $('#dial-position-save').onclick=saveDialPosition;
 $('#tax-refresh').onclick=()=>refreshTaxSettings().catch(e=>showMessage('#app-message',e.message,true));

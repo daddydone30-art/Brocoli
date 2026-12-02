@@ -356,6 +356,20 @@ input{background:#100e16;border-color:#40364b;color:#faf5ff}input:focus{border-c
 .coin-board{padding:10px 6px 2px}.coin-side-showcase{display:flex;justify-content:center;align-items:center;gap:22px;max-width:440px;margin:16px auto 5px}.coin-preview{width:136px;min-height:142px;display:grid;justify-items:center;align-content:center;gap:4px;border:1px solid #ffffff18;border-radius:15px;background:linear-gradient(145deg,#ffffff0d,#00000012);padding:10px}.coin-preview b{font-size:12px;letter-spacing:1.5px;color:#faf5ff}.coin-preview small{font-size:9px;letter-spacing:1px;color:#b5a9c4}.coin-face-art{width:86px;height:86px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 5px #fff5,inset 0 -12px 18px #0005,0 10px 22px #0008}.coin-face-art svg{width:48px;height:48px}.coin-preview.heads .coin-face-art{color:#fff4d4;background:radial-gradient(circle at 30% 25%,#fff1bf,#d79a3e 56%,#815019);border:5px solid #fce3a0}.coin-preview.tails .coin-face-art{color:#fff;background:radial-gradient(circle at 30% 25%,#f0abfc,#a855f7 55%,#581c87);border:5px solid #e9d5ff}.coin-live-row{display:flex;align-items:center;justify-content:center;gap:14px;margin:5px auto 0;color:#bbaecc;font-size:9px;font-weight:900;letter-spacing:1.5px}.coin-aura{background:radial-gradient(circle,#c084fc22 0%,#8b5cf611 48%,transparent 72%)}.coin-aura:before,.coin-aura:after{border-color:#c084fc4d}.coin{filter:drop-shadow(0 14px 18px #000b)}.cf{border-color:#f0d7ff;box-shadow:inset 0 0 0 3px #ffffff66,inset 0 -10px 17px #2a124c99,0 0 25px #c084fc44}.ch{background:radial-gradient(circle at 30% 22%,#fff0bd,#d99a3e 45%,#70400e 80%)}.ct{background:radial-gradient(circle at 30% 22%,#f0abfc,#a855f7 45%,#4c1d72 80%)}.cs{background:radial-gradient(ellipse,#000d 0%,#0006 55%,transparent 78%)}
 @media(max-width:700px){.game-hero-art{width:132px;height:110px;right:4px;opacity:.95}.coin-side-showcase{gap:9px}.coin-preview{width:calc(50% - 5px);min-height:128px}.coin-face-art{width:72px;height:72px}.coin-live-row{gap:8px}.coin{width:116px;height:116px}}
 @media(max-width:420px){.hero .game-hero-art{width:105px;height:90px;right:1px}.coin-preview{min-height:112px;padding:7px}.coin-face-art{width:62px;height:62px}}
+
+/* Seven-day launch drop — PS99/Roblox-inspired collectible UI. */
+.launch-card{position:relative;isolation:isolate;overflow:hidden;margin:18px 0 8px;padding:22px clamp(16px,3vw,28px);border:1px solid #7650a9;border-radius:19px;background:radial-gradient(ellipse at 85% 0%,#a855f733,transparent 42%),radial-gradient(ellipse at 8% 100%,#2563eb25,transparent 44%),linear-gradient(135deg,#241936,#17121f 72%);box-shadow:0 14px 36px #05030d55}
+.launch-card:before,.launch-card:after{content:"";position:absolute;z-index:-1;border:1px solid #e9d5ff25;transform:rotate(35deg);border-radius:18px;pointer-events:none}
+.launch-card:before{width:130px;height:130px;right:12%;top:-76px;background:linear-gradient(145deg,#c084fc18,#8b5cf608);box-shadow:0 0 50px #a855f722}.launch-card:after{width:64px;height:64px;right:5%;bottom:-44px;background:#60a5fa12}
+.launch-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;position:relative}.launch-kicker{display:flex;align-items:center;gap:8px;color:#e9d5ff;font-size:10px;font-weight:900;letter-spacing:1.7px}
+.launch-spark{color:#f0abfc;font-size:16px;text-shadow:0 0 14px #c084fc}.launch-card h2{font-size:clamp(19px,2.6vw,27px);letter-spacing:-.5px;margin:7px 0 4px;color:#fff}
+.launch-card p{margin:0;color:#c4b5d0;font-size:12px;line-height:1.5}.launch-badge{white-space:nowrap;border:1px solid #c084fc66;background:#8b5cf622;color:#f5d0fe;padding:7px 10px;border-radius:999px;font-size:9px;font-weight:900;letter-spacing:1px}
+.launch-clock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;max-width:560px;margin:19px 0 13px;position:relative}
+.launch-time{display:grid;justify-items:center;gap:3px;padding:12px 7px 10px;border:1px solid #ffffff18;border-radius:13px;background:linear-gradient(155deg,#ffffff12,#ffffff05);box-shadow:inset 0 1px 0 #ffffff10}
+.launch-time b{font-size:clamp(25px,4vw,36px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-1px;color:#fff;text-shadow:0 3px 18px #c084fc55}.launch-time small{font-size:9px;font-weight:800;letter-spacing:1.5px;color:#bbaecc}
+.launch-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 8px;color:#c4b5d0;font-size:11px;line-height:1.45}.launch-progress-label{color:#e9d5ff;font-weight:800;white-space:nowrap}
+.launch-track{height:7px;border-radius:999px;overflow:hidden;background:#ffffff13;border:1px solid #ffffff10}.launch-track i{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#8b5cf6,#c084fc,#60a5fa);box-shadow:0 0 16px #c084fc99;transition:width .4s linear}
+@media(max-width:520px){.launch-card{padding:17px 13px}.launch-clock{gap:6px;margin:15px 0 10px}.launch-time{padding:10px 3px}.launch-time b{font-size:27px}.launch-time small{font-size:8px;letter-spacing:1px}.launch-foot{align-items:flex-start;flex-direction:column;gap:4px}.launch-badge{font-size:8px;padding:6px 8px}}
 </style></head><body>
 <div id="login" class="hid"><div class="panel login-panel"><div class="row login-head"><div class="brand" id="lb"></div><button class="chip" id="login-close" type="button">Close</button></div><p class="mut" style="text-align:center;margin:0 0 16px">Sign in with Roblox. No password, ever.</p>
 <div id="l1" class="row"><input id="ru" placeholder="Roblox username" maxlength="20" style="flex:1"><button class="btn" id="go">Continue</button></div>
@@ -436,16 +450,48 @@ async function enter(){
  chatInit();renderOwnerFeature();go('home');loadPets()
 }
 async function loadPets(){if(pets.length)return pets;try{const d=await call('/api/pets');pets=d.pets||[]}catch{}return pets}
-let VIEW=0,LOB=null;function go(t){VIEW++;LOB=null;document.querySelectorAll('#sb .nb').forEach(b=>b.classList.toggle('on',b.dataset.t===t));clearInterval(carT);const m=$('#main');m.scrollTop=0;Promise.resolve().then(()=>({home,coin,dice,up}[t])()).catch(e=>{console.error(e);toast('Something went wrong. Try again.')})}
+let VIEW=0,LOB=null;function go(t){VIEW++;LOB=null;document.querySelectorAll('#sb .nb').forEach(b=>b.classList.toggle('on',b.dataset.t===t));clearInterval(carT);if(launchCountdownTimer){clearInterval(launchCountdownTimer);launchCountdownTimer=null}const m=$('#main');m.scrollTop=0;Promise.resolve().then(()=>({home,coin,dice,up}[t])()).catch(e=>{console.error(e);toast('Something went wrong. Try again.')})}
 const histHtml=()=>`<section class="panel"><h3>Recent upgrades</h3>${hist.slice(0,8).map(h=>`<div class="row" style="padding:9px 0;border-bottom:1px solid var(--line)"><b>${esc(h[0])}</b><span class="mut">${esc(h[1])}</span><small class="mut">${esc(h[2])}</small></div>`).join('')||'<p class="mut">Play a round to see your history.</p>'}</section>`;
 const log=(g,r,d)=>hist.unshift([g,r,d]);
 /* ---- home ---- */
+
+let launchCountdownTimer=null;
+async function initLaunchCountdown(){
+ if(launchCountdownTimer){clearInterval(launchCountdownTimer);launchCountdownTimer=null}
+ if(!$('#launch-card'))return;
+ try{
+  const data=await call('/api/site-launch'),start=Date.parse(data.launchAt),deadline=Date.parse(data.deadlineAt);
+  if(!Number.isFinite(start)||!Number.isFinite(deadline))throw new Error('The launch schedule is invalid.');
+  const offset=(Date.parse(data.serverNow)||Date.now())-Date.now(),pad=value=>String(value).padStart(2,'0');
+  const tick=()=>{
+   const now=Date.now()+offset,remaining=Math.max(0,deadline-now);
+   const days=Math.floor(remaining/86400000),hours=Math.floor(remaining%86400000/3600000),minutes=Math.floor(remaining%3600000/60000),seconds=Math.floor(remaining%60000/1000);
+   $('#launch-days').textContent=pad(days);$('#launch-hours').textContent=pad(hours);$('#launch-minutes').textContent=pad(minutes);$('#launch-seconds').textContent=pad(seconds);
+   const progress=data.released?100:Math.max(0,Math.min(100,(now-start)/(7*86400000)*100));
+   $('#launch-progress').style.width=progress+'%';$('#launch-progress-text').textContent=data.released?'OWNER APPROVED':Math.floor(progress)+'% COMPLETE';
+   if(data.released){$('#launch-badge').textContent='LIVE';$('#launch-message').textContent='Owner approved the release. Welcome to the drop!';if(launchCountdownTimer){clearInterval(launchCountdownTimer);launchCountdownTimer=null}}
+   else if(remaining<=0){$('#launch-badge').textContent='AWAITING OWNER';$('#launch-message').textContent='Countdown complete — public access is locked until the owner approves release.';if(launchCountdownTimer){clearInterval(launchCountdownTimer);launchCountdownTimer=null}window.location.assign('/launch-locked.html')}
+   else{$('#launch-badge').textContent='COMING SOON';$('#launch-message').textContent='When the timer ends, the site stays locked until the owner approves release.'}
+  };
+  tick();if(!data.released&&deadline>Date.now()+offset)launchCountdownTimer=setInterval(tick,1000);
+ }catch(error){$('#launch-badge').textContent='SCHEDULE PENDING';$('#launch-message').textContent='The launch timer is not configured yet. Public release remains protected.';console.warn('[launch] Countdown could not load:',error.message)}
+}
+
 const SL=[['Play your <span>PS99</span> games.','Create a Coinflip or Color Dice game, wait for another player to join, and watch it play out live.'],['Toss the <span>3D dice</span>.','Pick two colours, toss four cubes and out-hit your rival.'],['Browse every <span>Huge, Titanic and Gargantuan</span>.','The full live PS99 catalogue inside your collection wallet.']];
 const clover=artIcon('gem',210,'art');
 const tile=(art,h,p,t)=>`<article class="gc"><div class="art">${art}</div><h3>${h}</h3><p>${p}</p><button class="btn" data-g="${t}">Open game</button></article>`;
 function home(){$('#main').innerHTML=`${!S.token?'<div class="guest-banner"><div><b>Welcome to RollFlip — explore before you sign in</b><span>Browse Coinflip, Color Dice, public rooms and community chat. Sign-in is only needed to play, stake or send messages.</span></div><button class="chip" type="button" id="home-login">Sign in</button></div>':''}<section class="hero"><div style="position:relative;z-index:2"><div style="color:#dbeafe;font-size:11px;letter-spacing:2px;font-weight:700;margin-bottom:12px">${BRAND} / PET SIMULATOR 99</div><h1 id="h1"></h1><p id="hp"></p><div class="row"><button class="btn" data-g="dice">Explore games</button><button class="chip" id="hw">View collection</button></div><div class="dots" id="dots">${SL.map((_,i)=>'<i data-k="'+i+'"></i>').join('')}</div></div>${clover}</section>
+  <section class="launch-card" id="launch-card" aria-live="polite">
+   <div class="launch-head"><div><div class="launch-kicker"><span class="launch-spark">✦</span> THE NEXT BIG DROP</div><h2>THE ROLLFLIP LAUNCH COUNTDOWN</h2><p>Seven days on the clock. The drop opens only when the owner approves it.</p></div><span class="launch-badge" id="launch-badge">SYNCING</span></div>
+   <div class="launch-clock" id="launch-clock">
+    <div class="launch-time"><b id="launch-days">07</b><small>DAYS</small></div><div class="launch-time"><b id="launch-hours">00</b><small>HOURS</small></div>
+    <div class="launch-time"><b id="launch-minutes">00</b><small>MINUTES</small></div><div class="launch-time"><b id="launch-seconds">00</b><small>SECONDS</small></div>
+   </div>
+   <div class="launch-foot"><span id="launch-message">Syncing the official launch schedule…</span><span class="launch-progress-label" id="launch-progress-text">0% COMPLETE</span></div>
+   <div class="launch-track"><i id="launch-progress"></i></div>
+  </section>
  <h2 style="margin:26px 0 12px">Games</h2><div class="gg">${tile(artIcon('dice',112),'Color Dice','FOUR CUBES / PICK YOUR COLORS','dice')}${tile(artIcon('coin',112),'Coinflip','HEADS OR TAILS / 3D FLIP','coin')}${tile(artIcon('upgrade',112),'PS99 Upgrader','PET CATALOGUE / CHANCE DIAL','up')}</div>`;
- document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>go(b.dataset.g));$('#hw').onclick=()=>S.token?wallet():openLogin();$('#home-login')?.addEventListener('click',openLogin);
+ document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>go(b.dataset.g));$('#hw').onclick=()=>S.token?wallet():openLogin();$('#home-login')?.addEventListener('click',openLogin);initLaunchCountdown();
  let i=0;const h=$('#h1'),p=$('#hp'),dots=document.querySelectorAll('#dots i');const set=(k,fast)=>{i=k;const d=()=>{h.innerHTML=SL[k][0];p.innerHTML=SL[k][1];h.classList.remove('fo');p.classList.remove('fo');dots.forEach((x,j)=>x.classList.toggle('on',j===k))};if(fast)return d();h.classList.add('fo');p.classList.add('fo');setTimeout(d,320)};set(0,1);
  $('#dots').onclick=e=>{const d=e.target.closest('i');if(d)set(+d.dataset.k)};carT=setInterval(()=>set((i+1)%SL.length),5200)}
 /* ---- real-player lobbies: server rooms (create, join, host flips or rolls) ---- */
