@@ -261,6 +261,172 @@ header .logo b{color:#22d3ee;font-weight:700}
 .faq summary{cursor:pointer;font-weight:700;color:#fff}
 .faq details p{margin:9px 0 0}
 @media(max-width:860px){.hero{grid-template-columns:1fr;padding:26px}.hero-art{min-height:0}}
+
+/* Current model geometry plus animation declarations only; original OLD FILE palette/layout retained. */
+.chip{background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:8px 13px;color:#dbeafe;transition:.15s}
+.chip:hover{border-color:#3b5276}
+.chip.on{background:#1b3154;border-color:var(--o1);color:#fff}
+.chat-avatar{width:30px;height:30px;border-radius:50%;object-fit:cover;background:var(--raised);flex:none}
+.chat-body{min-width:0;flex:1}
+.chat-author{padding:0;border:0;background:none;color:var(--cream);font-size:12px;font-weight:800;text-align:left}
+.chat-author:hover{text-decoration:underline}
+.chat-author.owner:after{content:"OWNER";font-size:9px;color:#93c5fd;background:#2563eb22;border:1px solid #2563eb55;border-radius:4px;padding:1px 4px;margin-left:5px}
+.scene{perspective:800px;display:flex;gap:26px;justify-content:center;flex-wrap:wrap;padding:24px 0 8px}
+.cube,.coin{position:relative;transform-style:preserve-3d;transition:transform 2s cubic-bezier(.12,.8,.2,1)}
+.cube{width:64px;height:64px}
+.cube i{position:absolute;inset:0;border-radius:13px;border:2px solid #fff6;box-shadow:inset 0 0 14px #0006,inset 3px 3px 8px #fff5;display:grid;place-items:center}
+.cube i:after{content:"";width:14px;height:14px;border-radius:50%;background:#ffffffaa}
+.f0{transform:translateZ(32px)}
+.f1{transform:rotateY(180deg) translateZ(32px)}
+.f2{transform:rotateY(90deg) translateZ(32px)}
+.f3{transform:rotateY(-90deg) translateZ(32px)}
+.f4{transform:rotateX(90deg) translateZ(32px)}
+.f5{transform:rotateX(-90deg) translateZ(32px)}
+.sh{width:60px;height:10px;border-radius:50%;background:#0008;filter:blur(5px);margin:14px auto 0}
+.coin{width:140px;height:140px;margin:0 auto}
+.cf{position:absolute;inset:0;border-radius:50%;backface-visibility:hidden;border:7px solid #dbeafe;display:grid;place-items:center;box-shadow:inset 0 0 0 3px #fff5,inset 0 -9px 15px #145c5966}
+.ch{background:radial-gradient(circle at 30% 25%,#b7fff5,#2563eb 55%,#255d68)}
+.ct{transform:rotateX(180deg);background:radial-gradient(circle at 30% 25%,#8bbcff,#3157a8 58%,#172b65)}
+.coin.fl{transition-duration:3.6s}
+.cs{width:110px;height:16px;border-radius:50%;background:#000a;filter:blur(8px);margin:24px auto 0}
+.cube,.coin,#ptr{will-change:transform}
+.btn,.chip,.gc,.pc,.nb{-webkit-tap-highlight-color:transparent}
+.shc{width:34px;height:34px;object-fit:contain}
+.chip.on{background:#1b3154;border-color:#60a5fa;color:#fff}
+@media(max-width:700px){.scene{gap:15px;padding:14px 0}}
+.scene{position:relative;min-height:158px;align-items:center;gap:28px;padding:24px 10px 14px;perspective:1100px}
+.dice-unit{position:relative;display:grid;justify-items:center;align-items:center;min-width:76px;filter:drop-shadow(0 14px 18px #0007)}
+.cube{width:72px;height:72px;transition:transform 2.05s cubic-bezier(.12,.82,.16,1);filter:drop-shadow(0 8px 12px #0006)}
+.cube i{border:2px solid #ffffffa8;border-radius:15px;box-shadow:inset 0 0 18px #0005,inset 4px 4px 12px #ffffff38,0 0 1px #fff;backface-visibility:hidden}
+.cube i:after{width:17px;height:17px;background:#ffffffd9;box-shadow:0 1px 5px #10244866,0 0 10px #ffffff55}
+.f0{transform:translateZ(36px)}
+.f1{transform:rotateY(180deg) translateZ(36px)}
+.f2{transform:rotateY(90deg) translateZ(36px)}
+.f3{transform:rotateY(-90deg) translateZ(36px)}
+.f4{transform:rotateX(90deg) translateZ(36px)}
+.f5{transform:rotateX(-90deg) translateZ(36px)}
+.sh{width:66px;height:12px;border-radius:50%;background:radial-gradient(ellipse,#000b 0%,#0004 48%,transparent 75%);filter:blur(5px);margin:15px auto 0;transform:scaleX(1);transition:transform 1.9s ease,opacity 1.9s ease}
+.dice-unit:has(.toss) .sh{transform:scaleX(.68);opacity:.58}
+.coin-board{position:relative;padding:10px 10px 2px}
+.coin-aura{position:relative;width:190px;height:190px;margin:0 auto;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,#60a5fa20 0%,#2563eb12 42%,transparent 70%)}
+.coin-aura:before,.coin-aura:after{content:"";position:absolute;border:1px solid #60a5fa36;border-radius:50%;inset:7px;animation:coin-pulse 3s ease-in-out infinite}
+.coin-aura:after{inset:20px;animation-delay:.6s}
+.coin{width:148px;height:148px;margin:0 auto;filter:drop-shadow(0 14px 14px #0009)}
+.cf{border:7px solid #dbeafe;box-shadow:inset 0 0 0 3px #ffffff55,inset 0 -10px 17px #071a3d99,0 0 25px #60a5fa22}
+.cf:after{content:"";position:absolute;inset:8px;border-radius:50%;border:1px solid #ffffff55;background:linear-gradient(135deg,#ffffff32,transparent 42%,#071c4833);pointer-events:none}
+.coin.fl{transition-duration:3.65s;transition-timing-function:cubic-bezier(.12,.79,.14,1)}
+.cs{width:120px;height:17px;background:radial-gradient(ellipse,#000c 0%,#0004 55%,transparent 78%);filter:blur(8px);margin:18px auto 0}
+.roll-state{display:flex;justify-content:center;align-items:center;gap:9px;color:#dbeafe;font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;text-align:center;min-height:22px}
+.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#60a5fa;box-shadow:0 0 0 4px #60a5fa22,0 0 14px #60a5fa;animation:live-pulse 1.4s ease-in-out infinite}
+@media(max-width:520px){.scene{gap:12px;min-height:132px;padding:18px 4px 10px}}
+@media(max-width:520px){.dice-unit{min-width:58px}}
+@media(max-width:520px){.cube{width:58px;height:58px}}
+@media(max-width:520px){.f0{transform:translateZ(29px)}}
+@media(max-width:520px){.f1{transform:rotateY(180deg) translateZ(29px)}}
+@media(max-width:520px){.f2{transform:rotateY(90deg) translateZ(29px)}}
+@media(max-width:520px){.f3{transform:rotateY(-90deg) translateZ(29px)}}
+@media(max-width:520px){.f4{transform:rotateX(90deg) translateZ(29px)}}
+@media(max-width:520px){.f5{transform:rotateX(-90deg) translateZ(29px)}}
+@media(max-width:520px){.coin-aura{width:170px;height:170px}}
+@media(max-width:520px){.coin{width:132px;height:132px}}
+.chat-live{display:flex;align-items:center;gap:6px;color:#8fb3e6;font-size:9px;letter-spacing:1.1px}
+.chat-live i{width:7px;height:7px;border-radius:50%;background:#60a5fa;box-shadow:0 0 12px #60a5fa}
+.ch{background:radial-gradient(circle at 30% 22%,#eff6ff,#60a5fa 40%,#1d4ed8 72%,#10264a)}
+.ct{background:radial-gradient(circle at 30% 22%,#dbeafe,#3b82f6 40%,#1e40af 72%,#0b1734)}
+.cf{border-color:#dbeafe;box-shadow:inset 0 0 0 3px #ffffff66,inset 0 -10px 17px #071a3d99,0 0 25px #60a5fa33}
+.guest-banner .chip{white-space:nowrap;border-color:#60a5fa;color:#dbeafe}
+.cube{filter:drop-shadow(0 8px 12px #0008)}
+.cube i{overflow:hidden;display:grid;place-items:center}
+.cube i>span{font-size:10px;line-height:1;font-weight:1000;letter-spacing:.5px;text-transform:uppercase;color:#fff;text-shadow:0 1px 3px #0009;transform:translateZ(1px)}
+.cube i:after{width:8px;height:8px;opacity:.82;box-shadow:0 0 9px #fff9}
+@media(max-width:700px){#chat.chat-open{display:flex!important}}
+@media(max-width:700px){#chat.chat-open+#chat-toggle{display:none}}
+.chip{background:#211c2b;border-color:#40364b;color:#e9ddf4}
+.chip:hover{border-color:#a78bfa}
+.chip.on{background:#392451;border-color:#c084fc;color:#fff}
+.game-hero-art{width:min(36%,340px);right:3%;top:50%;height:190px;display:grid;place-items:center;transform:translateY(-50%);animation:fl 4s ease-in-out infinite;pointer-events:none}
+.hero .game-hero-art{filter:drop-shadow(0 16px 26px #8b5cf655)}
+.hero.lob .game-hero-art{width:min(36%,340px)}
+.hero-illustration{display:block;width:100%;height:100%;overflow:visible}
+.chat-author.owner:after{color:#e9d5ff;background:#8b5cf626;border-color:#c084fc55}
+.chat-live{color:#d8b4fe}
+.chat-live i,.live-dot{background:#c084fc;box-shadow:0 0 0 4px #c084fc22,0 0 14px #c084fc}
+.roll-state{color:#f2e7ff}
+.coin-board{padding:10px 6px 2px}
+.coin-side-showcase{display:flex;justify-content:center;align-items:center;gap:22px;max-width:440px;margin:16px auto 5px}
+.coin-preview{width:136px;min-height:142px;display:grid;justify-items:center;align-content:center;gap:4px;border:1px solid #ffffff18;border-radius:15px;background:linear-gradient(145deg,#ffffff0d,#00000012);padding:10px}
+.coin-preview b{font-size:12px;letter-spacing:1.5px;color:#faf5ff}
+.coin-preview small{font-size:9px;letter-spacing:1px;color:#b5a9c4}
+.coin-face-art{width:86px;height:86px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 5px #fff5,inset 0 -12px 18px #0005,0 10px 22px #0008}
+.coin-face-art svg{width:48px;height:48px}
+.coin-preview.heads .coin-face-art{color:#fff4d4;background:radial-gradient(circle at 30% 25%,#fff1bf,#d79a3e 56%,#815019);border:5px solid #fce3a0}
+.coin-preview.tails .coin-face-art{color:#fff;background:radial-gradient(circle at 30% 25%,#f0abfc,#a855f7 55%,#581c87);border:5px solid #e9d5ff}
+.coin-live-row{display:flex;align-items:center;justify-content:center;gap:14px;margin:5px auto 0;color:#bbaecc;font-size:9px;font-weight:900;letter-spacing:1.5px}
+.coin-aura{background:radial-gradient(circle,#c084fc22 0%,#8b5cf611 48%,transparent 72%)}
+.coin-aura:before,.coin-aura:after{border-color:#c084fc4d}
+.coin{filter:drop-shadow(0 14px 18px #000b)}
+.cf{border-color:#f0d7ff;box-shadow:inset 0 0 0 3px #ffffff66,inset 0 -10px 17px #2a124c99,0 0 25px #c084fc44}
+.ch{background:radial-gradient(circle at 30% 22%,#fff0bd,#d99a3e 45%,#70400e 80%)}
+.ct{background:radial-gradient(circle at 30% 22%,#f0abfc,#a855f7 45%,#4c1d72 80%)}
+.cs{background:radial-gradient(ellipse,#000d 0%,#0006 55%,transparent 78%)}
+@media(max-width:700px){.game-hero-art{width:132px;height:110px;right:4px;opacity:.95}}
+@media(max-width:700px){.coin-side-showcase{gap:9px}}
+@media(max-width:700px){.coin-preview{width:calc(50% - 5px);min-height:128px}}
+@media(max-width:700px){.coin-face-art{width:72px;height:72px}}
+@media(max-width:700px){.coin-live-row{gap:8px}}
+@media(max-width:700px){.coin{width:116px;height:116px}}
+@media(max-width:420px){.hero .game-hero-art{width:105px;height:90px;right:1px}}
+@media(max-width:420px){.coin-preview{min-height:112px;padding:7px}}
+@media(max-width:420px){.coin-face-art{width:62px;height:62px}}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+@keyframes fl{50%{transform:translateY(-54%) rotate(4deg)}}
+@keyframes toss{30%{margin-top:-60px}60%{margin-top:6px}78%{margin-top:-14px}100%{margin-top:0}}
+@keyframes pulse{50%{opacity:.4}}
+@keyframes rot{to{transform:rotate(360deg)}}
+@keyframes dice-lift{0%{margin-top:0;filter:brightness(1)}18%{margin-top:-54px;filter:brightness(1.18)}42%{margin-top:-70px;filter:brightness(1.25)}67%{margin-top:5px;filter:brightness(1.08)}82%{margin-top:-10px;filter:brightness(1.12)}100%{margin-top:0;filter:brightness(1)}}
+@keyframes coin-pulse{0%,100%{transform:scale(.96);opacity:.38}50%{transform:scale(1.045);opacity:.9}}
+@keyframes live-pulse{0%,100%{opacity:.65;transform:scale(.88)}50%{opacity:1;transform:scale(1.12)}}
+@keyframes result-reveal{0%{opacity:0;transform:translateY(9px) scale(.985)}100%{opacity:1;transform:translateY(0) scale(1)}}
+.btn{transition:transform .15s,filter .15s,box-shadow .15s;}
+.chip{transition:.15s;}
+.panel{animation:in .35s ease;}
+.nb{transition:.2s;}
+.nb:after{transition:opacity .15s;}
+.cm{animation:in .3s;}
+.hero h1{transition:.35s;}
+.hero p{transition:.35s;}
+.dots i{transition:.3s;}
+.hero .art{animation:fl 4s ease-in-out infinite;}
+.gc{transition:.22s;}
+.gc .art{animation:fl 4s ease-in-out infinite;}
+.cube,.coin{transition:transform 2s cubic-bezier(.12,.8,.2,1);}
+.toss{animation:toss 2s cubic-bezier(.2,.7,.3,1);}
+.coin.fl{transition-duration:3.6s;}
+.pc{transition:.18s;}
+/* modal */
+.ov{animation:in .2s;}
+.toast{animation:in .25s;}
+#main>*{animation:in .35s cubic-bezier(.2,.7,.3,1);}
+.mrow{animation:in .3s;}
+.pa.wait{animation:pulse 1.4s infinite;}
+.spin{animation:rot 1s linear infinite;}
+#pv{animation:in .25s;}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;}}
+@media(max-width:700px){.nb:after{transition:none;}}
+.cube{transition:transform 2.05s cubic-bezier(.12,.82,.16,1);}
+.toss{animation:dice-lift 1.95s cubic-bezier(.18,.72,.2,1);}
+.sh{transition:transform 1.9s ease,opacity 1.9s ease;}
+.coin-aura:before,.coin-aura:after{animation:coin-pulse 3s ease-in-out infinite;}
+.coin-aura:after{animation-delay:.6s;}
+.coin.fl{transition-duration:3.65s;transition-timing-function:cubic-bezier(.12,.79,.14,1);}
+.live-dot{animation:live-pulse 1.4s ease-in-out infinite;}
+.res{animation:result-reveal .42s cubic-bezier(.18,.8,.18,1) both;}
+.room-card{transition:border-color .18s,transform .18s,box-shadow .18s;}
+.color-choice{transition:.16s;}
+/* Bright, legible game-choice accents */
+.side-choice{transition:transform .16s,border-color .16s,box-shadow .16s;}
+.game-hero-art{animation:fl 4s ease-in-out infinite;}
+.owner-link{display:inline-flex;align-items:center;text-decoration:none;color:#cfe6e9}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffc21a" stroke="#1a0f45" stroke-width="2.4"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#c77700" stroke-width="1.6"/><path d="M12 7.5l1.4 3 3.1.4-2.3 2.1.7 3.1-2.9-1.7-2.9 1.7.7-3.1-2.3-2.1 3.1-.4z" fill="#fff3a0" stroke="#c77700" stroke-width=".8" stroke-linejoin="round"/></symbol>
@@ -275,363 +441,121 @@ header .logo b{color:#22d3ee;font-weight:700}
 <linearGradient id="lgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#0b5f6b"/></linearGradient>
 </defs></svg>
 <canvas id="fx"></canvas>
-<header id="hd" class="hid"><div class="logo"><svg width="36" height="36"><use href="#i-logo"/></svg><span>ROLL<b>FLIP</b></span></div><div class="hc" id="hc"></div><div class="hr" id="hr"></div></header>
+<header id="hd" class="hid"><div class="logo"><span class="brand-placeholder">ROLL<b>FLIP</b></span></div><div class="hc" id="hc"></div><div class="hr" id="hr"></div></header>
 <div id="lights" class="hid"></div><canvas id="sn"></canvas><div id="ts"></div><div id="app"><aside id="sb" class="hid"></aside><main id="main"></main><aside id="chat" class="hid"></aside></div>
 <script>
-const $=s=>document.querySelector(s),main=$('#main'),sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const ic=(n,s=22)=>`<svg width="${s}" height="${s}"><use href="#i-${n}"/></svg>`,fmt=n=>Math.round(n).toLocaleString();
-let S={user:null,bal:1000},tab='coin',busy=false,L=[];
-const TABS=[['coin','coin','Coinflip'],['dice','dice','Dice PvP'],['up','rocket','Upgrader'],['fair','shield','Fairness']];
-let DISP=1000,raf=0;
-const setBal=d=>{S.bal+=d;const el=$('#bal');if(!el)return;cancelAnimationFrame(raf);const a=DISP,b=S.bal,t0=performance.now();el.classList.add('bump');const st=t=>{const k=Math.min((t-t0)/500,1);DISP=a+(b-a)*(1-Math.pow(1-k,3));el.textContent=fmt(DISP);if(k<1)raf=requestAnimationFrame(st);else{DISP=b;el.textContent=fmt(b);el.classList.remove('bump')}};raf=requestAnimationFrame(st)};
-// ---- provably fair: HMAC-SHA256(serverSeed, clientSeed:nonce) -> 8 floats in [0,1)
-const enc=s=>new TextEncoder().encode(s),hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
-async function hmac(k,m){const key=await crypto.subtle.importKey('raw',enc(k),{name:'HMAC',hash:'SHA-256'},false,['sign']);return hex(await crypto.subtle.sign('HMAC',key,enc(m)))}
-const sha=async s=>hex(await crypto.subtle.digest('SHA-256',enc(s))),rh=n=>hex(crypto.getRandomValues(new Uint8Array(n)));
-const floats=h=>[...Array(8)].map((_,i)=>parseInt(h.substr(i*8,8),16)/4294967296);
-let F={server:'',hash:'',client:'',nonce:0,old:[],log:[]};
-async function newSeed(){F.server=rh(32);F.hash=await sha(F.server);F.nonce=0}
-async function roll(){const n=F.nonce++,f=floats(await hmac(F.server,`${F.client}:${n}`));f.n=n;return f}
-const logb=(g,n,t)=>{F.log.unshift({g,n,t});F.log.length=Math.min(F.log.length,12)};
-// ---- fx
-const cv=$('#fx'),cx=cv.getContext('2d');let ps=[];const rs=()=>{cv.width=innerWidth;cv.height=innerHeight};rs();addEventListener('resize',rs);
-function boom(){const run=!ps.length;for(let i=0;i<110;i++)ps.push({x:innerWidth/2,y:innerHeight/2,vx:(Math.random()-.5)*16,vy:-Math.random()*14-3,c:`hsl(${Math.random()*360},95%,62%)`,l:90,s:Math.random()*7+4});if(run)lp()}
-function lp(){cx.clearRect(0,0,cv.width,cv.height);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.4;p.l--;cx.globalAlpha=Math.max(p.l/90,0);cx.fillStyle=p.c;cx.fillRect(p.x,p.y,p.s,p.s)});ps=ps.filter(p=>p.l>0);ps.length?requestAnimationFrame(lp):cx.clearRect(0,0,cv.width,cv.height)}
-function result(win,t){const ms=document.querySelectorAll('#m'),m=ms[ms.length-1];if(!m)return;m.className='msg '+(win?'win':'lose');m.textContent=t;if(win)boom()}
-// ---- login
-function setTab(t){if(busy){toast('Wait for your game to finish','err');return}tab=t;document.querySelectorAll('.sbb').forEach(x=>x.classList.toggle('on',x.dataset.nav===t));$('#chat')&&$('#chat').classList.remove('open');render()}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(b)setTab(b.dataset.nav)});
-const betUI=()=>`<input id="bet" type="number" min="1" value="100" style="width:120px"><button class="chip" data-m=".5">½</button><button class="chip" data-m="2">2×</button><button class="chip" data-m="max">Max</button>`;
-const bindBet=()=>document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const i=$('#bet');i.value=b.dataset.m==='max'?S.bal:Math.max(1,Math.floor(i.value*b.dataset.m))});
-function getBet(){const b=Math.floor($('#bet').value);if(b>=1&&b<=S.bal)return b;toast(b>S.bal?'Not enough gems':'Enter a valid wager','err');$('#bet').classList.add('shake');setTimeout(()=>$('#bet')&&$('#bet').classList.remove('shake'),500);return 0}
-const render=()=>{({home,coin,dice,up,fair,stats,info})[tab]();const sb={coin:'create or join coinflips',dice:'create or join dice games',up:'stake gems and pets'}[tab];if(sb&&!S.user)main.insertAdjacentHTML('afterbegin',signBar(sb));main.insertAdjacentHTML('beforeend',FOOT());main.classList.remove('pg');void main.offsetWidth;main.classList.add('pg');main.scrollTop=0};
-// ---- coinflip lobby
-const sd=s=>s==='h'?'Heads':'Tails';
-let INV=[{id:'a1',name:'Fluffy Cat',val:150,c:'#ffb4c8'},{id:'a2',name:'Blue Fox',val:400,c:'#6cc3ff'},{id:'a3',name:'Lava Pup',val:900,c:'#ff7b3d'}],WT=null,CH=[],SORT='d',HV=false;
-const CAT=[['Fluffy Cat',150,'#ffb4c8'],['Blue Fox',400,'#6cc3ff'],['Lava Pup',900,'#ff7b3d'],['Void Bunny',2500,'#a78bff']];
-const pet=(c,s=34)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path d="M4 9l1-6 5 3h4l5-3 1 6" fill="${c}" stroke="#1b2040" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="14" r="8" fill="${c}" stroke="#1b2040" stroke-width="2"/><circle cx="9" cy="13" r="1.5" fill="#1b2040"/><circle cx="15" cy="13" r="1.5" fill="#1b2040"/><path d="M10.5 17c1 1 2 1 3 0" fill="none" stroke="#1b2040" stroke-width="1.5" stroke-linecap="round"/></svg>`;
-const short=n=>n>=1e6?+(n/1e6).toFixed(2)+'M':n>=1e3?+(n/1e3).toFixed(1)+'K':Math.round(n)+'';
-const vv=w=>w.gems+w.items.reduce((a,i)=>a+i.val,0);
-const bdg=x=>`<span class="bdg" style="background:none;border:0;width:26px;height:26px">${ic(x==='h'?'heads':'tails',26)}</span>`;
-function coin(){
- 
- main.innerHTML=`<div class="row" style="gap:12px;margin-bottom:16px"><div class="sc"><div class="ib">${ic('coin',22)}</div><div><small>Open Matches</small><b>${L.length}</b></div></div><div class="sc"><div class="ib">${ic('gem',22)}</div><div><small>Total Value</small><b>${short(L.reduce((a,g)=>a+g.bet,0))}</b></div></div><div class="sc"><div class="ib">${pet('#a78bff',22)}</div><div><small>Items</small><b>${L.reduce((a,g)=>a+g.items.length,0)}</b></div></div></div>
- <div class="row" style="margin-bottom:14px"><button class="btn" id="cr">Create</button><button class="chip ${HV?'on':''}" id="hs">History</button><select id="so" class="chip" style="margin-left:auto"><option value="d">Highest to Lowest</option><option value="a">Lowest to Highest</option></select></div><div id="lb"></div>`;
- $('#so').value=SORT;$('#so').onchange=e=>{SORT=e.target.value;draw()};$('#hs').onclick=()=>{HV=!HV;$('#hs').classList.toggle('on',HV);draw()};
- $('#cr').onclick=()=>{if(busy)return toast('Wait for your game to finish','err');openC()};draw()}
-function draw(){const lb=$('#lb');if(!lb)return;
- if(HV){lb.innerHTML=CH.map(h=>`<div class="mr"><b style="flex:1">vs ${h.opp}</b><span>${ic('gem',16)} ${short(h.v)}</span><b class="${h.w?'win':'lose'}">${h.w?'Won':'Lost'}</b></div>`).join('')||'<p class="sub">No games yet.</p>';return}
- const rows=[...L].sort((a,b)=>SORT==='d'?b.bet-a.bet:a.bet-b.bet);
- lb.innerHTML=rows.map(g=>`<div class="mr"><div class="sbox">${av(g.name,42)}${bdg(g.side)}</div><b style="opacity:.55">VS</b><div class="sbox">${g.mine?'<span class="spin" style="margin:0"></span>':'<b style="font-size:22px;opacity:.5">?</b>'}${bdg(g.side==='h'?'t':'h')}</div>
- <div class="row" style="gap:6px">${g.gems?`<div class="sbox">${ic('gem',34)}</div>`:''}${g.items.map(i=>`<div class="sbox">${pet(i.c,34)}</div>`).join('')}</div>
- <div style="flex:1;text-align:center;min-width:120px"><b style="font-size:22px">${ic('gem',18)} ${short(g.bet)}</b><br><small style="color:var(--mut)">${short(g.bet*.95)} - ${short(g.bet*1.05)}</small><br><small style="color:#6c8cff;font-weight:700;letter-spacing:.5px">${g.gemsOnly?'GEMS ONLY':'ANY WAGER'}</small></div>
- <div style="display:flex;flex-direction:column;gap:6px;min-width:96px">${g.mine?'<button class="btn" data-c="1">Cancel</button>':`<button class="btn" data-j="${g.id}">Join</button><button class="chip" data-v="${g.id}">View</button>`}</div></div>`).join('')||'<p class="sub">No open matches.</p>';
- lb.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{if(!busy)openM('join',L.find(x=>x.id===b.dataset.j))});
- lb.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>openM('view',L.find(x=>x.id===b.dataset.v)));
- const cb=lb.querySelector('[data-c]');if(cb)cb.onclick=()=>{clearTimeout(WT);WT=null;const g=L.find(x=>x.mine);L=L.filter(x=>!x.mine);if(g){INV.push(...g.items);setBal(g.gems)}coin()}}
-const MIN=10;
-function askGems(cb){if(!S.user)return signIn('stake gems');const o=document.createElement('div');o.className='ov';o.style.zIndex=30;
- o.innerHTML=`<div class="md" style="max-width:380px;padding:22px"><b>How many gems would you like to wager?</b><p class="sub" style="margin:8px 0">Available: ${ic('gem',14)} ${fmt(S.bal)}</p><input id="ag" type="number" min="1" style="width:100%"><button class="btn" id="ac" style="width:100%;margin-top:12px">Confirm</button></div>`;document.body.appendChild(o);
- const done=()=>{const v=Math.min(S.bal,Math.max(0,Math.floor(+$('#ag').value)||0));o.remove();cb(v)};$('#ac').onclick=done;o.onclick=e=>{if(e.target===o)o.remove()};$('#ag').onkeydown=e=>{if(e.key==='Enter')done()};$('#ag').focus()}
-function openC(){if(!S.user)return signIn('create a coinflip');const W={gems:0,items:[]};let side='h',q='',so='v',go2=false;
- const ov=document.createElement('div');ov.className='ov';document.body.appendChild(ov);const close=()=>ov.remove();
- function paint(){const tot=vv(W),ok=tot>=MIN&&W.gems<=S.bal,lq=q.toLowerCase(),list=INV.filter(i=>i.name.toLowerCase().includes(lq)).sort((a,b)=>so==='v'?b.val-a.val:a.name.localeCompare(b.name));
-  ov.innerHTML=`<div class="md" style="max-width:680px"><div class="mh"><div>Create Coinflip Game<br><small style="font-size:12px;color:var(--mut);font-weight:500">Minimum wager: ${MIN} gems</small></div><button class="chip" id="x">✕</button></div><div style="padding:20px 22px">
-  <small style="color:var(--mut);font-weight:700;letter-spacing:1px">CHOOSE YOUR SIDE</small><div class="row" style="margin:8px 0 16px;flex-wrap:nowrap"><button class="sd ${side==='h'?'on':''}" data-s="h">${ic('heads',24)} Heads ${side==='h'?'✓':''}</button><button class="sd ${side==='t'?'on':''}" data-s="t">${ic('tails',24)} Tails ${side==='t'?'✓':''}</button></div>
-  <div class="row" style="margin-bottom:12px"><input id="sq" placeholder="Search pets..." value="${esc(q)}" style="flex:1"><select id="sort2" class="chip"><option value="v">Sort: Value</option><option value="n">Sort: Name</option></select><button class="chip" id="sa" style="color:#4ade80">Select All</button><button class="chip" id="clr" style="color:#fb7185">Clear</button></div>
-  <div class="inv" style="max-height:220px;overflow:auto"><button class="it ${W.gems?'on':''}" id="gt">${ic('gem',44)}<br><b>${fmt(S.bal)} gems</b><br><small>${W.gems?'Wager '+fmt(W.gems):'Click to wager'}</small></button>${list.map(i=>`<button class="it ${W.items.includes(i)?'on':''}" data-p="${i.id}">${pet(i.c,44)}<br><b>${i.name}</b><br><small>${fmt(i.val)}</small></button>`).join('')}</div>
-  <div class="row" style="justify-content:space-between;margin:16px 0;padding:14px;background:#121626;border:1px solid var(--ln);border-radius:14px"><div><small style="color:var(--mut)">SELECTED</small><br><b>${W.items.length} pets + ${ic('gem',14)} ${fmt(W.gems)}</b></div><div><small style="color:var(--mut)">TOTAL VALUE</small><br><b style="color:${ok?'#4ade80':'#fb7185'}">${fmt(tot)} <small>(min ${MIN})</small></b></div><div><small style="color:var(--mut)">YOUR SIDE</small><br><b>${sd(side)}</b></div><button class="btn" id="go" ${ok?'':'disabled'}>Create Game</button></div>
-  <label class="row" style="padding:12px 14px;background:#121626;border:1px solid var(--ln);border-radius:14px;cursor:pointer;flex-wrap:nowrap"><input type="checkbox" id="gc" ${go2?'checked':''} style="width:18px;height:18px"><span><b>Gems Only</b><br><small style="color:var(--mut)">Only gem wagers can join this game</small></span></label></div></div>`;
-  $('#sort2').value=so;ov.querySelector('#x').onclick=close;ov.onclick=e=>{if(e.target===ov)close()};
-  ov.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{side=b.dataset.s;paint()});
-  $('#sq').oninput=e=>{q=e.target.value;paint();const i=$('#sq');i.focus();i.setSelectionRange(99,99)};$('#sort2').onchange=e=>{so=e.target.value;paint()};
-  $('#sa').onclick=()=>{W.items=[...INV];paint()};$('#clr').onclick=()=>{W.items=[];W.gems=0;paint()};$('#gc').onchange=e=>{go2=e.target.checked};
-  $('#gt').onclick=()=>askGems(v=>{W.gems=v;paint()});
-  ov.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const it=INV.find(i=>i.id===b.dataset.p),k=W.items.indexOf(it);k<0?W.items.push(it):W.items.splice(k,1);paint()});
-  $('#go').onclick=()=>{if(!RT.ok)return toast('Live games open once the server is online','err');if(!ok)return;if(WT){toast('You already have an open coinflip','err');return}const st={gems:W.gems,items:[...W.items]};setBal(-st.gems);INV=INV.filter(x=>!st.items.includes(x));close();
-   const mine={id:rh(3),name:S.user,bet:tot,gems:st.gems,items:st.items,side,mine:1,gemsOnly:go2};L.unshift(mine);coin();
-   WT=setTimeout(()=>whenFree(()=>{if(!L.includes(mine)){busy=false;return}L=L.filter(x=>x!==mine);WT=null;draw();setBal(st.gems);INV.push(...st.items);busy=false;toast('No opponent joined. Your stake was returned.')}),5000+Math.random()*9000)}}
- paint()}
-function openM(mode,g){if(!S.user&&mode!=='view')return signIn(mode==='join'?'join a coinflip':'create a coinflip');
- const cr=mode==='create',W={gems:0,items:[]},lo=cr?0:g.bet*.95,hi=cr?0:g.bet*1.05;let side='h',q='';
- const ov=document.createElement('div');ov.className='ov';document.body.appendChild(ov);const close=()=>ov.remove();
- const keep=id=>{const e=$('#'+id);if(e){e.focus();try{e.setSelectionRange(99,99)}catch(x){}}};
- function paint(){const tot=vv(W),ok=cr?tot>0&&W.gems<=S.bal:tot>=lo&&tot<=hi&&W.gems<=S.bal,top=hi*1.15,lq=q.toLowerCase();
-  ov.innerHTML=`<div class="md"><div class="mh"><span>${cr?'Create Coinflip':mode==='view'?'View Coinflip':'Join Coinflip'}</span><button class="chip" id="x">✕</button></div>
-  ${cr?'':`<div class="row" style="padding:14px 22px;border-bottom:1px solid var(--ln);justify-content:space-between"><span class="row">${av(g.name,40)}<b>${esc(g.name)}<br><small style="color:var(--mut)">${g.items.length} items wagered · ${sd(g.side)}</small></b></span><b style="text-align:right">${ic('gem',18)} ${short(g.bet)}<br><small style="color:var(--mut)">${short(lo)} - ${short(hi)}</small></b></div>`}
-  <div class="mb"><div style="padding:18px 22px"><small style="color:var(--mut);font-weight:700;letter-spacing:1px">INVENTORY</small><input id="sq" placeholder="Search pets..." value="${esc(q)}" style="width:100%;margin:10px 0"><div class="inv">
-  ${!lq||'gems'.includes(lq)?`<button class="it ${W.gems?'on':''}" id="gt">${ic('gem',44)}<br><b>Gems</b><br><small>${fmt(S.bal)}</small></button>`:''}
-  ${(g.gemsOnly?[]:INV).filter(i=>i.name.toLowerCase().includes(lq)).map(i=>`<button class="it ${W.items.includes(i)?'on':''}" data-p="${i.id}">${pet(i.c,44)}<br><b>${i.name}</b><br><small>${fmt(i.val)}</small></button>`).join('')}</div></div>
-  <div style="padding:18px 22px;border-left:1px solid var(--ln)"><small style="color:var(--mut);font-weight:700;letter-spacing:1px">YOUR WAGER</small>
-  ${mode==='view'?`<p class="sub" style="margin:22px 0">Waiting for an opponent. Join to take the ${sd(g.side==='h'?'t':'h')} side.</p><button class="btn" id="vj" style="width:100%" ${busy?'disabled':''}>Join this match</button>`:`
-  <div class="row" style="margin:12px 0"><span>${ic('gem',20)}</span><input id="ga" type="number" min="0" value="${W.gems||''}" placeholder="Gems amount" style="flex:1"></div>
-  ${W.items.length?`<div class="row" style="margin-bottom:8px">${W.items.map(i=>pet(i.c,28)).join('')}</div>`:''}
-  <div style="background:#121626;border:1px solid var(--ln);border-radius:12px;padding:12px;display:flex;justify-content:space-between"><span>Your Total</span><b>${ic('gem',16)} ${fmt(tot)}</b></div>
-  ${cr?`<div class="row" style="margin:12px 0"><button class="chip ${side==='h'?'on':''}" data-s="h">${ic('coin',18)} Heads</button><button class="chip ${side==='t'?'on':''}" data-s="t">${ic('gem',18)} Tails</button></div>`:
-  `<div style="background:#121626;border:1px solid var(--ln);border-radius:12px;padding:12px;margin-top:10px"><small style="color:var(--mut);font-weight:700">REQUIRED RANGE</small><div class="rng"><i style="left:${lo/top*100}%;width:${(hi-lo)/top*100}%"></i><u style="left:${Math.min(tot/top,1)*100}%"></u></div><small style="color:var(--mut)">${short(lo)} min · ${short(hi)} max</small></div>
-  <button class="btn" id="qj" style="width:100%;margin-top:12px;background:transparent;border:1px solid var(--ac);color:#6c8cff">⚡ Quick Join</button>`}
-  <button class="btn" id="go" style="width:100%;margin-top:10px" ${ok?'':'disabled'}>${ok?(cr?'Create coinflip':'Join coinflip'):cr?'Add a wager':'Select items in range'}</button>`}</div></div></div>`;
-  ov.querySelector('#x').onclick=close;ov.onclick=e=>{if(e.target===ov)close()};
-  $('#sq').oninput=e=>{q=e.target.value;paint();keep('sq')};
-  const gt=$('#gt');if(gt)gt.onclick=()=>{W.gems=W.gems?0:Math.min(S.bal,cr?100:Math.round(g.bet));paint()};
-  ov.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const it=INV.find(i=>i.id===b.dataset.p),k=W.items.indexOf(it);k<0?W.items.push(it):W.items.splice(k,1);paint()});
-  ov.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{side=b.dataset.s;paint()});
-  const ga=$('#ga');if(ga)ga.oninput=e=>{W.gems=Math.max(0,Math.floor(+e.target.value)||0);paint();keep('ga')};
-  const vj=$('#vj');if(vj)vj.onclick=()=>{close();openM('join',g)};
-  const qj=$('#qj');if(qj)qj.onclick=()=>{W.items=[];W.gems=Math.min(S.bal,Math.round(g.bet));for(const i of [...(g.gemsOnly?[]:INV)].sort((a,b)=>b.val-a.val))if(vv(W)<lo&&vv(W)+i.val<=hi)W.items.push(i);paint()};
-  const gb=$('#go');if(gb)gb.onclick=()=>{if(!RT.ok)return toast('Live games open once the server is online','err');if(!ok||busy)return;busy=true;const st={gems:W.gems,items:[...W.items]};setBal(-st.gems);INV=INV.filter(x=>!st.items.includes(x));close();
-   if(!cr){L=L.filter(x=>x!==g);draw();go(st,g.bet,g.side==='h'?'t':'h',g.name);return}
-   const mine={id:rh(3),name:S.user,bet:tot,gems:st.gems,items:st.items,side,mine:1};L.unshift(mine);coin();
-   WT=setTimeout(()=>whenFree(()=>{if(!L.includes(mine)){busy=false;return}L=L.filter(x=>x!==mine);WT=null;draw();setBal(st.gems);INV.push(...st.items);busy=false;toast('No opponent joined. Your stake was returned.')}),5000+Math.random()*9000)}}
- paint()}
-async function go(st,oppV,my,opp){const V=vv(st),ov=document.createElement('div');ov.className='ov';
- ov.innerHTML=`<div class="md" style="padding:26px;text-align:center"><div class="vs"><div class="pl" id="pa">${esc(S.user)}<small>${sd(my)}</small></div><div class="coinwrap"><div class="coin" id="c"><div class="h">${ic('gem',80)}</div><div class="t">${ic('gem',80)}</div></div></div><div class="pl" id="pb">${esc(opp)}<small>${sd(my==='h'?'t':'h')}</small></div></div><div class="msg" id="m" style="margin:22px 0 10px"></div><button class="btn hid" id="cl2">Close</button></div>`;document.body.appendChild(ov);
- const f=await roll(),heads=f[0]<.5,c=$('#c'),r=1800+(heads?0:180);c.style.setProperty('--r',r+'deg');c.style.setProperty('--r1',r*.55+'deg');c.classList.add('go');c.parentNode.classList.add('go');await sleep(2500);
- const win=heads===(my==='h');if(win){INV.push(...st.items);setBal(st.gems+.98*oppV)}rec(V,win?V+.98*oppV:0,'Coinflip');CH.unshift({opp,v:V,w:win});logb('Coinflip',f.n,sd(heads?'h':'t'));
- result(win,win?`${sd(heads?'h':'t')}! You won ${fmt(.98*oppV)}`:`${sd(heads?'h':'t')} - you lost ${fmt(V)}`);
- const b=$('#cl2');b.classList.remove('hid');b.onclick=()=>{ov.remove();busy=false;if(tab==='coin')coin()}}
-// ---- Color Dice Duels (lobby, waits for a joiner)
-const DC=[['Red','#e5383b'],['Orange','#f77f1e'],['Yellow','#f5c518'],['Green','#2fbf5b'],['Blue','#2f7de0'],['Purple','#8b3df0']];
-const tag=c=>`<span class="ct" style="background:${DC[c][1]}">${DC[c][0]}</span>`;
-let DL=[],DT=null;
-function dice(){
- main.innerHTML=`<div class="row" style="gap:12px;margin-bottom:16px"><div class="sc"><div class="ib">${ic('dice',22)}</div><div><small>Open Matches</small><b>${DL.length}</b></div></div><div class="sc"><div class="ib">${ic('gem',22)}</div><div><small>Total Value</small><b>${short(DL.reduce((a,g)=>a+g.bet,0))}</b></div></div></div>
- <div class="row" style="margin-bottom:14px"><button class="btn" id="cr">Create</button><span class="sub" style="margin:0">Pick 2 colors, 4 dice roll, most dice on your colors wins the pot.</span></div><div id="lb"></div>`;
- $('#cr').onclick=()=>{if(busy)return toast('Wait for your game to finish','err');openD()};drawD()}
-function drawD(){const lb=$('#lb');if(!lb)return;
- lb.innerHTML=[...DL].sort((a,b)=>b.bet-a.bet).map(g=>`<div class="mr"><div class="sbox">${av(g.name,42)}</div><b style="opacity:.55">VS</b><div class="sbox">${g.mine?'<span class="spin" style="margin:0"></span>':'<b style="font-size:22px;opacity:.5">?</b>'}</div><div style="min-width:130px">${g.cols.map(tag).join('')}</div>
- <div style="flex:1;text-align:center;min-width:120px"><b style="font-size:22px">${ic('gem',18)} ${short(g.bet)}</b><br><small style="color:#6c8cff;font-weight:700">2 OF THE OTHER 4 COLORS</small></div><div style="min-width:96px">${g.mine?'<button class="btn" data-c="1">Cancel</button>':`<button class="btn" data-j="${g.id}">Join</button>`}</div></div>`).join('')||'<p class="sub">No open matches.</p>';
- lb.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{if(!busy)openJ(DL.find(x=>x.id===b.dataset.j))});
- const cb=lb.querySelector('[data-c]');if(cb)cb.onclick=()=>{clearTimeout(DT);DT=null;const g=DL.find(x=>x.mine);DL=DL.filter(x=>!x.mine);if(g)setBal(g.bet);dice()}}
-const chips=(pk,off)=>DC.map((c,i)=>`<button class="chip ${pk.includes(i)?'on':''}" data-k="${i}" ${off.includes(i)?'disabled':''} style="border-color:${c[1]};${off.includes(i)?'opacity:.3':''}"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${c[1]};margin-right:6px"></span>${c[0]}</button>`).join('');
-function pickModal(title,sub,head,off,btn,onGo){let pk=[];const ov=document.createElement('div');ov.className='ov';document.body.appendChild(ov);
- ov.innerHTML=`<div class="md" style="max-width:560px"><div class="mh"><div>${title}<br><small style="font-size:12px;color:var(--mut);font-weight:500">${sub}</small></div><button class="chip" id="x">✕</button></div><div style="padding:20px 22px">${head}<small style="color:var(--mut);font-weight:700;letter-spacing:1px">CHOOSE YOUR 2 COLORS</small><div class="row" id="pc" style="margin:8px 0 16px"></div><button class="btn" id="go" style="width:100%">${btn}</button></div></div>`;
- const close=()=>ov.remove(),paint=()=>{$('#pc').innerHTML=chips(pk,off);$('#go').disabled=pk.length!==2;document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const i=+b.dataset.k;if(off.includes(i))return;if(pk.includes(i))pk=pk.filter(x=>x!==i);else{pk.push(i);if(pk.length>2)pk.shift()}paint()})};
- ov.querySelector('#x').onclick=close;ov.onclick=e=>{if(e.target===ov)close()};paint();bindBet();$('#go').onclick=()=>{if(pk.length===2&&onGo(pk))close()}}
-function openD(){if(!S.user)return signIn('create a dice game');pickModal('Create Dice Game',`Minimum wager: ${MIN} gems`,`<small style="color:var(--mut);font-weight:700;letter-spacing:1px">WAGER</small><div class="row" style="margin:8px 0 16px">${betUI()}</div>`,[],'Create Game',pk=>{
- if(!RT.ok){toast('Live games open once the server is online','err');return false}const bet=getBet();if(!bet)return false;if(bet<MIN){toast('Minimum wager is '+MIN+' gems','err');return false}if(DT){toast('You already have an open game','err');return false}setBal(-bet);const mine={id:rh(3),name:S.user,bet,cols:pk,mine:1};DL.unshift(mine);dice();
- DT=setTimeout(()=>whenFree(()=>{if(!DL.includes(mine)){busy=false;return}DL=DL.filter(x=>x!==mine);DT=null;drawD();setBal(bet);busy=false;toast('No opponent joined. Your stake was returned.')}),5000+Math.random()*9000);return true})}
-function openJ(g){if(!S.user)return signIn('join a dice game');pickModal('Join Dice Game','Pick 2 of the colors the host did not take',`<div class="row" style="justify-content:space-between;margin-bottom:16px"><span class="row">${av(g.name,40)}<b>${esc(g.name)}<br>${g.cols.map(tag).join('')}</b></span><b>${ic('gem',18)} ${short(g.bet)}</b></div>`,g.cols,`Join for ${short(g.bet)}`,pk=>{
- if(g.bet>S.bal){toast('Not enough gems','err');return false}if(busy){toast('Wait for your game to finish','err');return false}
- busy=true;setBal(-g.bet);DL=DL.filter(x=>x!==g);drawD();duel(g.bet,pk,g.name,g.cols);return true})}
-async function duel(bet,my,opName,opCols){const ov=document.createElement('div');ov.className='ov';
- ov.innerHTML=`<div class="md" style="padding:24px;text-align:center"><div class="vs" style="gap:40px"><div class="pl">${av(S.user,64)}<br>${esc(S.user)}<div>${my.map(tag).join('')}</div><div class="score" id="s1">–</div></div><div class="pl" style="color:var(--y);font-size:22px">VS</div><div class="pl">${av(opName,64)}<br>${esc(opName)}<div id="ot">–</div><div class="score" id="s2">–</div></div></div>
- <div class="row" style="gap:14px;justify-content:center;margin:20px 0">${[0,1,2,3].map(()=>'<div class="cd"><i></i></div>').join('')}</div><div class="mono">${ic('shield',16)} Provably Fair · seed hash ${F.hash.slice(0,16)}…</div><div id="rh" class="sub"></div><div class="msg" id="m"></div><button class="btn hid" id="cl2">Close</button></div>`;document.body.appendChild(ov);
- let op=opCols;if(!op){const f0=await roll();op=[0,1,2,3,4,5].filter(x=>!my.includes(x)).sort((a,b)=>f0[a]-f0[b]).slice(0,2)}$('#ot').innerHTML=op.map(tag).join('');
- const D=[...ov.querySelectorAll('.cd')];let a,b,n,r=0;
- do{r++;D.forEach(d=>{d.className='cd roll';d.style.background='#fff'});$('#s1').textContent=$('#s2').textContent='…';
-  const t=setInterval(()=>D.forEach(d=>d.style.background=DC[Math.random()*6|0][1]),90),f=await roll();n=f.n;await sleep(1500);clearInterval(t);
-  const cs=[0,1,2,3].map(i=>Math.floor(f[i]*6));D.forEach((d,i)=>{d.className='cd land '+(my.includes(cs[i])?'m':op.includes(cs[i])?'o':'');d.style.background=DC[cs[i]][1]});
-  a=cs.filter(c=>my.includes(c)).length;b=cs.filter(c=>op.includes(c)).length;$('#s1').textContent=a;$('#s2').textContent=b;$('#rh').innerHTML+=`Roll ${r} (nonce ${n}): ${a} - ${b}<br>`;
-  if(a===b){$('#m').textContent='Rolling again…';await sleep(1200)}}while(a===b);
- const win=a>b;if(win)setBal(bet*1.96);rec(bet,win?bet*1.96:0,'Color Dice');logb('Color Dice',n,`${a}-${b}`);result(win,win?`You won ${fmt(bet*.96)}! (${a}-${b})`:`${esc(opName)} wins (${a}-${b})`);
- const c=$('#cl2');c.classList.remove('hid');c.onclick=()=>{ov.remove();busy=false;if(tab==='dice')dice()}}
-// ---- upgrader (stake pets/gems -> desired pet)
-const UPT=[['Blue Fox',400,'#6cc3ff'],['Lava Pup',900,'#ff7b3d'],['Void Bunny',2500,'#a78bff'],['Gold Dragon',6000,'#ffd23f'],['Neon Tiger',15000,'#4ade80'],['Cosmic Unicorn',50000,'#f472b6']];
-function up(){const W={gems:0,items:[]};let tg=null,rot=0;
- const calc=()=>{const s=vv(W);return{s,ch:tg&&s>0&&s<tg[1]?Math.min(95,s/tg[1]*95):0,mu:tg&&s>0?tg[1]/s:0}};
- main.innerHTML=`<div class="panel"><h2>Upgrader</h2><p class="sub">Stake pets or gems, pick a desired pet. Bigger target = lower chance.</p>
- <div class="stage" style="min-height:290px"><div class="ring" id="rg"><svg viewBox="0 0 100 100" width="250" height="250"><circle cx="50" cy="50" r="42" fill="none" stroke="#150c3d" stroke-width="12"/><circle id="arc" cx="50" cy="50" r="42" fill="none" stroke="#4f7cff" stroke-width="10" pathLength="100" style="transition:.4s"/></svg><div class="ptr" id="pt"></div><div class="ringc"><div><b id="ch">0.00%</b>win chance</div></div></div></div><div class="msg" id="m"></div>
- <div class="row" style="justify-content:space-between;margin:8px 0 14px"><div><small style="color:var(--mut)">SELECTED TOTAL</small><br><b id="st">0</b></div><div><small style="color:var(--mut)">MULTIPLIER</small><br><b id="mu">—</b></div><div><small style="color:var(--mut)">DESIRED</small><br><b id="dn">—</b></div><button class="btn b3" id="go">${ic('rocket',20)} Upgrade</button></div>
- <small style="color:var(--mut);font-weight:700;letter-spacing:1px">YOUR INVENTORY</small><div class="inv" id="iv" style="margin:8px 0 14px"></div><small style="color:var(--mut);font-weight:700;letter-spacing:1px">DESIRED PET</small><div class="inv" id="tv" style="margin-top:8px"></div></div>`;
- const paint=()=>{const{s,ch,mu}=calc();
-  $('#iv').innerHTML=`<button class="it ${W.gems?'on':''}" id="gt">${ic('gem',40)}<br><b>Gems</b><br><small>${W.gems?fmt(W.gems)+' staked':fmt(S.bal)}</small></button>`+INV.map(i=>`<button class="it ${W.items.includes(i)?'on':''}" data-p="${i.id}">${pet(i.c,40)}<br><b>${i.name}</b><br><small>${fmt(i.val)}</small></button>`).join('');
-  $('#tv').innerHTML=UPT.map((t,k)=>`<button class="it ${tg===t?'on':''}" data-t="${k}">${pet(t[2],40)}<br><b>${t[0]}</b><br><small>${fmt(t[1])}</small></button>`).join('');
-  $('#arc').setAttribute('stroke-dasharray',`${ch} ${100-ch}`);$('#ch').textContent=ch.toFixed(2)+'%';$('#st').textContent=fmt(s);$('#mu').textContent=mu?mu.toFixed(2)+'x':'—';$('#dn').textContent=tg?tg[0]:'—';
-  $('#gt').onclick=()=>{if(!busy)askGems(v=>{W.gems=v;paint()})};
-  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(busy)return;const it=INV.find(i=>i.id===b.dataset.p),k=W.items.indexOf(it);k<0?W.items.push(it):W.items.splice(k,1);paint()});
-  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{if(!busy){tg=UPT[+b.dataset.t];paint()}})};paint();
- $('#go').onclick=async()=>{if(!S.user)return signIn('stake gems and pets');const{s,ch}=calc();if(!ch||busy||W.gems>S.bal){$('#st').classList.add('shake');setTimeout(()=>$('#st').classList.remove('shake'),500);return}
-  busy=true;$('#go').disabled=true;const st={gems:W.gems,items:[...W.items]};setBal(-st.gems);INV=INV.filter(x=>!st.items.includes(x));$('#m').textContent='';
-  const f=await roll(),x=f[0]*100,win=x<ch,wz=ch*3.6,ang=win?wz*x/ch:wz+(x-ch)/(100-ch)*(360-wz);
-  rot+=2160+((360-rot%360)+ang);$('#pt').style.transform=`rotate(${rot}deg)`;await sleep(4200);const rg=$('#rg');
-  if(win)INV.push({id:rh(3),name:tg[0],val:tg[1],c:tg[2]});rec(s,win?tg[1]:0,'Upgrader');logb('Upgrade '+tg[0],f.n,'roll '+x.toFixed(2));
-  rg.classList.add(win?'flash':'shake');result(win,win?`Upgraded to ${tg[0]}!`:'Upgrade failed');setTimeout(()=>rg.classList.remove('flash','shake'),900);
-  W.gems=0;W.items=[];busy=false;$('#go').disabled=false;paint()}}
-// ---- fairness
-function fair(){
- main.innerHTML=`<div class="panel"><h2>${ic('shield',28)} Provably Fair</h2><p class="sub">Every result = HMAC-SHA256(serverSeed, clientSeed:nonce). The server seed is committed (hashed) before you bet, so it can't change after.</p>
- <b>Server seed hash (committed)</b><div class="mono">${F.hash}</div><b>Client seed (you control it)</b><div class="row" style="margin:4px 0 10px"><input id="cs" value="${esc(F.client)}" style="flex:1"><button class="chip" id="sc">Set</button></div>
- <b>Next nonce:</b> ${F.nonce} <button class="btn b2" id="rot" style="margin-left:10px;padding:6px 14px">Rotate &amp; reveal</button>
- ${F.old.length?`<p class="sub" style="margin-top:12px">Revealed (verify below):</p>${F.old.map(o=>`<div class="mono">seed ${o.s}<br>hash ${o.h}</div>`).join('')}`:''}
- <h2 style="font-size:20px;margin-top:16px">Verifier</h2><div class="row"><input id="vs" placeholder="server seed" style="flex:2"><input id="vc" placeholder="client seed" style="flex:2"><input id="vn" placeholder="nonce" style="width:80px"><button class="btn" id="vb">Verify</button></div><div class="mono" id="vo">Enter a revealed server seed, your client seed and a nonce.</div>
- <h2 style="font-size:20px">Recent bets</h2><table><tr><th>Game<th>Nonce<th>Result</tr>${F.log.map(l=>`<tr><td>${l.g}<td>${l.n}<td>${l.t}</tr>`).join('')||'<tr><td colspan=3>None yet</tr>'}</table>
- <p class="note">Preview build: your browser holds the seed, so you can check the math here. With the live server, the server holds the seed and publishes its hash before each match.</p></div>`;
- $('#sc').onclick=()=>{F.client=$('#cs').value.trim()||F.client;$('#sc').textContent='Saved'};
- $('#rot').onclick=async()=>{if(busy)return;F.old.unshift({s:F.server,h:F.hash});await newSeed();fair()};
- $('#vb').onclick=async()=>{const s=$('#vs').value.trim(),c=$('#vc').value.trim(),n=$('#vn').value.trim();if(!s)return;const f=floats(await hmac(s,`${c}:${n}`)),v=[0,1,2,3].map(i=>Math.floor(f[i]*6)+1);
-  $('#vo').innerHTML=`seed hash: ${await sha(s)}<br>Coinflip: ${f[0]<.5?'Heads':'Tails'}<br>Dice: ${v[0]+v[1]} vs ${v[2]+v[3]}<br>Upgrade roll: ${(f[0]*100).toFixed(2)}`}}
-
-const HOMEI='<svg width="26" height="26" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z" fill="currentColor"/></svg>';
-// ===== v9 view layer: icons, toasts, lights, sidebar, header, profile =====
-const OI={home:'<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>',coin:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',dice:'<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.1" fill="currentColor"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/>',up:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',stats:'<path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',bell:'<path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21a2 2 0 004 0"/>',send:'<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/>',reply:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 016 6v3"/>'};
-const oi=(k,z=22)=>`<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${OI[k]||''}</svg>`,ARR=oi('reply',16);
-function toast(t,k){const d=document.createElement('div');d.className='toast '+(k||'');d.textContent=t;$('#ts').appendChild(d);setTimeout(()=>d.classList.add('out'),2400);setTimeout(()=>d.remove(),2800)}
-function whenFree(fn){const t=()=>busy?setTimeout(t,400):(busy=true,fn());t()}
-function simpleModal(t,h){const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="md" style="max-width:460px"><div class="mh"><span>${t}</span><button class="chip" id="x">✕</button></div><div style="padding:18px 22px">${h}</div></div>`;document.body.appendChild(o);const c=()=>o.remove();o.querySelector('#x').onclick=c;o.onclick=e=>{if(e.target===o)c()}}
-addEventListener('keydown',e=>{if(e.key!=='Escape')return;const o=[...document.querySelectorAll('.ov')].pop();if(!o)return;const x=o.querySelector('#x,#sg-x');if(x)x.click();else if(o.querySelector('#ac'))o.remove()});
-$('#lights').innerHTML=[...Array(56)].map((_,i)=>{const c=['#ff4d4d','#ffd23f','#4ade80','#38bdf8','#c084fc'][i%5];return`<i style="background:${c};color:${c};animation-delay:${(i%7)*.3}s"></i>`}).join('');
-const sn=$('#sn'),sx=sn.getContext('2d'),fk=[...Array(70)].map(()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*1.8+.6,v:Math.random()*.6+.25,d:Math.random()*6}));
-const rsn=()=>{sn.width=innerWidth;sn.height=innerHeight};rsn();addEventListener('resize',rsn);
-if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const snow=()=>{if(!document.hidden){sx.clearRect(0,0,sn.width,sn.height);sx.fillStyle='rgba(255,255,255,.6)';fk.forEach(f=>{f.y+=f.v;f.d+=.01;f.x+=Math.sin(f.d)*.3;if(f.y>sn.height){f.y=-4;f.x=Math.random()*sn.width}sx.beginPath();sx.arc(f.x,f.y,f.r,0,6.3);sx.fill()})}requestAnimationFrame(snow)};snow()}
-function sidebar(){const b=(k,n)=>`<button class="sbb ${k===tab?'on':''}" data-nav="${k}" title="${n}">${oi(k==='fair'?'shield':k)}<span>${n}</span></button>`;
- $('#sb').innerHTML=`<button class="sbb" id="hm" title="Menu">${oi('menu')}<span>Menu</span></button><hr>${b('home','Home')}<hr>${b('coin','Coinflip')}${b('dice','Color Dice')}${b('up','Upgrader')}<hr>${b('fair','Fairness')}${b('stats','Stats')}${b('info','Info')}`;
- $('#sb').classList.remove('hid');$('#hm').onclick=()=>$('#sb').classList.toggle('wide')}
-function hdr(){const hc=$('#hc'),hr=$('#hr');if(!hc||!hr)return;
- if(S.user){
-  hc.innerHTML=`<div class="bpill"><svg width="22" height="22"><use href="#i-gem"/></svg><b id="bal">${fmt(DISP)}</b></div><button class="redb" id="fc">Free Credits</button>`;
-  hr.innerHTML=`<button class="chip" id="chb">Chat</button><button class="upill" id="up2"><span id="av">${av(S.user,30)}</span><b id="un">${esc(S.user)}</b><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 9l6 6 6-6"/></svg></button><div id="dd" class="hid"><button data-a="p">Profile</button><button data-nav="stats">Stats</button><button data-nav="fair">Fairness</button><button data-nav="info">Info</button><button data-a="o" class="lo">Log out</button></div>`;
-  $('#fc').onclick=()=>{if(S.bal<100){setBal(1000-S.bal);toast('Free credits added','ok')}else toast('You still have enough credits','err')};
-  $('#up2').onclick=e=>{e.stopPropagation();$('#dd').classList.toggle('hid')};
-  $('#dd').onclick=e=>{const a=e.target.closest('[data-a]');if(!a)return;if(a.dataset.a==='p')openProfile();if(a.dataset.a==='o')signOut()};
- }else{
-  hc.innerHTML=`<div class="bpill dim"><svg width="22" height="22"><use href="#i-gem"/></svg><b>0</b></div><button class="redb" id="sgn">Sign in</button>`;
-  hr.innerHTML=`<button class="chip" id="chb">Chat</button>`;
-  $('#sgn').onclick=()=>signIn('continue');
- }
- $('#chb').onclick=()=>$('#chat').classList.toggle('open')}
-const lvl=()=>{const W=ST.bet,L=Math.floor(Math.sqrt(W/100))+1,a=100*(L-1)**2,b=100*L*L;return{L,p:Math.min(100,(W-a)/(b-a)*100),rank:L>=100?'Elite':L>=50?'Gold':L>=25?'Silver':L>=10?'Bronze':'Rookie'}};
-function openProfile(){const v=lvl(),o=document.createElement('div');o.className='ov';
- const rows=HIST.slice(0,8).map(h=>`<div class="hr2 ${h.p>0?'w':'l'}"><b style="flex:1">${h.g}<br><small>Your wager ${short(h.bet)}</small></b><b class="${h.p>0?'win':'lose'}" style="text-align:right">${h.p>0?'PROFIT':'LOSS'}<br>${h.p>0?'+':'-'}${short(Math.abs(h.p))}</b></div>`).join('')||'<p class="sub">No matches yet.</p>';
- o.innerHTML=`<div class="md" style="max-width:560px"><div class="mh"><span class="row" style="flex-wrap:nowrap">${av(S.user,48)}<span>${esc(S.user)}<br><small style="color:var(--mut);font-weight:500;font-size:12px">Lv ${v.L} · ${v.rank}</small></span></span><button class="chip" id="x">✕</button></div>
- <div class="row" style="gap:0;border-bottom:1px solid var(--ln)">${[['Total wagered',fm(ST.bet),''],['Net profit',(ST.profit>0?'+':'')+fm(ST.profit),ST.profit<0?'lose':'win'],['Biggest win','+'+fm(ST.best),'win']].map(([a,b,c])=>`<div class="st3"><small>${a}</small><b class="${c}">${ic('gem',14)} ${b}</b></div>`).join('')}</div>
- <div class="row" style="justify-content:space-around;padding:6px"><div class="st3"><b>${ST.series.length}</b><small>Played</small></div><div class="st3"><b class="win">${ST.won}</b><small>Won</small></div><div class="st3"><b class="lose">${ST.lost}</b><small>Lost</small></div></div>
- <div style="padding:0 20px 20px"><b>Recent matches</b><div style="margin-top:8px">${rows}</div></div></div>`;
- document.body.appendChild(o);const c=()=>o.remove();o.querySelector('#x').onclick=c;o.onclick=e=>{if(e.target===o)c()}}
-// ===== v9 landing view: hero, home, footer, info =====
-function heroHTML(open){return `<section class="hero"><div class="hero-copy"><span class="eyebrow"><i></i>Provably fair · play credits</span><h1>ROLL. FLIP.<br><em>UPGRADE.</em></h1><p>PvP coinflips, color dice duels and upgrades. Every result can be checked against a seed you control.</p><div class="row hero-cta"><button class="btn big" data-play="1">${S.user?'Start playing':'Play now'}</button><button class="ghost" data-info="how">How it works</button></div><div class="stats3"><div><small>Open matches</small><b>${open}</b></div><div><small>Min wager</small><b>${ic('gem',18)} ${MIN}</b></div><div><small>Seeds</small><b>SHA-256</b></div></div></div><div class="hero-art">${heroArt()}</div></section>`}
-function home(){const v=lvl(),open=L.length+DL.length;
- const ident=S.user
-  ?`<div class="wc"><div class="row" style="gap:16px;flex-wrap:nowrap"><div class="wa">${av(S.user,76)}</div><div><small>Welcome back</small><h3>${esc(S.user)}</h3></div><span class="lv" style="margin-left:auto">Lvl ${v.L}</span></div><div class="lb2"><i id="lbi"></i></div><div class="row" style="justify-content:space-between"><small>${v.rank}</small><small>${v.p.toFixed(0)}% to Lvl ${v.L+1}</small></div><button class="outb" id="vp">View profile</button></div>`
-  :`<div class="guest"><div class="gtext"><h3>Sign in to start playing</h3><p>No password. Paste a one-time code in your Roblox About and you're in, with 1,000 play gems to try things out.</p><div class="chips3"><span>${oi('shield',14)} Provably fair</span><span>${ic('gem',14)} Play credits only</span><span>${oi('send',14)} Live chat</span></div></div><button class="btn big" data-signin="play">Sign in with Roblox</button></div>`;
- main.innerHTML=heroHTML(open)+ident+`<h2 class="sec">${oi('dice',22)} Top Games</h2><div class="gg3">${gameCard('dice')}${gameCard('coin')}${gameCard('up')}</div>`;
- const b=$('#vp');if(b)b.onclick=openProfile;
- requestAnimationFrame(()=>{const e=$('#lbi');if(e)e.style.width=v.p+'%'})}
-const FOOT=()=>`<footer class="ft"><div><b>ROLLFLIP</b> · Play-credit game for entertainment. Gems have no real-world value. Not affiliated with Roblox or Big Games.</div><nav><button data-info="how">How it works</button><button data-nav="fair">Provably fair</button><button data-info="terms">Terms</button><button data-info="privacy">Privacy</button><button data-info="play">Responsible play</button></nav></footer>`;
-function info(){const st=[['Sign in','Use your Roblox username and paste a one-time code in your About. No password, ever.'],['Create or join','Stake gems or pets in a Coinflip, a Color Dice Duel or an Upgrade. Matches wait in the lobby until someone joins.'],['Win the pot','Results come from the provably fair system. The winner takes the pot, minus a small house fee.']];
- main.innerHTML=`<div class="panel info"><h2>Info</h2><p class="sub">How RollFlip works, the rules and what to know before you play.</p>
- <section id="sec-how"><h3>How it works</h3><div class="stp-wrap">${st.map((x,i)=>`<div class="stp"><b>${i+1}</b><div><b>${x[0]}</b><p>${x[1]}</p></div></div>`).join('')}</div></section>
- <section id="sec-fair"><h3>Provably fair</h3><p>Before a match, the server commits to a secret seed by publishing its SHA-256 hash. Each result is HMAC-SHA256(server seed, client seed:nonce). When you rotate, the old seed is revealed so you can check past results on the Fairness page.</p></section>
- <section id="sec-faq"><h3>FAQ</h3><div class="faq"><details><summary>Is this real money?</summary><p>No. Gems are play credits. They have no real-world value and can't be cashed out, traded for items or exchanged for Robux.</p></details><details><summary>Are the other players real?</summary><p>Yes. Every player you see will be a real account once the live server is online. Until then there are no other players here.</p></details><details><summary>Do you ask for my password?</summary><p>Never. Sign-in uses a one-time code in your Roblox About. We don't ask for passwords or cookies.</p></details></div></section>
- <section id="sec-terms"><h3>Terms</h3><p>RollFlip is a play-credit game for entertainment, for players aged 18 and over. Gems have no real-world value. We can change or remove games and balances to keep play fair. Not affiliated with Roblox or Big Games.</p></section>
- <section id="sec-privacy"><h3>Privacy</h3><p>This build keeps everything in your browser and sends nothing to a server. When the live server is on, it will store only what the games need: your Roblox user ID, username and game history. We never ask for your password or cookies.</p></section>
- <section id="sec-play"><h3>Responsible play</h3><p>Set your own limit before you start and stop when you reach it. Take regular breaks, and step away if playing stops feeling fun. If gambling-style games are becoming a problem, talk to someone you trust.</p></section></div>`}
-function openInfo(sec){setTab('info');const el=document.getElementById('sec-'+sec);if(el&&el.scrollIntoView)el.scrollIntoView({behavior:'smooth',block:'start'})}
-// ===== v9 drawn art: hero scene, game cards (original SVG, no third-party art) =====
-const PIPT={1:[[0,0]],2:[[-15,-15],[15,15]],3:[[-15,-15],[0,0],[15,15]],4:[[-15,-15],[15,-15],[-15,15],[15,15]],5:[[-15,-15],[15,-15],[0,0],[-15,15],[15,15]],6:[[-15,-15],[15,-15],[-15,0],[15,0],[-15,15],[15,15]]};
-function dieArt(x,y,r,col,n,s){return `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><rect x="-38" y="-38" width="76" height="76" rx="17" fill="${col}" stroke="#06151a" stroke-width="5"/><rect x="-30" y="-32" width="60" height="16" rx="8" fill="#fff" opacity=".22"/>${PIPT[n].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="7" fill="#fff" stroke="#06151a" stroke-width="1.6"/>`).join('')}</g>`}
-function starArt(x,y,s,o){return `<path class="tw" d="M${x} ${y-s} Q${x} ${y} ${x+s} ${y} Q${x} ${y} ${x} ${y+s} Q${x} ${y} ${x-s} ${y} Q${x} ${y} ${x} ${y-s} Z" fill="#fff" opacity="${o||1}"/>`}
-function heroArt(){return `<svg viewBox="0 0 460 330" class="hart" aria-hidden="true"><circle cx="230" cy="168" r="160" fill="url(#hGlow)"/><ellipse class="ringspin" cx="230" cy="170" rx="206" ry="60" fill="none" stroke="#22d3ee" stroke-opacity=".4" stroke-width="2" stroke-dasharray="5 9"/><ellipse cx="230" cy="300" rx="176" ry="18" fill="#000" opacity=".4"/><g class="bob"><path d="M230 46 L302 116 L230 252 L158 116 Z" fill="url(#gemG)" stroke="#dff8ff" stroke-width="2.5" stroke-linejoin="round"/><path d="M158 116 H302 M230 46 L194 116 L230 252 L266 116 Z" fill="none" stroke="#eafcff" stroke-width="1.6" opacity=".55"/><path d="M190 82 L210 102" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85"/></g><g class="bob" style="animation-delay:-1.2s"><use href="#i-heads" x="34" y="112" width="128" height="128" class="flipx"/></g><g class="bob" style="animation-delay:-2.2s"><use href="#i-tails" x="298" y="104" width="124" height="124" class="flipx" style="animation-delay:-1.6s"/></g><g transform="translate(372 262) rotate(12) scale(.9)"><g class="bob" style="animation-delay:-.8s">${dieArt(0,0,0,'#e5383b',5,1)}</g></g><g transform="translate(92 272) rotate(-12) scale(.8)"><g class="bob" style="animation-delay:-2.6s">${dieArt(0,0,0,'#2f7de0',3,1)}</g></g>${starArt(84,70,13)}${starArt(386,58,10)}${starArt(420,206,8,.8)}${starArt(40,206,8,.8)}${starArt(230,22,9,.9)}</svg>`}
-function diceArt(){return `<svg viewBox="0 0 320 210" preserveAspectRatio="xMidYMid slice" class="art-svg"><defs><radialGradient id="gFelt" cx="50%" cy="30%" r="85%"><stop offset="0" stop-color="#23ad6a"/><stop offset="1" stop-color="#062c1d"/></radialGradient></defs><rect width="320" height="210" fill="url(#gFelt)"/><ellipse cx="160" cy="176" rx="150" ry="16" fill="#000" opacity=".3"/><g class="bob">${dieArt(76,70,-14,'#e5383b',5,1)}${dieArt(164,62,7,'#2f7de0',3,1)}${dieArt(248,82,-7,'#f5c518',6,1)}</g></svg>`}
-function coinArt(){return `<svg viewBox="0 0 320 210" preserveAspectRatio="xMidYMid slice" class="art-svg"><defs><radialGradient id="gCoin" cx="50%" cy="30%" r="85%"><stop offset="0" stop-color="#3b2aa8"/><stop offset="1" stop-color="#0b0a2a"/></radialGradient></defs><rect width="320" height="210" fill="url(#gCoin)"/><circle cx="160" cy="92" r="90" fill="#8b5cf6" opacity=".18"/><circle cx="160" cy="92" r="58" fill="#38bdf8" opacity=".12"/><ellipse cx="160" cy="176" rx="104" ry="11" fill="#000" opacity=".45"/><g class="bob"><use href="#i-heads" x="62" y="22" width="116" height="116"/></g><g class="bob" style="animation-delay:-1.8s"><use href="#i-tails" x="140" y="36" width="116" height="116"/></g></svg>`}
-function upArt(){return `<svg viewBox="0 0 320 210" preserveAspectRatio="xMidYMid slice" class="art-svg"><defs><radialGradient id="gUp" cx="50%" cy="60%" r="80%"><stop offset="0" stop-color="#1e4fd6"/><stop offset="1" stop-color="#0a1436"/></radialGradient><linearGradient id="gArr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd23f"/><stop offset="1" stop-color="#ff7a1a"/></linearGradient></defs><rect width="320" height="210" fill="url(#gUp)"/><circle cx="170" cy="110" r="88" fill="#ff9f1c" opacity=".12"/><g transform="translate(170 104) scale(.78) translate(-170 -104)"><path class="bob" d="M170 22 L236 96 H200 V160 H140 V96 H104 Z" fill="url(#gArr)" stroke="#1a0f45" stroke-width="4" stroke-linejoin="round"/></g><g transform="translate(14 84)">${pet('#6cc3ff',96)}</g><g transform="translate(236 124)">${pet('#a78bff',64)}</g>${starArt(268,40,12)}${starArt(54,40,9)}</svg>`}
-const GC={dice:{t:'Color Dice Duels',s:'Pick 2 colors. Four dice decide the pot.',tag:['FEATURED','#f77f1e'],live:()=>DL.length+' open',art:()=>diceArt()},coin:{t:'Coinflip',s:'Create a flip or join one. Gems or pets.',tag:null,live:()=>L.length+' open',art:()=>coinArt()},up:{t:'Upgrader',s:'Stake gems or pets for a bigger pet.',tag:['NEW','#22c55e'],live:()=>'Solo',art:()=>upArt()}};
-function gameCard(k){const g=GC[k];return `<div class="gc3" role="button" tabindex="0" data-nav="${k}"><div class="gc3-art">${g.art()}</div><span class="live3"><i></i>${g.live()}</span>${g.tag?`<span class="tag3" style="background:${g.tag[1]}">${g.tag[0]}</span>`:''}<div class="gc3-body"><b>${g.t}</b><small>${g.s}</small><span class="go">Play</span></div></div>`}
-// ===== v9 auth gate: view first, sign in when you act =====
-const WORDS=['plum','wolf','neon','fox','ember','tide','onyx','lynx','mint','dusk','pearl','frost'];
-const pickW=()=>WORDS[Math.random()*WORDS.length|0];
-function STARTER(){return [['Fluffy Cat',150,'#ffb4c8'],['Blue Fox',400,'#6cc3ff'],['Lava Pup',900,'#ff7b3d']].map(([n,v,c])=>({id:rh(3),name:n,val:v,c}))}
-function signBar(t){return S.user?'':`<div class="signbar"><span>${oi('shield',18)} Sign in to ${esc(t)}. Browsing is free.</span><button class="btn" data-signin="${esc(t)}">Sign in with Roblox</button></div>`}
-function signCard(t,x,why){return `<div class="panel signcard"><div class="sc-art">${ic('shield',56)}</div><div style="flex:1;min-width:220px"><h2>${t}</h2><p class="sub" style="margin:6px 0 16px">${x}</p><button class="btn big" data-signin="${why}">Sign in with Roblox</button></div></div>`}
-function signIn(why){
- if(S.user||document.getElementById('signov'))return;
- const o=document.createElement('div');o.className='ov';o.id='signov';
- o.innerHTML=`<div class="md sgm"><div class="mh"><span class="row" style="flex-wrap:nowrap">${ic('logo',26)}<span>Sign in with Roblox</span></span><button class="chip" id="sg-x" aria-label="Close">✕</button></div><div class="sgb">
- <p class="sub" style="margin:0 0 16px">Sign in to ${esc(why||'play')}. No password, ever. You prove it's you with a one-time code in your Roblox About.</p>
- <div id="sg-1"><label class="lbl" for="sg-u">Roblox username</label><div class="row" style="flex-wrap:nowrap"><input id="sg-u" maxlength="20" placeholder="Your Roblox username" autocomplete="off" spellcheck="false" style="flex:1;min-width:0"><button class="btn" id="sg-next">Continue</button></div><div class="err" id="sg-e"></div></div>
- <div id="sg-2" class="hid"><ol class="steps"><li>Copy your code.</li><li>Paste it into your Roblox About (bio) and save.</li><li>Press Verify. Roblox can take a few seconds to update.</li></ol><div class="code" id="sg-code"></div><div class="row" style="flex-wrap:nowrap"><button class="chip" id="sg-cp">Copy code</button><button class="btn" id="sg-vf" style="flex:1">Verify my bio</button></div><div class="err" id="sg-m"></div></div>
- <p class="note">Preview sign-in. Real Roblox verification turns on when the live server is running. Gems are play credits with no real-world value.</p></div></div>`;
- document.body.appendChild(o);
- const q=id=>o.querySelector('#'+id),close=()=>o.remove();
- let U='',code='';
- q('sg-x').onclick=close;o.onclick=e=>{if(e.target===o)close()};
- q('sg-u').onkeydown=e=>{if(e.key==='Enter')q('sg-next').click()};
- q('sg-next').onclick=()=>{const v=q('sg-u').value.trim();
-  if(!/^[A-Za-z0-9_]{3,20}$/.test(v)){q('sg-e').textContent='Usernames are 3 to 20 letters, numbers or underscores.';const f=q('sg-u');f.classList.add('shake');setTimeout(()=>f.classList.remove('shake'),500);return}
-  U=v;code=`rollflip-${pickW()}-${pickW()}-${rh(3)}`;q('sg-code').textContent=code;q('sg-1').classList.add('hid');q('sg-2').classList.remove('hid');q('sg-e').textContent='';q('sg-cp').focus()};
- q('sg-cp').onclick=()=>{try{navigator.clipboard.writeText(code)}catch(e){}q('sg-cp').textContent='Copied';setTimeout(()=>{const b=q('sg-cp');if(b)b.textContent='Copy code'},1500)};
- q('sg-vf').onclick=async()=>{const b=q('sg-vf');if(b.disabled)return;b.disabled=true;b.innerHTML='<span class="spin"></span>Checking your bio…';await sleep(1300);if(!o.isConnected)return;close();finishSignIn(U)};
- setTimeout(()=>q('sg-u').focus(),30);
-}
-function finishSignIn(name){S.user=name;S.bal=0;DISP=0;INV=STARTER();F.client=name+'-'+rh(3);applyAuth();setBal(1000);render();toast(`Signed in as ${name}. 1,000 play gems added.`,'ok')}
-function signOut(){if(busy||WT||DT){toast('Finish your open game first','err');return}
- S.user=null;S.bal=0;DISP=0;INV=[];ST.bet=0;ST.profit=0;ST.won=0;ST.lost=0;ST.best=0;ST.series.length=0;HIST.length=0;CH.length=0;F.client='guest-'+rh(3);
- tab='home';applyAuth();render();toast('Signed out','ok')}
-function applyAuth(){$('#hd').classList.remove('hid');$('#lights').classList.remove('hid');hdr();sidebar();updateChat()}
-let WIRED=0;
-function wireGlobal(){if(WIRED)return;WIRED=1;
- document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
-  const s=t.closest('[data-signin]');if(s){signIn(s.dataset.signin);return}
-  const p=t.closest('[data-play]');if(p){if(S.user)setTab('coin');else signIn('play');return}
-  const i=t.closest('[data-info]');if(i){openInfo(i.dataset.info);return}
-  const d=$('#dd');if(d)d.classList.add('hid')});
- document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t&&t.getAttribute&&t.getAttribute('role')==='button'&&t.dataset.nav)t.click()});
-}
-async function boot(){wireGlobal();await newSeed();F.client='guest-'+rh(3);S.bal=0;DISP=0;INV=[];tab='home';chatInit();applyAuth();render()}
-// ---- avatars (Roblox-style placeholders; real thumbnails need a server)
-function av(n,s=36){n=String(n||'Guest');let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))%360;const hair=['#1b1b1f','#6b3f1d','#e8c15a','#8a2f1c','#2b2b2b'][h%5],shirt=`hsl(${(h+140)%360},60%,50%)`,bg=`hsl(${h},40%,22%)`;
- return `<svg width="${s}" height="${s}" viewBox="0 0 36 36" style="border-radius:50%;display:block"><rect width="36" height="36" fill="${bg}"/><rect x="6" y="23" width="24" height="14" rx="4" fill="${shirt}"/><rect x="3" y="23" width="4" height="12" rx="2" fill="#f1c27d"/><rect x="29" y="23" width="4" height="12" rx="2" fill="#f1c27d"/><rect x="11" y="6" width="14" height="14" rx="3" fill="#f1c27d"/><rect x="10" y="4" width="16" height="6" rx="3" fill="${hair}"/><rect x="10" y="7" width="3" height="5" rx="1.5" fill="${hair}"/><circle cx="15" cy="13" r="1.3" fill="#222"/><circle cx="21" cy="13" r="1.3" fill="#222"/><path d="M15 16.5c1.2 1.1 3.8 1.1 5 0" stroke="#222" fill="none" stroke-width="1.1" stroke-linecap="round"/></svg>`}
-
-// ---- stats
-const ST={bet:0,profit:0,won:0,lost:0,best:0,series:[]};
-const HIST=[];function rec(bet,ret,g){const p=ret-bet;ST.bet+=bet;ST.profit+=p;p>0?ST.won++:ST.lost++;ST.best=Math.max(ST.best,p);ST.series.push(ST.profit);HIST.unshift({g:g||'Game',bet,p});if(HIST.length>30)HIST.pop()}
-const STI='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>';
-const fm=n=>{const a=Math.abs(n),t=a>=1e6?(a/1e6).toFixed(2)+'M':a>=1e3?(a/1e3).toFixed(2)+'K':Math.round(a)+'';return(n<0?'-':'')+t};
-function stats(){if(!S.user){main.innerHTML=signCard('Your stats','See your wagers, profit chart and recent matches.','see your stats');return}const n=ST.series.length;let chart='<p class="sub" style="padding:30px;text-align:center">Play a game to see your profit chart.</p>';
- if(n){const pts=[0,...ST.series],mx=Math.max(...pts,1),mn=Math.min(...pts,-1),X=i=>50+i*(620/(pts.length-1)),Y=v=>20+(mx-v)/(mx-mn)*200;let sg='',ar=`M${X(0)} ${Y(0)}`;
-  for(let i=1;i<pts.length;i++){sg+=`<line x1="${X(i-1)}" y1="${Y(pts[i-1])}" x2="${X(i)}" y2="${Y(pts[i])}" stroke="${pts[i]>=pts[i-1]?'#34d399':'#fb4d62'}" stroke-width="3" stroke-linecap="round" style="stroke-dasharray:1000;stroke-dashoffset:1000;animation:dr .8s ${i*.12}s forwards"/>`;ar+=` L${X(i)} ${Y(pts[i])}`}
-  ar+=` L${X(pts.length-1)} 232 L50 232Z`;
-  chart=`<svg viewBox="0 0 700 250" width="100%"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f7cff" stop-opacity=".4"/><stop offset="1" stop-color="#4f7cff" stop-opacity="0"/></linearGradient></defs><path d="${ar}" fill="url(#ag)"/><line x1="50" x2="680" y1="${Y(0)}" y2="${Y(0)}" stroke="#2a3156" stroke-dasharray="4 5"/>${sg}<g fill="#8f97c7" font-size="12"><text x="0" y="${Y(mx)+4}">${fm(mx)}</text><text x="0" y="${Y(mn)+4}">${fm(mn)}</text>${pts.map((_,i)=>i?`<text x="${X(i)-3}" y="248">${i}</text>`:'').join('')}</g></svg>`}
- main.innerHTML=`<style>@keyframes dr{to{stroke-dashoffset:0}}.sc{display:flex;gap:12px;align-items:center;background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:16px;flex:1;min-width:200px}.sc small{color:var(--mut);font-weight:700;letter-spacing:1px}.sc b{display:block;font-size:26px}.ib{width:40px;height:40px;border-radius:12px;background:#222c5c;display:grid;place-items:center}</style>
- <div class="banner" style="min-height:0;padding:28px;display:flex;align-items:center;gap:22px"><div style="border:4px solid #dfe6ff;border-radius:50%;overflow:hidden;line-height:0">${av(S.user,96)}</div><h1 style="margin:0">@${esc(S.user)}</h1></div>
- <div class="row" style="margin:14px 0"><div class="sc"><div class="ib">${ic('gem',22)}</div><div><small>BET</small><b>${fm(ST.bet)}</b></div></div><div class="sc"><div class="ib">${STI}</div><div><small>PROFIT</small><b style="color:${ST.profit<0?'#fb4d62':'#34d399'}">${ST.profit>0?'+':''}${fm(ST.profit)}</b></div></div><div class="sc" style="background:#10261f"><div><small>BIGGEST WIN</small><b style="color:#34d399">+${fm(ST.best)}</b></div></div></div>
- <div class="row" style="justify-content:space-around;margin-bottom:14px"><b>GAMES PLAYED ${n}</b><b style="color:#34d399">GAMES WON ${ST.won}</b><b style="color:#fb4d62">GAMES LOST ${ST.lost}</b></div>
- <div class="panel">${chart}</div><h2 style="margin:20px 0 8px;font-size:20px">Inventory</h2><div class="row">${INV.map(i=>`<span class="chip">${pet(i.c,22)} ${i.name} · ${fmt(i.val)}</span>`).join('')||'<span class="sub">Empty</span>'}</div>`}
-// ---- chat + live presence. Offline until RT_URL points at a live server (see the server brief). No fake users.
+const $=s=>document.querySelector(s), main=$('#main');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rh=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>x.toString(16).padStart(2,'0')).join('');
+const S={user:null,id:null,token:null};
+let tab='home',toastTimer=null;
 const RT_URL='';
-const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const lc=l=>l>=200?'#7c3aed':l>=100?'#4f46e5':l>=50?'#0d9488':'#2563eb';
-let RP=null,CD=null,CHAT_READY=0;
-const RT={ws:null,ok:false,wait:1000,timer:0};
-function addMsg(n,c,t,lv,rp,ts){const l=$('#cl');if(!l)return;const near=l.scrollHeight-l.scrollTop-l.clientHeight<90;lv=Math.max(1,+lv||1);
- const d=document.createElement('div');d.className='cm';d.dataset.mn=n;d.dataset.mt=t;
- d.innerHTML=`<div class="cav">${av(n,40)}<em style="background:${lc(lv)}">${lv}</em></div><div style="flex:1;min-width:0"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b style="color:${c}">${esc(n)}</b><small>${new Date(ts||Date.now()).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</small></div>${rp?`<div class="rq"><b>Replied to @${esc(rp.n)}</b><span>${esc(rp.t)}</span></div>`:''}<p>${esc(t)}</p></div><button class="rb" title="Reply" data-r="1">${ARR}</button>`;
- l.appendChild(d);while(l.children.length>80)l.firstChild.remove();if(near||n===S.user)l.scrollTo({top:l.scrollHeight,behavior:'smooth'})}
-function setPresence(n){const el=$('#on');if(el)el.textContent=n==null?'offline':n+' online'}
-function rtConnect(){
- if(!RT_URL)return setPresence(null);
- try{RT.ws=new WebSocket(RT_URL)}catch(e){return rtRetry()}
- RT.ws.onopen=()=>{RT.ok=true;RT.wait=1000;updateChat()};
- RT.ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}rtMsg(m)};
- RT.ws.onclose=()=>{RT.ok=false;setPresence(null);updateChat();rtRetry()};
- RT.ws.onerror=()=>{if(RT.ws)RT.ws.close()};
+const MODEL_COLORS={coin:'#f6c453',dice:'#22d3ee',upgrade:'#a78bfa'};
+function toast(message,kind=''){const box=$('#ts');if(!box)return;const el=document.createElement('div');el.className='toast '+kind;el.textContent=message;box.appendChild(el);setTimeout(()=>el.remove(),2400)}
+async function api(path,options={}){
+ const headers={'Content-Type':'application/json',...(S.token?{Authorization:'Bearer '+S.token}:{}) ,...(options.headers||{})};
+ let response,data={};
+ try{response=await fetch(path,{...options,headers});data=await response.json().catch(()=>({}))}
+ catch{throw new Error('Could not reach the RollFlip server. Try again when it is online.')}
+ if(!response.ok)throw new Error(data.error||'Server request failed ('+response.status+')');
+ return data;
 }
-function rtRetry(){clearTimeout(RT.timer);RT.timer=setTimeout(rtConnect,RT.wait);RT.wait=Math.min(RT.wait*2,15000)}
-function rtMsg(m){
- if(!m||typeof m!=='object')return;
- const rp=x=>x&&typeof x==='object'&&x.n&&x.t?{n:String(x.n),t:String(x.t)}:null;
- if(m.t==='presence')setPresence(Math.max(0,Math.floor(+m.online||0)));
- else if(m.t==='history'){const l=$('#cl');if(l)l.innerHTML='';(Array.isArray(m.messages)?m.messages:[]).filter(x=>x&&typeof x==='object').forEach(x=>addMsg(String(x.user||''),'#e6e9ff',String(x.text||''),x.level,rp(x.reply),x.ts))}
- else if(m.t==='chat')addMsg(String(m.user||''),m.user===S.user?'#ffd23f':'#e6e9ff',String(m.text||''),m.level,rp(m.reply),m.ts);
- else if(m.t==='error'&&m.reason==='cooldown')cooldown(Math.ceil(+m.wait||5));
+function brand(){const logo=document.querySelector('#hd .logo');if(logo)logo.innerHTML=rollflipMark(36)+rollflipWordmark}
+function currentAccountMarkup(){
+ const hc=$('#hc'),hr=$('#hr');if(!hc||!hr)return;
+ hc.innerHTML=S.user?'<div class="bpill"><b>Signed in</b></div>':'<div class="bpill dim"><b>Guest</b></div>';
+ hr.innerHTML='<a class="chip owner-link" href="/owner">Owner</a>'+
+   (S.user?'<span class="chip">'+esc(S.user)+'</span><button class="chip" id="logout" type="button">Log out</button>':'<button class="redb" id="signin" type="button">Sign in with Roblox</button>');
+ $('#signin')?.addEventListener('click',()=>signIn());
+ $('#logout')?.addEventListener('click',()=>signOut());
 }
-function updateChat(){const i=$('#ci');if(!i||CD)return;i.disabled=!RT.ok;i.placeholder=!RT.ok?'Chat offline':S.user?'Send a message...':'Sign in to chat'}
-function cooldown(n){const i=$('#ci'),b=$('#csd');if(!i||!b)return;clearInterval(CD);i.disabled=true;b.classList.add('cool');i.placeholder=`Send again in ${n}s`;
- CD=setInterval(()=>{n--;if(n<=0){clearInterval(CD);CD=null;b.classList.remove('cool');updateChat();i.focus()}else i.placeholder=`Send again in ${n}s`},1000)}
-function send(){
- if(!S.user)return signIn('chat');
- const i=$('#ci');if(!i||i.disabled||!RT.ok||CD)return;
- const t=i.value.trim();if(!t)return;
- RT.ws.send(JSON.stringify({t:'chat',text:t.slice(0,140),reply:RP?{n:RP.n,t:RP.t}:null}));
- RP=null;const r=$('#rbar');if(r)r.classList.add('hid');i.value='';cooldown(5)}
-function chatInit(){if(CHAT_READY)return;CHAT_READY=1;
- $('#chat').innerHTML=`<div class="ch"><b>Live Chat</b><span class="dot"></span><span id="on">offline</span></div><div class="an">${oi('bell',18)}<span><small>Welcome</small>Be kind and play fair.</span></div><div id="cl"></div><div class="cf"><button class="lk" id="cr2">Chat Rules</button></div><div id="rbar" class="rbar hid"></div><div class="cin"><input id="ci" maxlength="140" placeholder="Chat offline" autocomplete="off" disabled><button class="ib2" id="em" title="Emoji">☺</button><button class="ib2 sd2" id="csd" title="Send">${oi('send',18)}</button></div><div id="emp" class="emp hid">${['😀','😂','😎','🔥','💎','🎲','🪙','👍'].map(e=>`<button>${e}</button>`).join('')}</div>`;
- $('#chat').classList.remove('hid');
- $('#cl').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;if(!S.user)return signIn('reply in chat');const m=b.closest('.cm');RP={n:m.dataset.mn,t:m.dataset.mt};const r=$('#rbar');r.innerHTML=`<span>Replying to <b>@${esc(RP.n)}</b></span><button class="lk" id="rx">✕</button>`;r.classList.remove('hid');$('#rx').onclick=()=>{RP=null;r.classList.add('hid')};$('#ci').focus()};
- $('#cr2').onclick=()=>simpleModal('Chat Rules','<p>1. Be respectful to everyone.<br>2. No spam: there is a 5 second cooldown between messages.<br>3. Never share passwords or verification codes.</p>');
- $('#em').onclick=()=>$('#emp').classList.toggle('hid');
- $('#emp').onclick=e=>{if(e.target.tagName==='BUTTON'){$('#ci').value+=e.target.textContent;$('#ci').focus()}};
- $('#csd').onclick=send;$('#ci').onkeydown=e=>{if(e.key==='Enter')send()};
- updateChat();rtConnect()}
+function signIn(){
+ if(S.user||document.querySelector('#signov'))return;
+ const o=document.createElement('div');o.className='ov';o.id='signov';
+ o.innerHTML=`<div class="md sgm"><div class="mh"><span>Sign in with Roblox</span><button class="chip" id="sg-x">✕</button></div><div class="sgb">
+ <p class="sub">No password or cookie is requested. Verify your Roblox profile with a one-time code.</p>
+ <label class="lbl" for="sg-u">Roblox username</label><input id="sg-u" maxlength="20" placeholder="Roblox username" style="width:100%;margin-bottom:10px">
+ <label class="lbl" for="sg-id">Roblox user ID</label><input id="sg-id" inputmode="numeric" maxlength="20" placeholder="Numeric Roblox user ID" style="width:100%">
+ <button class="btn" id="sg-next" style="width:100%;margin-top:12px">Continue</button><div class="err" id="sg-e"></div>
+ <div id="sg-2" class="hid"><ol class="steps"><li>Copy the code.</li><li>Paste it into your Roblox About section and save.</li><li>Return and verify.</li></ol><div class="code" id="sg-code"></div><div class="row"><button class="chip" id="sg-cp">Copy code</button><button class="btn" id="sg-vf">Verify and sign in</button></div><div class="err" id="sg-m"></div></div>
+ <p class="note">The RollFlip server checks the code against your public Roblox profile. Never share your Roblox password or session cookie.</p></div></div>`;
+ document.body.appendChild(o);
+ const q=id=>o.querySelector('#'+id);let username='',userId='',code='';
+ const close=()=>o.remove();q('sg-x').onclick=close;o.onclick=e=>{if(e.target===o)close()};
+ q('sg-next').onclick=()=>{
+  username=q('sg-u').value.trim();userId=q('sg-id').value.trim();
+  if(!/^[A-Za-z0-9_]{3,20}$/.test(username)){q('sg-e').textContent='Enter a valid Roblox username.';return}
+  if(!/^[0-9]{1,20}$/.test(userId)){q('sg-e').textContent='Enter the numeric ID from your Roblox profile URL.';return}
+  code='RF-'+rh(3).toUpperCase();q('sg-code').textContent=code;q('sg-2').classList.remove('hid');q('sg-next').disabled=true;
+ };
+ q('sg-cp').onclick=async()=>{try{await navigator.clipboard.writeText(code);q('sg-cp').textContent='Copied'}catch{q('sg-m').textContent='Select and copy the code manually.'}};
+ q('sg-vf').onclick=async()=>{
+  const b=q('sg-vf');b.disabled=true;b.textContent='Verifying…';q('sg-m').textContent='';
+  try{
+   const d=await api('/api/register',{method:'POST',body:JSON.stringify({username,userId,code})});
+   if(!d.token)throw new Error('The server did not return a session token.');
+   S.user=d.username||username;S.id=userId;S.token=d.token;
+   try{sessionStorage.setItem('rollflip_token',S.token)}catch{}
+   close();currentAccountMarkup();render();
+  }catch(e){q('sg-m').textContent=e.message;b.disabled=false;b.textContent='Verify and sign in'}
+ };
+}
+async function signOut(){try{if(S.token)await api('/api/me/logout',{method:'POST'})}catch{}
+ try{sessionStorage.removeItem('rollflip_token')}catch{}
+ S.user=null;S.id=null;S.token=null;currentAccountMarkup();render();toast('Signed out')}
+function signOut(){}
+function navButton(key,label,icon){return `<button class="sbb ${tab===key?'on':''}" data-nav="${key}" title="${label}">${icon}<span>${label}</span></button>`}
+function sidebar(){
+ $('#sb').innerHTML='<button class="sbb '+(tab==='home'?'on':'')+'" data-nav="home" title="Home">'+oi('home')+'<span>Home</span></button>'+
+  '<button class="sbb '+(tab==='coin'?'on':'')+'" data-nav="coin" title="Coinflip preview">'+oi('coin')+'<span>Coinflip</span></button>'+
+  '<button class="sbb '+(tab==='dice'?'on':'')+'" data-nav="dice" title="Color Dice preview">'+oi('dice')+'<span>Color Dice</span></button>'+
+  '<button class="sbb '+(tab==='up'?'on':'')+'" data-nav="up" title="Upgrader preview">'+oi('up')+'<span>Upgrader</span></button>'+
+  '<button class="sbb '+(tab==='info'?'on':'')+'" data-nav="info" title="About">'+oi('info')+'<span>About</span></button>';
+ $('#sb').classList.remove('hid');
+ $('#sb').onclick=e=>{const b=e.target.closest('[data-nav]');if(b)go(b.dataset.nav)};
+}
+function oi(k){const paths={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',coin:'<circle cx="12" cy="12" r="9"/><path d="M12 6v12M8 10h8M8 14h8"/>',dice:'<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1"/><circle cx="16" cy="16" r="1"/>',up:'<circle cx="12" cy="12" r="9"/><path d="M12 17V7m-4 4 4-4 4 4"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'};return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${paths[k]||''}</svg>`}
+function chatInit(){
+ const chat=$('#chat');if(!chat)return;
+ chat.classList.remove('hid');
+ chat.innerHTML='<div class="ch"><b>Community chat</b><span class="dot"></span><span id="on">offline</span></div><div class="an">'+oi('info')+'<span><small>Welcome</small>Chat is offline.</span></div><div id="cl"><p class="sub" style="padding:12px">No live messages.</p></div><div class="cin"><input id="ci" placeholder="Chat offline" disabled><button class="ib2" disabled>Send</button></div>';
+ $('#chat').classList.remove('open');
+ if(!RT_URL)$('#on').textContent='offline';
+}
+function heroHTML(){return `<section class="hero"><div class="hero-copy"><span class="eyebrow"><i></i>RollFlip · visual preview</span><h1>ROLL. FLIP.<br><em>EXPLORE.</em></h1><p>Original coin, dice and upgrade artwork in the classic RollFlip layout. Live game modes are offline.</p><div class="row hero-cta"><button class="btn big" data-nav="coin">Open preview</button><button class="ghost" data-nav="info">About</button></div><div class="stats3"><div><small>Live rooms</small><b>Offline</b></div><div><small>Mode</small><b>Preview</b></div><div><small>Account</small><b>${S.user?'Connected':'Guest'}</b></div></div></div><div class="hero-art">${gameHeroArt('coin')}</div></section>`}
+function gameCard(k,title,description,art){
+ return `<div class="gc3" role="button" tabindex="0" data-nav="${k}"><div class="gc3-art">${art}</div><span class="live3"><i></i>OFFLINE</span><div class="gc3-body"><b>${title}</b><small>${description}</small><span class="go">Preview</span></div></div>`
+}
+function home(){
+ main.innerHTML=heroHTML()+'<h2 class="sec">'+oi('dice')+' Game artwork</h2><div class="gg3">'+
+ gameCard('coin','Coinflip','Original 3D coin model · preview only',COINH)+
+ gameCard('dice','Color Dice','Original 3D dice model · preview only','<div class="scene model-scene">'+cubeH(0)+cubeH(1)+cubeH(2)+'</div>')+
+ gameCard('up','Upgrader','Original upgrade illustration · preview only',artIcon('upgrade',180,'art-svg'))+
+ '</div>';
+}
+function previewPage(title,desc,art,kind){
+ main.innerHTML=`<div class="panel"><h2>${title}</h2><p class="sub">${desc}</p><div class="stage" style="min-height:250px;overflow:hidden">${art}</div><p class="note">Visual preview only. This page does not accept balances or items and cannot create matches, generate rewards or transfer inventory.</p><button class="btn" id="offline-create">Create</button></div>`;
+ $('#offline-create').onclick=()=>toast('Live games are offline','err');
+ if(kind==='coin')flipTo('H',true);
+ if(kind==='dice')toss([0,2,4],true);
+}
+function coin(){previewPage('Coinflip','Original coin artwork · live rooms offline',COINH,'coin')}
+function dice(){previewPage('Color Dice','Original 3D dice artwork · live rooms offline','<div class="scene model-scene">'+cubeH(0)+cubeH(1)+cubeH(2)+'</div>','dice')}
+function up(){previewPage('Upgrader','Original upgrade artwork · live upgrades offline',artIcon('upgrade',190,'game-graphic'),'up')}
+function info(){
+ main.innerHTML='<div class="panel info"><h2>About RollFlip</h2><p class="sub">This branch keeps the original page style as a read-only preview.</p><section><h3>Account</h3><p>Roblox sign-in uses a one-time code in your public About section. Never share your Roblox password or session cookie.</p></section><section><h3>Game artwork</h3><p>Coinflip, Color Dice and Upgrader pages contain visual models only. They do not accept gems or pets and cannot create matches or award items.</p></section><section><h3>Availability</h3><p>Live game services and chat are offline in this build.</p></section></div>';
+}
+function go(t){tab=t;sidebar();({home,coin,dice,up,info}[t]||home)();main.scrollTop=0}
+function wire(){
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(b)go(b.dataset.nav);const s=e.target.closest('[data-signin]');if(s)signIn()});
+ document.addEventListener('keydown',e=>{const b=e.target.closest('[data-nav][role="button"]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go(b.dataset.nav)}});
+}
+async function boot(){
+ brand();wire();$('#hd').classList.remove('hid');$('#lights').classList.remove('hid');
+ $('#lights').innerHTML=Array.from({length:56},(_,i)=>{const c=['#22d3ee','#e0263f','#4ade80','#38bdf8','#c084fc'][i%5];return `<i style="background:${c};color:${c};animation-delay:${(i%7)*.3}s"></i>`}).join('');
+ let token=null;try{token=sessionStorage.getItem('rollflip_token')}catch{}
+ if(token){S.token=token;try{const d=await api('/api/me');S.user=d.username||'Roblox user'}catch{S.token=null;S.user=null;try{sessionStorage.removeItem('rollflip_token')}catch{}}}
+ currentAccountMarkup();sidebar();chatInit();go('home');
+}
 boot();
 </script></body></html>
