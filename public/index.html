@@ -570,7 +570,7 @@ async function duel(bet,my,opName,opCols){if(!RT.ok){toast('Live games are offli
  const c=$('#cl2');c.classList.remove('hid');c.onclick=()=>{ov.remove();busy=false;if(tab==='dice')dice()}}
 // ---- upgrader (stake pets/gems -> desired pet)
 const UPT=[['Blue Fox',400,'#6cc3ff'],['Lava Pup',900,'#ff7b3d'],['Void Bunny',2500,'#a78bff'],['Gold Dragon',6000,'#ffd23f'],['Neon Tiger',15000,'#4ade80'],['Cosmic Unicorn',50000,'#f472b6']];
-function up(){main.innerHTML=`<div class="panel"><h2>Upgrader</h2><p class="sub">Live games open once the server is online.</p><div class="stage" style="min-height:220px"><div class="hero-art">${artIcon('upgrade',150,'game-graphic')}</div></div></div>`;toast('Live games are offline','err')}
+function up(){main.innerHTML=`<div class="panel"><h2>Upgrader</h2><p class="sub">Visual preview only · live game modes are unavailable.</p><div class="stage" style="min-height:220px"><div class="hero-art">${artIcon('upgrade',150,'game-graphic')}</div></div><p class="note">This preview does not accept balances or items and cannot generate rewards.</p></div>`;toast('Live games are offline','err')}
 // ---- fairness
 function fair(){
  main.innerHTML=`<div class="panel"><h2>${ic('shield',28)} Provably Fair</h2><p class="sub">Every result = HMAC-SHA256(serverSeed, clientSeed:nonce). The server seed is committed (hashed) before you bet, so it can't change after.</p>
