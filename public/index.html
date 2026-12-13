@@ -493,7 +493,7 @@ const cubeH=k=>`<div class="dice-unit"><div class="cube" id="cb${k}">${COL.map((
 
 const rnd=n=>Math.floor(Math.random()*n);let currentDiceSpin=[];
 
-const flipTo=(side,animate=true)=>{const el=$('#cn');if(!el)return;const angle=1800+(side==='H'?0:180);el.style.setProperty('--r',angle+'deg');el.style.setProperty('--r1',(angle*.55)+'deg');if(animate){el.classList.remove('go');void el.offsetWidth;el.classList.add('go')}else el.style.transform=`rotateX(${side==='H'?0:180}deg)`};
+const flipTo=(side,animate=true)=>{const el=$('#cn');if(!el)return;if(!animate){el.style.transition='none';el.style.transform=`rotateX(${side==='H'?0:180}deg)`;return}void el.offsetWidth;el.classList.add('fl');el.style.transform=`translateY(-10px) rotateX(${1800+(side==='H'?0:180)}deg)`};
 
 const toss=(faces,animate=true)=>faces.forEach((face,k)=>{const el=$('#cb'+k);if(!el)return;if(!animate){el.style.transition='none';el.style.transform=`rotateX(${ROT[face][0]}deg) rotateY(${ROT[face][1]}deg)`;return}currentDiceSpin[k]=[ROT[face][0]-(1440+rnd(2)*360),ROT[face][1]+1080+rnd(3)*360];el.style.transition='';el.classList.remove('toss');void el.offsetWidth;el.classList.add('toss');el.style.transitionDelay=k*90+'ms';el.style.transform=`rotateX(${currentDiceSpin[k][0]}deg) rotateY(${currentDiceSpin[k][1]}deg)`})
 
