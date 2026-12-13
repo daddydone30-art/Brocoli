@@ -668,15 +668,15 @@ async function api(path,options={}){
 function signIn(why){
  if(S.user||document.getElementById('signov'))return;
  const o=document.createElement('div');o.className='ov';o.id='signov';
- o.innerHTML=\`<div class="md sgm"><div class="mh"><span class="row" style="flex-wrap:nowrap">\${ic('logo',26)}<span>Sign in with Roblox</span></span><button class="chip" id="sg-x" aria-label="Close">✕</button></div><div class="sgb">
- <p class="sub" style="margin:0 0 16px">Sign in to \${esc(why||'RollFlip')}. No password or cookie is requested. Verify your Roblox profile with a one-time code.</p>
+ o.innerHTML=`<div class="md sgm"><div class="mh"><span class="row" style="flex-wrap:nowrap">${ic('logo',26)}<span>Sign in with Roblox</span></span><button class="chip" id="sg-x" aria-label="Close">✕</button></div><div class="sgb">
+ <p class="sub" style="margin:0 0 16px">Sign in to ${esc(why||'RollFlip')}. No password or cookie is requested. Verify your Roblox profile with a one-time code.</p>
  <div id="sg-1">
   <label class="lbl" for="sg-u">Roblox username</label><input id="sg-u" maxlength="20" placeholder="Your Roblox username" autocomplete="off" spellcheck="false" style="width:100%;margin-bottom:10px">
   <label class="lbl" for="sg-id">Roblox user ID</label><input id="sg-id" inputmode="numeric" maxlength="20" placeholder="Numeric Roblox user ID" autocomplete="off" style="width:100%">
   <button class="btn" id="sg-next" style="width:100%;margin-top:12px">Continue</button><div class="err" id="sg-e"></div>
  </div>
  <div id="sg-2" class="hid"><ol class="steps"><li>Copy the code below.</li><li>Paste it into your Roblox About (bio) and save.</li><li>Press Verify. The server checks that the username and ID match the profile.</li></ol><div class="code" id="sg-code"></div><div class="row" style="flex-wrap:nowrap"><button class="chip" id="sg-cp">Copy code</button><button class="btn" id="sg-vf" style="flex:1">Verify and sign in</button></div><div class="err" id="sg-m"></div></div>
- <p class="note">RollFlip never asks for your Roblox password or session cookie. The verification code is checked by the RollFlip server.</p></div></div>\`;
+ <p class="note">RollFlip never asks for your Roblox password or session cookie. The verification code is checked by the RollFlip server.</p></div></div>`;
  document.body.appendChild(o);
  const q=id=>o.querySelector('#'+id),close=()=>o.remove();let U='',UID='',code='';
  q('sg-x').onclick=close;o.onclick=e=>{if(e.target===o)close()};
