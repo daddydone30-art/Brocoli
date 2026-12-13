@@ -503,7 +503,6 @@ function signIn(){
 async function signOut(){try{if(S.token)await api('/api/me/logout',{method:'POST'})}catch{}
  try{sessionStorage.removeItem('rollflip_token')}catch{}
  S.user=null;S.id=null;S.token=null;currentAccountMarkup();render();toast('Signed out')}
-function signOut(){}
 function navButton(key,label,icon){return `<button class="sbb ${tab===key?'on':''}" data-nav="${key}" title="${label}">${icon}<span>${label}</span></button>`}
 function sidebar(){
  $('#sb').innerHTML='<button class="sbb '+(tab==='home'?'on':'')+'" data-nav="home" title="Home">'+oi('home')+'<span>Home</span></button>'+
