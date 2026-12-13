@@ -558,9 +558,24 @@ function chatInit(){
  $('#chat').classList.remove('open');
  if(!RT_URL)$('#on').textContent='offline';
 }
-function heroHTML(){return `<section class="hero"><div class="hero-copy"><span class="eyebrow"><i></i>RollFlip · visual preview</span><h1>ROLL. FLIP.<br><em>EXPLORE.</em></h1><p>Original coin, dice and upgrade artwork in the classic RollFlip layout. Live game modes are offline.</p><div class="row hero-cta"><button class="btn big" data-nav="coin">Open preview</button><button class="ghost" data-nav="info">About</button></div><div class="stats3"><div><small>Live rooms</small><b>Offline</b></div><div><small>Mode</small><b>Preview</b></div><div><small>Account</small><b>${S.user?'Connected':'Guest'}</b></div></div></div><div class="hero-art">${gameHeroArt('coin')}</div></section>`}
+function heroHTML(){return `<section class="hero"><div class="hero-copy"><span class="eyebrow"><i></i>RollFlip · visual preview</span><h1 id="h1">ROLL. FLIP.<br><em>EXPLORE.</em></h1><p id="hp">Original coin, dice and upgrade artwork in the classic RollFlip layout. Live game modes are offline.</p><div class="row hero-cta"><button class="btn big" data-nav="coin">Open preview</button><button class="ghost" data-nav="info">About</button></div><div class="dots" id="dots"><i class="on"></i><i></i><i></i></div><div class="stats3"><div><small>Live rooms</small><b>Offline</b></div><div><small>Mode</small><b>Preview</b></div><div><small>Account</small><b>${S.user?'Connected':'Guest'}</b></div></div></div><div class="hero-art">${gameHeroArt('coin')}</div></section>`}
 function gameCard(k,title,description,art){
  return `<div class="gc3" role="button" tabindex="0" data-nav="${k}"><div class="gc3-art">${art}</div><span class="live3"><i></i>OFFLINE</span><div class="gc3-body"><b>${title}</b><small>${description}</small><span class="go">Preview</span></div></div>`
+}
+const PREVIEW_SLIDES=[['ROLL. FLIP.<br><em>EXPLORE.</em>','Original coin, dice and upgrade artwork in the classic RollFlip layout. Live game modes are offline.'],['COINFLIP<br><em>PREVIEW.</em>','A visual preview of the original two-sided coin model. No matches are created.'],['COLOR DICE<br><em>PREVIEW.</em>','A visual preview of the original six-sided dice model. No game results are generated.']];
+let homeCycle=null;
+function animateHome(){
+ const h=$('#h1'),p=$('#hp'),dots=document.querySelectorAll('#dots i');if(!h||!p||!dots.length)return;
+ let i=0;
+ const set=(k,fast)=>{
+  i=k;
+  const paint=()=>{h.innerHTML=PREVIEW_SLIDES[k][0];p.innerHTML=PREVIEW_SLIDES[k][1];h.classList.remove('fo');p.classList.remove('fo');dots.forEach((x,j)=>x.classList.toggle('on',j===k))};
+  if(fast)return paint();
+  h.classList.add('fo');p.classList.add('fo');setTimeout(paint,320);
+ };
+ set(0,true);
+ $('#dots').onclick=e=>{const d=e.target.closest('i');if(d)set([...dots].indexOf(d))};
+ clearInterval(homeCycle);homeCycle=setInterval(()=>set((i+1)%PREVIEW_SLIDES.length),5200);
 }
 function home(){
  main.innerHTML=heroHTML()+'<h2 class="sec">'+oi('dice')+' Game artwork</h2><div class="gg3">'+
@@ -568,6 +583,7 @@ function home(){
  gameCard('dice','Color Dice','Original 3D dice model · preview only','<div class="scene model-scene">'+cubeH(0)+cubeH(1)+cubeH(2)+'</div>')+
  gameCard('up','Upgrader','Original upgrade illustration · preview only',artIcon('upgrade',180,'art-svg'))+
  '</div>';
+ animateHome();
 }
 function previewPage(title,desc,art,kind){
  main.innerHTML=`<div class="panel"><h2>${title}</h2><p class="sub">${desc}</p><div class="stage" style="min-height:250px;overflow:hidden">${art}</div><p class="note">Visual preview only. This page does not accept balances or items and cannot create matches, generate rewards or transfer inventory.</p><button class="btn" id="offline-create">Create</button></div>`;
@@ -581,7 +597,7 @@ function up(){previewPage('Upgrader','Original upgrade artwork · live upgrades 
 function info(){
  main.innerHTML='<div class="panel info"><h2>About RollFlip</h2><p class="sub">This branch keeps the original page style as a read-only preview.</p><section><h3>Account</h3><p>Roblox sign-in uses a one-time code in your public About section. Never share your Roblox password or session cookie.</p></section><section><h3>Game artwork</h3><p>Coinflip, Color Dice and Upgrader pages contain visual models only. They do not accept gems or pets and cannot create matches or award items.</p></section><section><h3>Availability</h3><p>Live game services and chat are offline in this build.</p></section></div>';
 }
-function go(t){tab=t;sidebar();({home,coin,dice,up,info}[t]||home)();main.scrollTop=0}
+function go(t){if(t!=='home'&&homeCycle){clearInterval(homeCycle);homeCycle=null}tab=t;sidebar();({home,coin,dice,up,info}[t]||home)();main.scrollTop=0}
 function wire(){
  document.addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(b)go(b.dataset.nav);const s=e.target.closest('[data-signin]');if(s)signIn()});
  document.addEventListener('keydown',e=>{const b=e.target.closest('[data-nav][role="button"]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go(b.dataset.nav)}});
