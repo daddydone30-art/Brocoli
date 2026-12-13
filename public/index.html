@@ -356,6 +356,117 @@ input{background:#100e16;border-color:#40364b;color:#faf5ff}input:focus{border-c
 .coin-board{padding:10px 6px 2px}.coin-side-showcase{display:flex;justify-content:center;align-items:center;gap:22px;max-width:440px;margin:16px auto 5px}.coin-preview{width:136px;min-height:142px;display:grid;justify-items:center;align-content:center;gap:4px;border:1px solid #ffffff18;border-radius:15px;background:linear-gradient(145deg,#ffffff0d,#00000012);padding:10px}.coin-preview b{font-size:12px;letter-spacing:1.5px;color:#faf5ff}.coin-preview small{font-size:9px;letter-spacing:1px;color:#b5a9c4}.coin-face-art{width:86px;height:86px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 5px #fff5,inset 0 -12px 18px #0005,0 10px 22px #0008}.coin-face-art svg{width:48px;height:48px}.coin-preview.heads .coin-face-art{color:#fff4d4;background:radial-gradient(circle at 30% 25%,#fff1bf,#d79a3e 56%,#815019);border:5px solid #fce3a0}.coin-preview.tails .coin-face-art{color:#fff;background:radial-gradient(circle at 30% 25%,#f0abfc,#a855f7 55%,#581c87);border:5px solid #e9d5ff}.coin-live-row{display:flex;align-items:center;justify-content:center;gap:14px;margin:5px auto 0;color:#bbaecc;font-size:9px;font-weight:900;letter-spacing:1.5px}.coin-aura{background:radial-gradient(circle,#c084fc22 0%,#8b5cf611 48%,transparent 72%)}.coin-aura:before,.coin-aura:after{border-color:#c084fc4d}.coin{filter:drop-shadow(0 14px 18px #000b)}.cf{border-color:#f0d7ff;box-shadow:inset 0 0 0 3px #ffffff66,inset 0 -10px 17px #2a124c99,0 0 25px #c084fc44}.ch{background:radial-gradient(circle at 30% 22%,#fff0bd,#d99a3e 45%,#70400e 80%)}.ct{background:radial-gradient(circle at 30% 22%,#f0abfc,#a855f7 45%,#4c1d72 80%)}.cs{background:radial-gradient(ellipse,#000d 0%,#0006 55%,transparent 78%)}
 @media(max-width:700px){.game-hero-art{width:132px;height:110px;right:4px;opacity:.95}.coin-side-showcase{gap:9px}.coin-preview{width:calc(50% - 5px);min-height:128px}.coin-face-art{width:72px;height:72px}.coin-live-row{gap:8px}.coin{width:116px;height:116px}}
 @media(max-width:420px){.hero .game-hero-art{width:105px;height:90px;right:1px}.coin-preview{min-height:112px;padding:7px}.coin-face-art{width:62px;height:62px}}
+
+/* RollFlip (2).html visual refresh: teal night palette, coral controls, bright art cards. */
+:root{
+  color-scheme:dark;
+  --bg:#0a1416;
+  --card:#0f1c1f;
+  --raised:#14272b;
+  --line:#1a3033;
+  --o1:#e0263f;
+  --o2:#22d3ee;
+  --cream:#ecfbfc;
+  --mut:#8aa0a3;
+  --txt:#f4f8ff;
+  --win:#34d399;
+  --loss:#fb7185;
+}
+html,body{background:radial-gradient(900px 420px at 50% -150px,#0f3d4466,transparent),radial-gradient(600px 400px at 100% 100%,#e0263f0b,transparent),var(--bg)}
+body{color:var(--txt)}
+header{background:#0b181b;border-top:2px solid #14b8c4;border-bottom:1px solid #12292d}
+header .brand{gap:10px}
+.wordmark{color:#f4f8ff}
+.wordmark i{color:#22d3ee}
+.brand-mark{filter:drop-shadow(0 3px 10px #22d3ee25)}
+.pill{background:#0f1d20;border-color:#1a3033;box-shadow:inset 0 1px 0 #ffffff08}
+#sb{background:#0d191c;border-right-color:#1a3033}
+.nb{color:#91a7aa}
+.nb:hover{background:#14272b;border-color:#285057}
+.nb.on{background:linear-gradient(140deg,#e0263f,#a91936);color:#fff;border-color:#ff7586;box-shadow:0 7px 18px #e0263f33}
+#chat{background:#0d191c;border-left-color:#1a3033}
+#chat>b{border-bottom-color:#1a3033;color:#effcff}
+#owner-feature{border-bottom-color:#1a3033}
+.owner-card{background:linear-gradient(135deg,#142d31,#101b1e);border-color:#285057}
+.owner-avatar{border-color:#22d3ee66}
+.chat-author{color:#e8fbfc}
+.cm span{color:#b4c9cb}
+.chat-avatar{background:#14272b}
+.cin{border-top-color:#1a3033}
+.cin input{background:#0a1416;border-color:#244348}
+.chat-live{color:#8ce8cf}
+.chat-live i{background:#34d399;box-shadow:0 0 9px #34d399}
+main{background:transparent}
+.panel{background:linear-gradient(150deg,#11272b,#0e1b1e 78%);border:1px solid #23464b;border-radius:20px;box-shadow:0 12px 28px #0005}
+.hero{border:1px solid #27535a;border-radius:26px;background:radial-gradient(600px 300px at 88% 0,#14b8c440,transparent 62%),radial-gradient(450px 240px at 0 100%,#e0263f22,transparent 64%),linear-gradient(135deg,#0f3036,#0a1a1d 72%);box-shadow:0 24px 48px #0006}
+.hero h1{color:#f4f8ff;text-shadow:0 3px 0 #061014}
+.hero h1 span{background:linear-gradient(90deg,#22d3ee,#4ade80);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:#bdd3d5}
+.hero .art{filter:drop-shadow(0 18px 28px #0009)}
+.dots i{background:#ffffff38}
+.dots i.on{background:#22d3ee}
+.guest-banner{background:linear-gradient(120deg,#10363b,#0e2024);border:1px solid #24545a;border-radius:18px;color:#effcff;box-shadow:0 10px 26px #0003}
+.guest-banner span{color:#b7d0d2}
+.gg{gap:16px}
+.gc{position:relative;overflow:hidden;min-height:184px;padding:18px;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;border:1px solid #285158;border-radius:20px;background:radial-gradient(260px 170px at 85% 12%,#22d3ee20,transparent 70%),linear-gradient(145deg,#153239,#0e1c20 78%);box-shadow:0 10px 24px #0004;transition:transform .25s,box-shadow .25s,border-color .25s}
+.gc:hover{transform:translateY(-5px);border-color:#3c858e;box-shadow:0 18px 34px #0007}
+.gc .art{position:absolute;right:12px;top:8px;width:122px;height:118px;display:grid;place-items:center;opacity:.96;pointer-events:none}
+.gc .art .game-graphic{width:116px;height:116px;filter:drop-shadow(0 14px 18px #0008)}
+.gc h3{position:relative;z-index:1;margin:0 0 3px;font-size:19px;color:#f4ffff}
+.gc p{position:relative;z-index:1;margin:0 0 12px;max-width:70%;font-size:11px;letter-spacing:.08em;color:#aac7ca}
+.gc .btn{position:relative;z-index:1;align-self:flex-start;width:auto;min-width:110px;padding:9px 17px;border-radius:11px;background:linear-gradient(135deg,#e0263f,#b81f39);border:1px solid #ff7182;box-shadow:0 6px 16px #e0263f35}
+.btn{background:linear-gradient(135deg,#e0263f,#b81f39);border:1px solid #ff7182;color:#fff;box-shadow:0 7px 20px #e0263f26}
+.btn:hover{filter:brightness(1.12);box-shadow:0 10px 24px #e0263f40}
+.btn:disabled{filter:grayscale(.5);opacity:.48}
+.chip{background:#14272b;border:1px solid #29474b;color:#d8ecee;box-shadow:none}
+.chip:hover{background:#193338;border-color:#387078}
+.chip.on{background:#153e43;border-color:#22d3ee;color:#f4ffff;box-shadow:inset 0 0 0 1px #22d3ee20}
+input,.sel{background:#0a1417;border:1px solid #254348;color:#f4f8ff;box-shadow:none}
+input:focus,.sel:focus{border-color:#22d3ee;box-shadow:0 0 0 3px #22d3ee1c}
+.code{background:#0a1417;border:1px dashed #22d3ee;color:#a5f3fc}
+.who{background:#14272b;border-color:#254348}
+.stage{background:radial-gradient(circle at 50% 35%,#22d3ee18,transparent 62%),#0b171a;border:1px solid #24464b;box-shadow:inset 0 5px 24px #0005}
+.res{background:linear-gradient(135deg,#12352f,#102a27);border-color:#2e765b}
+.hr{border-bottom-color:#1a3033}
+.hr.w{background:#22d3ee0d}
+.mrow{border-bottom-color:#1a3033}
+.pa{border-color:#22d3ee77;background:#14272b}
+.pa.wait{border-color:#22d3ee}
+.pc{background:#122327;border-color:#28484d}
+.pc:hover{border-color:#3b737a}
+.pc.on{background:#12363a;border-color:#22d3ee}
+.pg{scrollbar-color:#315e63 #0a1416}
+.ov{background:#02090bdc;backdrop-filter:blur(9px)}
+.md{background:linear-gradient(150deg,#12272b,#0d191c);border-color:#31565a;box-shadow:0 24px 70px #000b}
+.st>div{background:#122327;border-color:#29474b}
+.menu{background:#102125;border-color:#2a4c51}
+.menu button{color:#e5f7f8}
+.menu button:hover{background:#193338}
+.toast{background:#102327;border-color:#22d3ee;box-shadow:0 12px 32px #0009}
+.lobby-instructions{background:linear-gradient(120deg,#12363a,#102326);border-color:#286269}
+.lobby-instructions b{color:#f0ffff}
+.lobby-instructions span{color:#b5d0d2}
+.lobby-instructions strong{color:#67e8f9}
+.join-room-btn{background:linear-gradient(135deg,#e0263f,#b81f39);border-color:#ff7182}
+.fair{color:#d8eeef}
+.fair code{color:#9ddde1}
+.tg{background:#1f9d55;color:#fff}
+@media(max-width:700px){
+  header{background:#0b181b}
+  #sb{background:#0b181b;border-top-color:#1a3033}
+  .hero{border-radius:20px}
+  .gc{min-height:158px;padding:12px 10px}
+  .gc .art{width:94px;height:92px;right:4px;top:4px}
+  .gc .art .game-graphic{width:90px;height:90px}
+  .gc h3{font-size:14px}
+  .gc p{max-width:76%;font-size:9px}
+  .gc .btn{min-width:0;padding:8px 12px;font-size:11px}
+  .panel{border-radius:16px}
+}
+@media(prefers-reduced-motion:reduce){
+  .gc,.btn,.chip,.nb,.panel,.hero{transition:none!important;animation:none!important}
+}
+
 </style></head><body>
 <div id="login" class="hid"><div class="panel login-panel"><div class="row login-head"><div class="brand" id="lb"></div><button class="chip" id="login-close" type="button">Close</button></div><p class="mut" style="text-align:center;margin:0 0 16px">Sign in with Roblox. No password, ever.</p>
 <div id="l1" class="row"><input id="ru" placeholder="Roblox username" maxlength="20" style="flex:1"><button class="btn" id="go">Continue</button></div>
